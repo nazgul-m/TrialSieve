@@ -1,0 +1,546 @@
+[
+ {
+  "class": "text allows patient (code too strict)",
+  "updated_after_2021": false,
+  "patient_id": "trec-202117",
+  "nct_id": "NCT01045681",
+  "rule": "Age 65 Years or older (trial's age limit): Patient is 64yo; ",
+  "note": "text also takes patients under 65 who are unfit",
+  "bucket": "real miss: field stricter than text"
+ },
+ {
+  "class": "text allows patient (code too strict)",
+  "updated_after_2021": false,
+  "patient_id": "trec-202130",
+  "nct_id": "NCT02491567",
+  "rule": "Age 4 Years to 18 Years (trial's age limits): Patient is 33-",
+  "note": "text: age at diagnosis above 18; the field 4-18 fits another group",
+  "bucket": "real miss: field stricter than text"
+ },
+ {
+  "class": "text allows patient (code too strict)",
+  "updated_after_2021": false,
+  "patient_id": "trec-202139",
+  "nct_id": "NCT04445675",
+  "rule": "Age 18 Years to 49 Years (trial's age limits): Patient is 3-",
+  "note": "the age field is the mother's age; the patient is the baby",
+  "bucket": "real miss: field stricter than text"
+ },
+ {
+  "class": "text allows patient (code too strict)",
+  "updated_after_2021": true,
+  "patient_id": "trec-202145",
+  "nct_id": "NCT01757418",
+  "rule": "Age 6 Years to 13 Years (trial's age limits): Patient is 34-",
+  "note": "text: ages 12-65 for Phase 1; the field shows the Phase 2 ages",
+  "bucket": "real miss: field stricter than text"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202112",
+  "nct_id": "NCT01361087",
+  "rule": "Age 6 Months to 24 Years (trial's age limits): Patient is 34",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202115",
+  "nct_id": "NCT01135849",
+  "rule": "Age up to 40 Years (trial's age limit): Patient is 70 year-o",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202121",
+  "nct_id": "NCT00075205",
+  "rule": "Age 21 Years to 45 Years (trial's age limits): Patient is 57",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202126",
+  "nct_id": "NCT00981604",
+  "rule": "Age 1 Year to 18 Years (trial's age limits): Patient is 45-y",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202132",
+  "nct_id": "NCT02146521",
+  "rule": "Age 18 Years to 60 Years (trial's age limits): Patient is 17",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202133",
+  "nct_id": "NCT01741948",
+  "rule": "Age 18 Years to 35 Years (trial's age limits): Patient is 42",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202136",
+  "nct_id": "NCT00438061",
+  "rule": "Sex: male only (trial's field): The trial takes male patient",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202136",
+  "nct_id": "NCT02967536",
+  "rule": "Sex: male only (trial's field): The trial takes male patient",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202139",
+  "nct_id": "NCT00692224",
+  "rule": "Age 18 Hours to 30 Hours (trial's age limits): Patient is 3-",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202139",
+  "nct_id": "NCT01550627",
+  "rule": "Age 1 Week to 1 Week (trial's age limits): Patient is 3-day-",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202139",
+  "nct_id": "NCT04527536",
+  "rule": "Age 4 Days to 42 Days (trial's age limits): Patient is 3-day",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202145",
+  "nct_id": "NCT00029380",
+  "rule": "Age 3 Years to 14 Years (trial's age limits): Patient is 34-",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202145",
+  "nct_id": "NCT00115336",
+  "rule": "Age 6 Years to 18 Years (trial's age limits): Patient is 34-",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202145",
+  "nct_id": "NCT02242058",
+  "rule": "Age 13 Years to 30 Years (trial's age limits): Patient is 34",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202148",
+  "nct_id": "NCT01044953",
+  "rule": "Age 16 Years to 40 Years (trial's age limits): Patient is 41",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-20215",
+  "nct_id": "NCT00536965",
+  "rule": "Age 18 Years to 70 Years (trial's age limits): Patient is 74",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-20215",
+  "nct_id": "NCT01210937",
+  "rule": "Sex: female only (trial's field): The trial takes female pat",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-20215",
+  "nct_id": "NCT02718703",
+  "rule": "Age 18 Years to 45 Years (trial's age limits): Patient is 74",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202150",
+  "nct_id": "NCT02203318",
+  "rule": "Age 6 Months to 18 Months (trial's age limits): Patient is 5",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202150",
+  "nct_id": "NCT03291678",
+  "rule": "Age 6 Months to 2 Years (trial's age limits): Patient is 5 m",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202154",
+  "nct_id": "NCT03666572",
+  "rule": "Age 2 Months to 6 Months (trial's age limits): Patient is 57",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202159",
+  "nct_id": "NCT01449162",
+  "rule": "Age 18 Years to 75 Years (trial's age limits): Patient is 15",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202160",
+  "nct_id": "NCT01254071",
+  "rule": "Age 20 Years to 45 Years (trial's age limits): Patient is 63",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202165",
+  "nct_id": "NCT02218268",
+  "rule": "Age 8 Years to 21 Years (trial's age limits): Patient is 25-",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202165",
+  "nct_id": "NCT03179280",
+  "rule": "Age 11 Years to 20 Years (trial's age limits): Patient is 25",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-20217",
+  "nct_id": "NCT02505282",
+  "rule": "Age 65 Years or older (trial's age limit): Patient is 60 yo;",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202171",
+  "nct_id": "NCT04093947",
+  "rule": "Age 35 Years to 55 Years (trial's age limits): Patient is 34",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202173",
+  "nct_id": "NCT01550627",
+  "rule": "Age 1 Week to 1 Week (trial's age limits): Patient is 3-day-",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202173",
+  "nct_id": "NCT03942757",
+  "rule": "Age up to 1 Day (trial's age limit): Patient is 3-day-old; t",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202175",
+  "nct_id": "NCT01580787",
+  "rule": "Age 65 Years to 85 Years (trial's age limits): Patient is 55",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202175",
+  "nct_id": "NCT03638531",
+  "rule": "Age 60 Years to 75 Years (trial's age limits): Patient is 55",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": true,
+  "patient_id": "trec-202118",
+  "nct_id": "NCT03263351",
+  "rule": "Age 12 Years to 17 Years (trial's age limits): Patient is 78",
+  "bucket": "cannot tell: trial updated since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": true,
+  "patient_id": "trec-202137",
+  "nct_id": "NCT02283853",
+  "rule": "Age 10 Years to 17 Years (trial's age limits): Patient is 20",
+  "bucket": "cannot tell: trial updated since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": true,
+  "patient_id": "trec-202148",
+  "nct_id": "NCT03884010",
+  "rule": "Age 18 Years to 37 Years (trial's age limits): Patient is 41",
+  "bucket": "cannot tell: trial updated since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": true,
+  "patient_id": "trec-20215",
+  "nct_id": "NCT02919345",
+  "rule": "Age 40 Years to 70 Years (trial's age limits): Patient is 74",
+  "bucket": "cannot tell: trial updated since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": true,
+  "patient_id": "trec-202162",
+  "nct_id": "NCT02476864",
+  "rule": "Age 18 Years to 45 Years (trial's age limits): Patient is 46",
+  "bucket": "cannot tell: trial updated since 2021"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": true,
+  "patient_id": "trec-202165",
+  "nct_id": "NCT02922179",
+  "rule": "Sex: female only (trial's field): The trial takes female pat",
+  "bucket": "cannot tell: trial updated since 2021"
+ },
+ {
+  "class": "text allows patient (code too strict)",
+  "updated_after_2021": false,
+  "patient_id": "trec-202115",
+  "nct_id": "NCT02047279",
+  "rule": "Age 18 Years to 65 Years (trial's age limits): Patient is 70",
+  "note": "text says only 'Age >= 18 years'; the field adds a maximum of 65",
+  "bucket": "real miss: field stricter than text"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-20212",
+  "nct_id": "NCT00269165",
+  "rule": "Age 75 Years or older (trial's age limit): Patient is 48 M; ",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-20212",
+  "nct_id": "NCT00860678",
+  "rule": "Age 65 Years to 75 Years (trial's age limits): Patient is 48",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-20212",
+  "nct_id": "NCT03788590",
+  "rule": "Age 65 Years or older (trial's age limit): Patient is 48 M; ",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-202122",
+  "nct_id": "NCT00554008",
+  "rule": "Age up to 18 Years (trial's age limit): Patient is 31-year-o",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-202126",
+  "nct_id": "NCT02803788",
+  "rule": "Age 20 Years to 40 Years (trial's age limits): Patient is 45",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": false,
+  "patient_id": "trec-202127",
+  "nct_id": "NCT00546715",
+  "rule": "Age 18 Years to 49 Years (trial's age limits): Patient is 53",
+  "note": "regex matched 'BMI 18 to 35', not an age",
+  "bucket": "label looks wrong: field unchanged since 2021"
+ },
+ {
+  "class": "text allows patient (code too strict)",
+  "updated_after_2021": false,
+  "patient_id": "trec-202136",
+  "nct_id": "NCT01530724",
+  "rule": "Sex: male only (trial's field): The trial takes male patient",
+  "note": "text has waist criteria for women too; the field says male only",
+  "bucket": "real miss: field stricter than text"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-202145",
+  "nct_id": "NCT02316366",
+  "rule": "Age 4 Years to 21 Years (trial's age limits): Patient is 34-",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-202145",
+  "nct_id": "NCT02776202",
+  "rule": "Age 3 Years to 18 Years (trial's age limits): Patient is 34-",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-202152",
+  "nct_id": "NCT00226616",
+  "rule": "Age 3 Years to 14 Years (trial's age limits): Patient is 34 ",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-202152",
+  "nct_id": "NCT01025583",
+  "rule": "Age 3 Months to 36 Months (trial's age limits): Patient is 3",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": false,
+  "patient_id": "trec-202165",
+  "nct_id": "NCT02782195",
+  "rule": "Age 16 Years to 24 Years (trial's age limits): Patient is 25",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-20212",
+  "nct_id": "NCT03635424",
+  "rule": "Age 60 Years or older (trial's age limit): Patient is 48 M; ",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-20212",
+  "nct_id": "NCT04722796",
+  "rule": "Age 60 Years or older (trial's age limit): Patient is 48 M; ",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-20212",
+  "nct_id": "NCT04836897",
+  "rule": "Age 65 Years or older (trial's age limit): Patient is 48 M; ",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text silent",
+  "updated_after_2021": true,
+  "patient_id": "trec-202123",
+  "nct_id": "NCT04179461",
+  "rule": "Age 6 Years to 17 Years (trial's age limits): Patient is 39-",
+  "note": "regex matched 'step 5-6', not an age",
+  "bucket": "cannot tell: trial updated since 2021"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202130",
+  "nct_id": "NCT01848171",
+  "rule": "Age 40 Years to 75 Years (trial's age limits): Patient is 33",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202133",
+  "nct_id": "NCT01732627",
+  "rule": "Age 56 Years or older (trial's age limit): Patient is 42-yea",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202136",
+  "nct_id": "NCT04116203",
+  "rule": "Age 18 Years to 30 Years (trial's age limits): Patient is 32",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202145",
+  "nct_id": "NCT00408447",
+  "rule": "Age 1 Month to 30 Years (trial's age limits): Patient is 34-",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202150",
+  "nct_id": "NCT03041935",
+  "rule": "Age 6 Months to 4 Years (trial's age limits): Patient is 5 m",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202159",
+  "nct_id": "NCT00583778",
+  "rule": "Age 18 Years to 45 Years (trial's age limits): Patient is 15",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202159",
+  "nct_id": "NCT03990402",
+  "rule": "Age 12 Years to 14 Years (trial's age limits): Patient is 15",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202171",
+  "nct_id": "NCT04116203",
+  "rule": "Age 18 Years to 30 Years (trial's age limits): Patient is 34",
+  "bucket": "label looks wrong: text states the limit"
+ },
+ {
+  "class": "text states the same limit",
+  "updated_after_2021": true,
+  "patient_id": "trec-202175",
+  "nct_id": "NCT04772378",
+  "rule": "Age 76 Years to 95 Years (trial's age limits): Patient is 55",
+  "bucket": "label looks wrong: text states the limit"
+ }
+]

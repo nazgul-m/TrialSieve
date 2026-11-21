@@ -1,0 +1,741 @@
+[
+ {
+  "patient_id": "trec-202112",
+  "nct_id": "NCT01361087",
+  "rules": [
+   "Age 6 Months to 24 Years (trial's age limits): Patient is 34 year old; the trial takes 6 Months to 24 Years."
+  ],
+  "quote": [
+   "34 year old"
+  ],
+  "trial_last_update": "2016-02-05"
+ },
+ {
+  "patient_id": "trec-202115",
+  "nct_id": "NCT01135849",
+  "rules": [
+   "Age up to 40 Years (trial's age limit): Patient is 70 year-old; the trial takes any age to 40 Years."
+  ],
+  "quote": [
+   "70 year-old"
+  ],
+  "trial_last_update": "2015-11-17"
+ },
+ {
+  "patient_id": "trec-202115",
+  "nct_id": "NCT02047279",
+  "rules": [
+   "Age 18 Years to 65 Years (trial's age limits): Patient is 70 year-old; the trial takes 18 Years to 65 Years."
+  ],
+  "quote": [
+   "70 year-old"
+  ],
+  "trial_last_update": "2017-09-11"
+ },
+ {
+  "patient_id": "trec-202117",
+  "nct_id": "NCT01045681",
+  "rules": [
+   "Age 65 Years or older (trial's age limit): Patient is 64yo; the trial takes 65 Years to no upper limit."
+  ],
+  "quote": [
+   "64yo"
+  ],
+  "trial_last_update": "2020-12-07"
+ },
+ {
+  "patient_id": "trec-202118",
+  "nct_id": "NCT03263351",
+  "rules": [
+   "Age 12 Years to 17 Years (trial's age limits): Patient is 78 year-old; the trial takes 12 Years to 17 Years.",
+   "Sex: female only (trial's field): The trial takes female patients only."
+  ],
+  "quote": [
+   "78 year-old",
+   "male"
+  ],
+  "trial_last_update": "2025-09-23"
+ },
+ {
+  "patient_id": "trec-20212",
+  "nct_id": "NCT00269165",
+  "rules": [
+   "Age 75 Years or older (trial's age limit): Patient is 48 M; the trial takes 75 Years to no upper limit."
+  ],
+  "quote": [
+   "48 M"
+  ],
+  "trial_last_update": "2010-05-31"
+ },
+ {
+  "patient_id": "trec-20212",
+  "nct_id": "NCT00860678",
+  "rules": [
+   "Age 65 Years to 75 Years (trial's age limits): Patient is 48 M; the trial takes 65 Years to 75 Years."
+  ],
+  "quote": [
+   "48 M"
+  ],
+  "trial_last_update": "2009-03-12"
+ },
+ {
+  "patient_id": "trec-20212",
+  "nct_id": "NCT03635424",
+  "rules": [
+   "Age 60 Years or older (trial's age limit): Patient is 48 M; the trial takes 60 Years to no upper limit."
+  ],
+  "quote": [
+   "48 M"
+  ],
+  "trial_last_update": "2026-11-12"
+ },
+ {
+  "patient_id": "trec-20212",
+  "nct_id": "NCT03788590",
+  "rules": [
+   "Age 65 Years or older (trial's age limit): Patient is 48 M; the trial takes 65 Years to no upper limit."
+  ],
+  "quote": [
+   "48 M"
+  ],
+  "trial_last_update": "2019-01-08"
+ },
+ {
+  "patient_id": "trec-20212",
+  "nct_id": "NCT04722796",
+  "rules": [
+   "Age 60 Years or older (trial's age limit): Patient is 48 M; the trial takes 60 Years to no upper limit."
+  ],
+  "quote": [
+   "48 M"
+  ],
+  "trial_last_update": "2021-06-02"
+ },
+ {
+  "patient_id": "trec-20212",
+  "nct_id": "NCT04836897",
+  "rules": [
+   "Age 65 Years or older (trial's age limit): Patient is 48 M; the trial takes 65 Years to no upper limit."
+  ],
+  "quote": [
+   "48 M"
+  ],
+  "trial_last_update": "2023-11-15"
+ },
+ {
+  "patient_id": "trec-202121",
+  "nct_id": "NCT00075205",
+  "rules": [
+   "Age 21 Years to 45 Years (trial's age limits): Patient is 57-year-old; the trial takes 21 Years to 45 Years."
+  ],
+  "quote": [
+   "57-year-old"
+  ],
+  "trial_last_update": "2017-07-02"
+ },
+ {
+  "patient_id": "trec-202122",
+  "nct_id": "NCT00554008",
+  "rules": [
+   "Age up to 18 Years (trial's age limit): Patient is 31-year-old; the trial takes any age to 18 Years."
+  ],
+  "quote": [
+   "31-year-old"
+  ],
+  "trial_last_update": "2012-05-30"
+ },
+ {
+  "patient_id": "trec-202123",
+  "nct_id": "NCT04179461",
+  "rules": [
+   "Age 6 Years to 17 Years (trial's age limits): Patient is 39-year-old; the trial takes 6 Years to 17 Years."
+  ],
+  "quote": [
+   "39-year-old"
+  ],
+  "trial_last_update": "2021-08-20"
+ },
+ {
+  "patient_id": "trec-202126",
+  "nct_id": "NCT00981604",
+  "rules": [
+   "Age 1 Year to 18 Years (trial's age limits): Patient is 45-year-old; the trial takes 1 Year to 18 Years."
+  ],
+  "quote": [
+   "45-year-old"
+  ],
+  "trial_last_update": "2011-12-13"
+ },
+ {
+  "patient_id": "trec-202126",
+  "nct_id": "NCT02803788",
+  "rules": [
+   "Age 20 Years to 40 Years (trial's age limits): Patient is 45-year-old; the trial takes 20 Years to 40 Years."
+  ],
+  "quote": [
+   "45-year-old"
+  ],
+  "trial_last_update": "2016-06-17"
+ },
+ {
+  "patient_id": "trec-202127",
+  "nct_id": "NCT00546715",
+  "rules": [
+   "Age 18 Years to 49 Years (trial's age limits): Patient is 53-year-old; the trial takes 18 Years to 49 Years."
+  ],
+  "quote": [
+   "53-year-old"
+  ],
+  "trial_last_update": "2015-11-18"
+ },
+ {
+  "patient_id": "trec-202130",
+  "nct_id": "NCT01848171",
+  "rules": [
+   "Age 40 Years to 75 Years (trial's age limits): Patient is 33-year-old; the trial takes 40 Years to 75 Years."
+  ],
+  "quote": [
+   "33-year-old"
+  ],
+  "trial_last_update": "2023-01-18"
+ },
+ {
+  "patient_id": "trec-202130",
+  "nct_id": "NCT02491567",
+  "rules": [
+   "Age 4 Years to 18 Years (trial's age limits): Patient is 33-year-old; the trial takes 4 Years to 18 Years."
+  ],
+  "quote": [
+   "33-year-old"
+  ],
+  "trial_last_update": "2019-09-26"
+ },
+ {
+  "patient_id": "trec-202132",
+  "nct_id": "NCT02146521",
+  "rules": [
+   "Age 18 Years to 60 Years (trial's age limits): Patient is 17 year old; the trial takes 18 Years to 60 Years."
+  ],
+  "quote": [
+   "17 year old"
+  ],
+  "trial_last_update": "2018-03-01"
+ },
+ {
+  "patient_id": "trec-202133",
+  "nct_id": "NCT01732627",
+  "rules": [
+   "Age 56 Years or older (trial's age limit): Patient is 42-year-old; the trial takes 56 Years to no upper limit."
+  ],
+  "quote": [
+   "42-year-old"
+  ],
+  "trial_last_update": "2022-04-04"
+ },
+ {
+  "patient_id": "trec-202133",
+  "nct_id": "NCT01741948",
+  "rules": [
+   "Age 18 Years to 35 Years (trial's age limits): Patient is 42-year-old; the trial takes 18 Years to 35 Years."
+  ],
+  "quote": [
+   "42-year-old"
+  ],
+  "trial_last_update": "2015-02-10"
+ },
+ {
+  "patient_id": "trec-202136",
+  "nct_id": "NCT00438061",
+  "rules": [
+   "Sex: male only (trial's field): The trial takes male patients only."
+  ],
+  "quote": [
+   "woman"
+  ],
+  "trial_last_update": "2007-02-26"
+ },
+ {
+  "patient_id": "trec-202136",
+  "nct_id": "NCT01530724",
+  "rules": [
+   "Sex: male only (trial's field): The trial takes male patients only."
+  ],
+  "quote": [
+   "woman"
+  ],
+  "trial_last_update": "2020-10-23"
+ },
+ {
+  "patient_id": "trec-202136",
+  "nct_id": "NCT02967536",
+  "rules": [
+   "Sex: male only (trial's field): The trial takes male patients only."
+  ],
+  "quote": [
+   "woman"
+  ],
+  "trial_last_update": "2019-10-10"
+ },
+ {
+  "patient_id": "trec-202136",
+  "nct_id": "NCT04116203",
+  "rules": [
+   "Age 18 Years to 30 Years (trial's age limits): Patient is 32-year-old; the trial takes 18 Years to 30 Years."
+  ],
+  "quote": [
+   "32-year-old"
+  ],
+  "trial_last_update": "2025-02-28"
+ },
+ {
+  "patient_id": "trec-202137",
+  "nct_id": "NCT02283853",
+  "rules": [
+   "Age 10 Years to 17 Years (trial's age limits): Patient is 20 year old; the trial takes 10 Years to 17 Years."
+  ],
+  "quote": [
+   "20 year old"
+  ],
+  "trial_last_update": "2026-05-19"
+ },
+ {
+  "patient_id": "trec-202139",
+  "nct_id": "NCT00692224",
+  "rules": [
+   "Age 18 Hours to 30 Hours (trial's age limits): Patient is 3-day-old; the trial takes 18 Hours to 30 Hours."
+  ],
+  "quote": [
+   "3-day-old"
+  ],
+  "trial_last_update": "2008-06-06"
+ },
+ {
+  "patient_id": "trec-202139",
+  "nct_id": "NCT01550627",
+  "rules": [
+   "Age 1 Week to 1 Week (trial's age limits): Patient is 3-day-old; the trial takes 1 Week to 1 Week."
+  ],
+  "quote": [
+   "3-day-old"
+  ],
+  "trial_last_update": "2012-03-12"
+ },
+ {
+  "patient_id": "trec-202139",
+  "nct_id": "NCT04445675",
+  "rules": [
+   "Age 18 Years to 49 Years (trial's age limits): Patient is 3-day-old; the trial takes 18 Years to 49 Years."
+  ],
+  "quote": [
+   "3-day-old"
+  ],
+  "trial_last_update": "2020-06-26"
+ },
+ {
+  "patient_id": "trec-202139",
+  "nct_id": "NCT04527536",
+  "rules": [
+   "Age 4 Days to 42 Days (trial's age limits): Patient is 3-day-old; the trial takes 4 Days to 42 Days."
+  ],
+  "quote": [
+   "3-day-old"
+  ],
+  "trial_last_update": "2020-08-26"
+ },
+ {
+  "patient_id": "trec-202145",
+  "nct_id": "NCT00029380",
+  "rules": [
+   "Age 3 Years to 14 Years (trial's age limits): Patient is 34-year-old; the trial takes 3 Years to 14 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2016-07-29"
+ },
+ {
+  "patient_id": "trec-202145",
+  "nct_id": "NCT00115336",
+  "rules": [
+   "Age 6 Years to 18 Years (trial's age limits): Patient is 34-year-old; the trial takes 6 Years to 18 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2020-10-08"
+ },
+ {
+  "patient_id": "trec-202145",
+  "nct_id": "NCT00408447",
+  "rules": [
+   "Age 1 Month to 30 Years (trial's age limits): Patient is 34-year-old; the trial takes 1 Month to 30 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2024-06-13"
+ },
+ {
+  "patient_id": "trec-202145",
+  "nct_id": "NCT01757418",
+  "rules": [
+   "Age 6 Years to 13 Years (trial's age limits): Patient is 34-year-old; the trial takes 6 Years to 13 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2026-03-31"
+ },
+ {
+  "patient_id": "trec-202145",
+  "nct_id": "NCT02242058",
+  "rules": [
+   "Age 13 Years to 30 Years (trial's age limits): Patient is 34-year-old; the trial takes 13 Years to 30 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2020-01-21"
+ },
+ {
+  "patient_id": "trec-202145",
+  "nct_id": "NCT02316366",
+  "rules": [
+   "Age 4 Years to 21 Years (trial's age limits): Patient is 34-year-old; the trial takes 4 Years to 21 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2018-10-31"
+ },
+ {
+  "patient_id": "trec-202145",
+  "nct_id": "NCT02776202",
+  "rules": [
+   "Age 3 Years to 18 Years (trial's age limits): Patient is 34-year-old; the trial takes 3 Years to 18 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2016-05-19"
+ },
+ {
+  "patient_id": "trec-202148",
+  "nct_id": "NCT01044953",
+  "rules": [
+   "Age 16 Years to 40 Years (trial's age limits): Patient is 41 year; the trial takes 16 Years to 40 Years."
+  ],
+  "quote": [
+   "41 year"
+  ],
+  "trial_last_update": "2011-01-05"
+ },
+ {
+  "patient_id": "trec-202148",
+  "nct_id": "NCT03884010",
+  "rules": [
+   "Age 18 Years to 37 Years (trial's age limits): Patient is 41 year; the trial takes 18 Years to 37 Years."
+  ],
+  "quote": [
+   "41 year"
+  ],
+  "trial_last_update": "2023-08-30"
+ },
+ {
+  "patient_id": "trec-20215",
+  "nct_id": "NCT00536965",
+  "rules": [
+   "Age 18 Years to 70 Years (trial's age limits): Patient is 74M; the trial takes 18 Years to 70 Years."
+  ],
+  "quote": [
+   "74M"
+  ],
+  "trial_last_update": "2014-10-30"
+ },
+ {
+  "patient_id": "trec-20215",
+  "nct_id": "NCT01210937",
+  "rules": [
+   "Sex: female only (trial's field): The trial takes female patients only."
+  ],
+  "quote": [
+   "74M"
+  ],
+  "trial_last_update": "2012-12-24"
+ },
+ {
+  "patient_id": "trec-20215",
+  "nct_id": "NCT02718703",
+  "rules": [
+   "Age 18 Years to 45 Years (trial's age limits): Patient is 74M; the trial takes 18 Years to 45 Years."
+  ],
+  "quote": [
+   "74M"
+  ],
+  "trial_last_update": "2016-09-14"
+ },
+ {
+  "patient_id": "trec-20215",
+  "nct_id": "NCT02919345",
+  "rules": [
+   "Age 40 Years to 70 Years (trial's age limits): Patient is 74M; the trial takes 40 Years to 70 Years."
+  ],
+  "quote": [
+   "74M"
+  ],
+  "trial_last_update": "2023-03-10"
+ },
+ {
+  "patient_id": "trec-202150",
+  "nct_id": "NCT02203318",
+  "rules": [
+   "Age 6 Months to 18 Months (trial's age limits): Patient is 5 months old; the trial takes 6 Months to 18 Months."
+  ],
+  "quote": [
+   "5 months old"
+  ],
+  "trial_last_update": "2016-11-01"
+ },
+ {
+  "patient_id": "trec-202150",
+  "nct_id": "NCT03041935",
+  "rules": [
+   "Age 6 Months to 4 Years (trial's age limits): Patient is 5 months old; the trial takes 6 Months to 4 Years."
+  ],
+  "quote": [
+   "5 months old"
+  ],
+  "trial_last_update": "2022-02-16"
+ },
+ {
+  "patient_id": "trec-202150",
+  "nct_id": "NCT03291678",
+  "rules": [
+   "Age 6 Months to 2 Years (trial's age limits): Patient is 5 months old; the trial takes 6 Months to 2 Years."
+  ],
+  "quote": [
+   "5 months old"
+  ],
+  "trial_last_update": "2017-09-26"
+ },
+ {
+  "patient_id": "trec-202152",
+  "nct_id": "NCT00226616",
+  "rules": [
+   "Age 3 Years to 14 Years (trial's age limits): Patient is 34 year old; the trial takes 3 Years to 14 Years."
+  ],
+  "quote": [
+   "34 year old"
+  ],
+  "trial_last_update": "2005-10-20"
+ },
+ {
+  "patient_id": "trec-202152",
+  "nct_id": "NCT01025583",
+  "rules": [
+   "Age 3 Months to 36 Months (trial's age limits): Patient is 34 year old; the trial takes 3 Months to 36 Months."
+  ],
+  "quote": [
+   "34 year old"
+  ],
+  "trial_last_update": "2010-01-13"
+ },
+ {
+  "patient_id": "trec-202154",
+  "nct_id": "NCT03666572",
+  "rules": [
+   "Age 2 Months to 6 Months (trial's age limits): Patient is 57-year-old; the trial takes 2 Months to 6 Months."
+  ],
+  "quote": [
+   "57-year-old"
+  ],
+  "trial_last_update": "2021-02-04"
+ },
+ {
+  "patient_id": "trec-202159",
+  "nct_id": "NCT00583778",
+  "rules": [
+   "Age 18 Years to 45 Years (trial's age limits): Patient is 15-year-old; the trial takes 18 Years to 45 Years."
+  ],
+  "quote": [
+   "15-year-old"
+  ],
+  "trial_last_update": "2022-05-16"
+ },
+ {
+  "patient_id": "trec-202159",
+  "nct_id": "NCT01449162",
+  "rules": [
+   "Age 18 Years to 75 Years (trial's age limits): Patient is 15-year-old; the trial takes 18 Years to 75 Years."
+  ],
+  "quote": [
+   "15-year-old"
+  ],
+  "trial_last_update": "2021-02-10"
+ },
+ {
+  "patient_id": "trec-202159",
+  "nct_id": "NCT03990402",
+  "rules": [
+   "Age 12 Years to 14 Years (trial's age limits): Patient is 15-year-old; the trial takes 12 Years to 14 Years."
+  ],
+  "quote": [
+   "15-year-old"
+  ],
+  "trial_last_update": "2023-03-10"
+ },
+ {
+  "patient_id": "trec-202160",
+  "nct_id": "NCT01254071",
+  "rules": [
+   "Age 20 Years to 45 Years (trial's age limits): Patient is 63-year-old; the trial takes 20 Years to 45 Years."
+  ],
+  "quote": [
+   "63-year-old"
+  ],
+  "trial_last_update": "2017-06-12"
+ },
+ {
+  "patient_id": "trec-202162",
+  "nct_id": "NCT02476864",
+  "rules": [
+   "Age 18 Years to 45 Years (trial's age limits): Patient is 46-year-old; the trial takes 18 Years to 45 Years."
+  ],
+  "quote": [
+   "46-year-old"
+  ],
+  "trial_last_update": "2025-02-03"
+ },
+ {
+  "patient_id": "trec-202165",
+  "nct_id": "NCT02218268",
+  "rules": [
+   "Age 8 Years to 21 Years (trial's age limits): Patient is 25-year-old; the trial takes 8 Years to 21 Years."
+  ],
+  "quote": [
+   "25-year-old"
+  ],
+  "trial_last_update": "2017-02-06"
+ },
+ {
+  "patient_id": "trec-202165",
+  "nct_id": "NCT02782195",
+  "rules": [
+   "Age 16 Years to 24 Years (trial's age limits): Patient is 25-year-old; the trial takes 16 Years to 24 Years."
+  ],
+  "quote": [
+   "25-year-old"
+  ],
+  "trial_last_update": "2016-05-25"
+ },
+ {
+  "patient_id": "trec-202165",
+  "nct_id": "NCT02922179",
+  "rules": [
+   "Sex: female only (trial's field): The trial takes female patients only."
+  ],
+  "quote": [
+   "man"
+  ],
+  "trial_last_update": "2021-07-30"
+ },
+ {
+  "patient_id": "trec-202165",
+  "nct_id": "NCT03179280",
+  "rules": [
+   "Age 11 Years to 20 Years (trial's age limits): Patient is 25-year-old; the trial takes 11 Years to 20 Years."
+  ],
+  "quote": [
+   "25-year-old"
+  ],
+  "trial_last_update": "2017-06-07"
+ },
+ {
+  "patient_id": "trec-20217",
+  "nct_id": "NCT02505282",
+  "rules": [
+   "Age 65 Years or older (trial's age limit): Patient is 60 yo; the trial takes 65 Years to no upper limit."
+  ],
+  "quote": [
+   "60 yo"
+  ],
+  "trial_last_update": "2015-07-24"
+ },
+ {
+  "patient_id": "trec-202171",
+  "nct_id": "NCT04093947",
+  "rules": [
+   "Age 35 Years to 55 Years (trial's age limits): Patient is 34-year-old; the trial takes 35 Years to 55 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2019-09-18"
+ },
+ {
+  "patient_id": "trec-202171",
+  "nct_id": "NCT04116203",
+  "rules": [
+   "Age 18 Years to 30 Years (trial's age limits): Patient is 34-year-old; the trial takes 18 Years to 30 Years."
+  ],
+  "quote": [
+   "34-year-old"
+  ],
+  "trial_last_update": "2025-02-28"
+ },
+ {
+  "patient_id": "trec-202173",
+  "nct_id": "NCT01550627",
+  "rules": [
+   "Age 1 Week to 1 Week (trial's age limits): Patient is 3-day-old; the trial takes 1 Week to 1 Week."
+  ],
+  "quote": [
+   "3-day-old"
+  ],
+  "trial_last_update": "2012-03-12"
+ },
+ {
+  "patient_id": "trec-202173",
+  "nct_id": "NCT03942757",
+  "rules": [
+   "Age up to 1 Day (trial's age limit): Patient is 3-day-old; the trial takes any age to 1 Day."
+  ],
+  "quote": [
+   "3-day-old"
+  ],
+  "trial_last_update": "2020-03-23"
+ },
+ {
+  "patient_id": "trec-202175",
+  "nct_id": "NCT01580787",
+  "rules": [
+   "Age 65 Years to 85 Years (trial's age limits): Patient is 55-year-old; the trial takes 65 Years to 85 Years."
+  ],
+  "quote": [
+   "55-year-old"
+  ],
+  "trial_last_update": "2012-04-19"
+ },
+ {
+  "patient_id": "trec-202175",
+  "nct_id": "NCT03638531",
+  "rules": [
+   "Age 60 Years to 75 Years (trial's age limits): Patient is 55-year-old; the trial takes 60 Years to 75 Years."
+  ],
+  "quote": [
+   "55-year-old"
+  ],
+  "trial_last_update": "2018-10-19"
+ },
+ {
+  "patient_id": "trec-202175",
+  "nct_id": "NCT04772378",
+  "rules": [
+   "Age 76 Years to 95 Years (trial's age limits): Patient is 55-year-old; the trial takes 76 Years to 95 Years."
+  ],
+  "quote": [
+   "55-year-old"
+  ],
+  "trial_last_update": "2025-09-29"
+ }
+]
