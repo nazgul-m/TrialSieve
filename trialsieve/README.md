@@ -40,7 +40,7 @@ python -m trialsieve label-sheet --pairs trec-20211:NCT03370926 ...   # CSV to h
 ```
 
 The first TREC run looks up about 26,000 trials on ClinicalTrials.gov (about 10 minutes,
-cached in `data/ctgov_cache`). Everything under `data/` is ignored by git.
+cached in `data/ctgov_cache`). The downloads and the cache (`data/trec_*`, `data/ctgov_cache`) are ignored by git; `data/shared/` stays in git for files the team shares.
 
 ## Plugging in the model
 
