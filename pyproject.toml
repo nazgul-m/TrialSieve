@@ -1,0 +1,13 @@
+[project]
+name = "trialsieve"
+version = "0.1.0"
+description = "TrialSieve: rule-by-rule clinical trial pre-screening with quoted evidence"
+requires-python = ">=3.10"
+dependencies = []  # the screening code uses only the Python standard library
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
