@@ -1,0 +1,10 @@
+# Local downloads and caches (re-downloadable). data/shared/ stays in git for files the team shares.
+data/raw/
+data/processed/
+data/trec_*/
+data/ctgov_cache/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store

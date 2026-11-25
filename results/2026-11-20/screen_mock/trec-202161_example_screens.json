@@ -1,0 +1,440 @@
+[
+ {
+  "nct_id": "NCT01754519",
+  "title": "Radiation Therapy in Treating Post-Menopausal Women With Early Stage Breast Cancer Undergoing Surgery",
+  "group": "excluded",
+  "rules": [
+   {
+    "id": "code-age",
+    "kind": "inclusion",
+    "text": "Age 50 Years or older (trial's age limit)",
+    "context": null,
+    "source": "code",
+    "group": null
+   },
+   {
+    "id": "code-sex",
+    "kind": "inclusion",
+    "text": "Sex: female only (trial's field)",
+    "context": null,
+    "source": "code",
+    "group": null
+   },
+   {
+    "id": "inc-1",
+    "kind": "inclusion",
+    "text": "Core needle biopsy (e.g. Mammotome, core, stereotactic, ultrasound guided) showing invasive mammary cancer (with or without concomitant ductal carcinoma or lobular carcinoma in situ) or ductal carcinoma in situ; acceptable histologic types of invasive mammary cancer include ductal, tubular, mucinous, papillary, cribriform and NOS (not otherwise specified); invasive lobular cancer is excluded",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-2",
+    "kind": "inclusion",
+    "text": "Age >= 50 years and postmenopausal with no menses for at least one year prior to study enrollment",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-3",
+    "kind": "inclusion",
+    "text": "Age > 70 years with invasive breast cancer clinical size =< 3 cm OR Age 50 - 70 years with invasive breast cancer clinical size =< 1.5 cm OR Age >= 50 years and postmenopausal with any grade ductal carcinoma in situ (DCIS) clinical extent =< 1.5 cm (clinical tumor size will be determined by pre-operative breast imaging-mammography, ultrasound and/or magnetic resonance imaging; in cases of multiple measurements, the largest recorded single dimension will be used to determine eligibility)",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-4",
+    "kind": "inclusion",
+    "text": "Hormone receptor status",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-5",
+    "kind": "inclusion",
+    "text": "Estrogen or progesterone receptor positive or",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-6",
+    "kind": "inclusion",
+    "text": "Estrogen and progesterone receptor negative and clinical tumor size =< 1.0 cm",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-7",
+    "kind": "inclusion",
+    "text": "Human epidermal growth factor receptor 2 (HER2)/neu negative on the core biopsy analysis defined as 0 or 1+ by immunohistochemistry or not amplified by fluorescent in situ hybridization analysis",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-8",
+    "kind": "inclusion",
+    "text": "Tumor >= 0.5 cm from skin as defined by breast ultrasound",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-9",
+    "kind": "inclusion",
+    "text": "Unicentric tumor",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-10",
+    "kind": "inclusion",
+    "text": "Axillary lymph nodes negative by pre-operative physical examination in all cases and pathologic examination from surgery for invasive disease",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "inc-11",
+    "kind": "inclusion",
+    "text": "Negative surgical margins, defined as no margin-labeling ink on tumor cells from margin evaluation",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "exc-1",
+    "kind": "exclusion",
+    "text": "Initial core biopsy showing invasive lobular cancer",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "exc-2",
+    "kind": "exclusion",
+    "text": "Estrogen receptor and progesterone receptor negative tumor with clinical size > 1 cm",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "exc-3",
+    "kind": "exclusion",
+    "text": "Any Her 2+ breast cancer (immunohistochemistry 3+; or amplified by fluorescence in situ hybridization [FISH])",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "exc-4",
+    "kind": "exclusion",
+    "text": "Cancer in a patient with a known inherited susceptibility mutation in breast cancer (BRCA)1 or BRCA2",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "exc-5",
+    "kind": "exclusion",
+    "text": "Multicentric breast cancer (two foci of known cancer in the breast separated by greater than 5 cm, or in separate quadrants",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "exc-6",
+    "kind": "exclusion",
+    "text": "Clinically or pathologically positive axillary lymph nodes",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "exc-7",
+    "kind": "exclusion",
+    "text": "Any prior breast cancer",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   },
+   {
+    "id": "exc-8",
+    "kind": "exclusion",
+    "text": "Prior breast radiation therapy",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   }
+  ],
+  "verdicts": [
+   {
+    "rule_id": "code-age",
+    "label": "not_met",
+    "quote": "45-year-old",
+    "reason": "Patient is 45-year-old; the trial takes 50 Years to no upper limit.",
+    "source": "code",
+    "quote_ok": true,
+    "original_label": null
+   },
+   {
+    "rule_id": "code-sex",
+    "label": "met",
+    "quote": "woman",
+    "reason": "Patient is female.",
+    "source": "code",
+    "quote_ok": true,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-1",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-2",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-3",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-4",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-5",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-6",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-7",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-8",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-9",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-10",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-11",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "exc-1",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "exc-2",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "exc-3",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "exc-4",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "exc-5",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "exc-6",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "exc-7",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   },
+   {
+    "rule_id": "exc-8",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Not judged: a code rule already excludes.",
+    "source": "skipped",
+    "quote_ok": null,
+    "original_label": null
+   }
+  ],
+  "why": [
+   "Age 50 Years or older (trial's age limit)"
+  ],
+  "to_check": [],
+  "judge": "mock",
+  "schema_version": "1"
+ },
+ {
+  "nct_id": "NCT00734838",
+  "title": "Optical Spectroscopy During Breast Cancer Surgery and Core Needle Biopsy",
+  "group": "needs_info",
+  "rules": [
+   {
+    "id": "code-age",
+    "kind": "inclusion",
+    "text": "Age 18 Years or older (trial's age limit)",
+    "context": null,
+    "source": "code",
+    "group": null
+   },
+   {
+    "id": "code-sex",
+    "kind": "inclusion",
+    "text": "Sex: female only (trial's field)",
+    "context": null,
+    "source": "code",
+    "group": null
+   },
+   {
+    "id": "inc-1",
+    "kind": "inclusion",
+    "text": "Patients having a needle biopsy of a breast mass",
+    "context": null,
+    "source": "criteria",
+    "group": null
+   }
+  ],
+  "verdicts": [
+   {
+    "rule_id": "code-age",
+    "label": "met",
+    "quote": "45-year-old",
+    "reason": "Within the trial's age limits.",
+    "source": "code",
+    "quote_ok": true,
+    "original_label": null
+   },
+   {
+    "rule_id": "code-sex",
+    "label": "met",
+    "quote": "woman",
+    "reason": "Patient is female.",
+    "source": "code",
+    "quote_ok": true,
+    "original_label": null
+   },
+   {
+    "rule_id": "inc-1",
+    "label": "unknown",
+    "quote": null,
+    "reason": "Mock judge: no model call.",
+    "source": "mock",
+    "quote_ok": null,
+    "original_label": null
+   }
+  ],
+  "why": [],
+  "to_check": [
+   "Patients having a needle biopsy of a breast mass"
+  ],
+  "judge": "mock",
+  "schema_version": "1"
+ }
+]

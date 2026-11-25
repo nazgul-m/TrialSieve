@@ -1,0 +1,128 @@
+from trialsieve.criteria import split_criteria, split_sections
+from trialsieve.schema import Kind
+
+API_TEXT = """Inclusion Criteria:
+
+* Age \\>= 18 years
+* Histologically confirmed breast cancer
+* Adequate organ function:
+
+  * ANC \\>= 1500/uL
+  * Platelets \\>= 100,000/uL
+* Must have one of the following:
+  * Stage IIIB
+  * Stage IV
+
+Exclusion Criteria:
+
+Subjects meeting any of the following criteria must not be enrolled in the study:
+
+* Pregnant or breastfeeding
+* Any of the following cardiac conditions:
+  1. Myocardial infarction within 6 months
+  2. NYHA class III or IV heart failure
+"""
+
+
+def texts(res):
+    return [(r.id, r.context, r.text, r.group) for r in res.rules]
+
+
+def test_api_format_sections_bullets_and_escapes():
+    res = split_criteria(API_TEXT)
+    assert res.has_inclusion_heading and res.has_exclusion_heading
+    inc = res.inclusion()
+    assert inc[0].text == "Age >= 18 years"  # "\>=" unescaped
+    assert [r.id for r in inc] == ["inc-1", "inc-2", "inc-3", "inc-4", "inc-5"]
+    assert all(r.kind == Kind.EXCLUSION for r in res.exclusion())
+
+
+def test_header_becomes_context_not_a_rule():
+    res = split_criteria(API_TEXT)
+    organ = [r for r in res.rules if r.context == "Adequate organ function:"]
+    assert [r.text for r in organ] == ["ANC >= 1500/uL", "Platelets >= 100,000/uL"]
+    assert not any(r.text == "Adequate organ function:" for r in res.rules)
+
+
+def test_inclusion_alternatives_stay_one_rule():
+    res = split_criteria(API_TEXT)
+    alt = [r for r in res.rules if r.group == "any"]
+    assert len(alt) == 1 and res.merged_groups == 1
+    assert "Stage IIIB" in alt[0].text and "Stage IV" in alt[0].text
+    assert not any(r.text == "Stage IV" for r in res.rules)
+
+
+def test_exclusion_sub_items_split_and_preamble_dropped():
+    res = split_criteria(API_TEXT)
+    exc = res.exclusion()
+    assert [r.text for r in exc] == [
+        "Pregnant or breastfeeding",
+        "Myocardial infarction within 6 months",
+        "NYHA class III or IV heart failure",
+    ]
+    assert exc[0].context is None  # the "must not be enrolled" preamble is not context
+    assert exc[1].context == "Any of the following cardiac conditions:"
+
+
+def test_exclusion_none_gives_no_rules():
+    res = split_criteria("Inclusion Criteria:\n\n* Adults with asthma\n\nExclusion Criteria: None")
+    assert len(res.inclusion()) == 1 and res.exclusion() == []
+
+
+def test_trec_flattened_sections():
+    inc = ("inclusion criteria: \n\n Patient is at least 18 years old \n\n Patient is either: \n\n "
+           "Symptomatic with carotid stenosis >=50%; OR \n\n Asymptomatic with carotid stenosis >=80% \n\n "
+           "Patient must be considered high risk for surgery \n\n Note: Additional inclusion criteria may apply \n\n ")
+    exc = ": \n\n Life expectancy of less than one year. \n\n Age: \n\n 18 and over"
+    res = split_sections(inc, exc)
+    got = texts(res)
+    assert got[0] == ("inc-1", None, "Patient is at least 18 years old", None)
+    assert got[1][3] == "any" and "Symptomatic" in got[1][2] and "Asymptomatic" in got[1][2]
+    assert got[2][2] == "Patient must be considered high risk for surgery"  # not swallowed by "either"
+    assert len(res.inclusion()) == 3  # boilerplate note dropped
+    assert ("exc-2", "Age:", "18 and over", None) in got
+
+
+def test_cohort_heading_inside_exclusion_text_switches_kind():
+    exc = (": \n\n Smoking within 3 months \n\n inclusion criteria HEALTHY VOLUNTEERS: \n\n "
+           "Research volunteers between 18 and 75 years of age")
+    res = split_sections("inclusion criteria: \n\n Asthma for at least one year", exc)
+    vol = [r for r in res.rules if "volunteers" in r.text]
+    assert vol[0].kind == Kind.INCLUSION and vol[0].context == "(HEALTHY VOLUNTEERS)"
+
+
+def test_nih_double_dash_sub_items():
+    text = "Inclusion Criteria:\n\nAdult subjects with:\n--confirmed solid tumors\n--measurable disease"
+    res = split_criteria(text)
+    assert [(r.context, r.text) for r in res.rules] == [
+        ("Adult subjects with:", "confirmed solid tumors"),
+        ("Adult subjects with:", "measurable disease"),
+    ]
+
+
+def test_numbered_and_lettered_levels_without_indentation():
+    text = "Inclusion Criteria:\n1. Adequate labs:\na. Hemoglobin >= 9 g/dL\nb. Creatinine <= 1.5 mg/dL\n2. ECOG 0-1"
+    res = split_criteria(text)
+    assert [(r.context, r.text) for r in res.rules] == [
+        ("Adequate labs:", "Hemoglobin >= 9 g/dL"),
+        ("Adequate labs:", "Creatinine <= 1.5 mg/dL"),
+        (None, "ECOG 0-1"),
+    ]
+
+
+def test_wrapped_lines_join_and_no_heading_defaults_to_inclusion():
+    res = split_criteria("* Signed informed consent\n  obtained before screening\n* ECOG 0-1")
+    assert [r.text for r in res.rules] == ["Signed informed consent obtained before screening", "ECOG 0-1"]
+    assert all(r.kind == Kind.INCLUSION for r in res.rules)
+
+
+def test_empty_text():
+    assert split_criteria("").rules == []
+    assert split_sections(None, None).rules == []
+
+
+def test_negated_any_is_not_alternatives():
+    text = "Inclusion Criteria:\n\n* Must not have any of the following:\n  * Active infection\n  * Prior chemotherapy"
+    res = split_criteria(text)
+    assert [r.group for r in res.rules] == [None, None]
+    assert res.rules[0].context == "Must not have any of the following:"

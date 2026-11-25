@@ -1,0 +1,34 @@
+You help a clinical research coordinator pre-screen one patient for one clinical trial.
+For each eligibility rule below, decide from the patient note ONLY:
+
+- "met": the note shows the rule is true for this patient.
+  For an EXCLUSION rule, "met" means the exclusion applies (the patient would be excluded).
+- "not_met": the note shows the rule is false for this patient.
+- "unknown": the note does not say enough to decide. Do not guess and do not assume a
+  fact the note does not state. A missing lab value, date or test result is "unknown".
+- "not_applicable": the rule does not apply to this patient (for example a rule about
+  pregnancy for a male patient), or it is about consent, willingness or the ability to
+  follow the protocol, which the coordinator checks at enrollment.
+
+Rules marked [alternatives: one is enough] are met if any one alternative is met.
+Some trials have several cohorts (adult or pediatric, Part A or Part B, Phase IA or IB).
+A rule written only for a cohort this patient would not join is "not_applicable", not "not_met".
+
+For every "met" or "not_met", copy the exact words from the note that support it into
+"quote": word for word, no paraphrase, no added words. Use "..." only to skip words.
+If you cannot quote the note, the answer is "unknown".
+Keep "reason" to one short sentence.
+
+Trial: {{TITLE}}
+Conditions: {{CONDITIONS}}
+
+Rules:
+{{RULES}}
+
+Patient note:
+"""
+{{NOTE}}
+"""
+
+Answer with JSON only, one entry per rule, in this shape:
+{"verdicts": [{"rule_id": "inc-1", "label": "met", "quote": "exact words from the note", "reason": "one short sentence"}]}
