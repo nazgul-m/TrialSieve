@@ -44,9 +44,9 @@ trial so the worksheet can say where the patient would go.
 
 ## Known gaps
 
-- **The judge is Jules's mock**, so every rule comes back `unknown` and nothing
-  reaches "likely eligible". The page says so rather than looking empty. Real
-  verdicts arrive when Gemini Flash-Lite is wired into `trialsieve/judge.py`.
+- **The judge needs a Gemini key on each laptop** (`python3 -m trialsieve set-key`, see
+  `trialsieve/README.md`). Without one the app falls back to the mock judge, every rule
+  comes back `unknown` and nothing reaches "likely eligible"; the page says which judge ran.
 - **Ranking is a pass-through** until workstream 1 is callable. See
   [NOTE_FOR_NAZGUL.md](../NOTE_FOR_NAZGUL.md).
 - **Cost and token logging is not built** (workstream 4). The app times the run
