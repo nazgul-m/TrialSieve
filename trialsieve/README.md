@@ -3,8 +3,8 @@
 Workstream 2 of the plan: split each trial's eligibility text into rules, mark every rule
 **met / not met / unknown** with a quote from the patient note, and sort trials into
 **likely eligible / needs information / excluded**. Age and sex are checked in plain code.
-The model step sits behind an interface: today it runs with a mock (no model calls, no cost);
-Gemini Flash-Lite plugs in as one function.
+The model step is Gemini Flash-Lite (see below); with no key set up it falls back to a mock
+that answers unknown, so everything still runs offline.
 
 ## What is here
 
@@ -14,6 +14,8 @@ Gemini Flash-Lite plugs in as one function.
 | `criteria.py` | Splits eligibility text into rules, once, no model. Live API format and the TREC files. |
 | `patient.py`, `hard_rules.py` | Age and sex from the note (with the exact words), checked against the trial's own age and sex fields. |
 | `judge.py`, `prompts/judge_v1.txt` | The judge interface: `MockJudge`, `RecordedJudge` (hand labels or cached answers), `LLMJudge` (prompt + strict JSON parsing; you pass the model call in). |
+| `gemini.py` | The model call: Gemini API key or Vertex AI, JSON schema, retries, disk cache, token counts. `make_judge()` picks Gemini when set up, else the mock. |
+| `label_tool.py` | The hand-labeling page (`python -m trialsieve label`). |
 | `quotes.py` | Checks every quote word for word. A met / not met without a real quote becomes unknown, and the failure is logged first. |
 | `screen.py` | The pipeline and the three groups. Code rules first; if they exclude, the model is never called. Unknown never excludes. |
 | `metrics.py` | Missed eligible patients, excluded trials shown as likely eligible, the excluding AUROC TrialGPT reports, rule-level agreement with hand labels; 95% intervals by patient bootstrap. |
@@ -37,25 +39,66 @@ python -m trialsieve split-report                                # splitter stat
 python -m trialsieve trec-hard-rules                             # code rules vs every judged pair
 python -m trialsieve trec-screen --patients trec-20211,trec-202161
 python -m trialsieve label-sheet --pairs trec-20211:NCT03370926 ...   # CSV to hand-label rules
+python -m trialsieve label --sheet labels/jules_10_pairs.csv          # label it in the browser
 ```
 
 The first TREC run looks up about 26,000 trials on ClinicalTrials.gov (about 10 minutes,
 cached in `data/ctgov_cache`). The downloads and the cache (`data/trec_*`, `data/ctgov_cache`) are ignored by git; `data/shared/` stays in git for files the team shares.
 
-## Plugging in the model
+## The model (Gemini)
 
-```python
-from trialsieve.judge import LLMJudge
+The judge calls Gemini Flash-Lite (`gemini-3.5-flash-lite` by default) with plain HTTP, no
+extra packages. Set up model access once per laptop:
 
-def call_gemini(prompt: str) -> str:   # any function that returns the model's text
-    ...                                 # e.g. Gemini Flash-Lite on Vertex AI, JSON output mode
-
-judge = LLMJudge(call_gemini, model="gemini-flash-lite")
+```bash
+# 1. Make a free key at https://aistudio.google.com/apikey and copy it.
+python -m trialsieve set-key        # saves the clipboard to .env (git ignores it), checks the key
+python -m trialsieve check-model    # one real call: four rules, verdicts, tokens, seconds
 ```
 
-`LLMJudge` builds the prompt (one call per trial, all rules at once), parses the JSON,
-turns anything malformed into "unknown" and keeps a trace per call (prompt version, size,
-time, parse problems) for the LLMOps logging.
+Then the demo app (`python3 -m app`) and every command with `--judge gemini` use it; with no
+key they fall back to the mock judge and say so. Vertex AI works too, if class credits come:
+set `TRIALSIEVE_VERTEX_PROJECT` instead of a key. Other settings: `TRIALSIEVE_MODEL` (model ID),
+`TRIALSIEVE_WORKERS` (parallel calls, default 4).
+
+How a call works (`gemini.py`, `judge.py`):
+
+- One call per trial, all of its rules at once; JSON out, enforced by a response schema
+  (`responseJsonSchema`) and parsed again by `LLMJudge`, which turns anything malformed into
+  unknown. Thinking is set to `minimal` to keep cost and time down.
+- Retries with backoff on rate limits and server errors (all threads pause on a 429); a call
+  that still fails marks that trial's rules unknown and records the error, so one bad call
+  never sinks a screen.
+- Answers are cached in `data/model_cache/` by a hash of model and request: rerunning an
+  eval or the demo patient is free and instant. `--no-cache` forces fresh calls.
+- Every call leaves a trace (prompt version, model, tokens in/out/thinking, seconds, cache
+  hit, parse problems, error). CLI runs write them to `model_calls.jsonl` next to the results,
+  for the cost and time report.
+
+The free tier lets Google use prompts to improve its products: use it only with public,
+de-identified notes such as TREC's, never with real patient data.
+
+```bash
+# The product's path on dev patients: Nazgul's top 20 per patient, then the judge
+python -m trialsieve trec-screen --judge gemini --ranking data/shared/embedding_top20_2021.csv \
+    --top 20 --patients all --max-patients 10 --out results/screen_gemini
+# Rule-by-rule agreement with our hand labels, plus every disagreement in a CSV
+python -m trialsieve agree --labels labels/*_10_pairs.csv --judge gemini
+```
+
+## Hand labels (the 30 pairs)
+
+Each of us labels 10 of the 30 pairs in `data/shared/manual_review_30.csv` (rows 1-10
+Apoorva, 11-20 Jules, 21-30 Nazgul; swap freely). The sheets are in `labels/`:
+
+```bash
+python -m trialsieve label --sheet labels/jules_10_pairs.csv   # open http://127.0.0.1:8010
+```
+
+One rule at a time: keys 1-4 for met / not met / unknown / not applicable, select the words
+in the note to quote them, and every label is saved to the CSV as you go. The page never shows
+the experts' verdict or a model answer. Two pairs use today's ClinicalTrials.gov text because
+TrialGPT's file lacks them.
 
 ## Results so far (Nov 20, TREC 2021 dev patients, no model)
 

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import ctgov, trec
 from .criteria import split_trial
+from .gemini import DEFAULT_CACHE, GeminiClient, ModelError, make_judge
 from .hard_rules import run_hard_rules
 from .judge import MockJudge, RecordedJudge
 from .metrics import PairResult, screening_metrics
@@ -41,14 +42,39 @@ def cmd_split(a: argparse.Namespace) -> None:
             print(f"   {r.id:7} {ctx}{r.text}{grp}")
 
 
+_MODEL_JUDGE = None
+
+
 def _judge(a: argparse.Namespace, patient_id: str):
+    global _MODEL_JUDGE
     if a.judge == "recorded":
         if not a.labels:
             sys.exit("--judge recorded needs --labels FILE (.csv label sheet or .jsonl)")
         if str(a.labels).endswith(".csv"):
             return RecordedJudge.from_csv(a.labels, patient_id)
         return RecordedJudge.from_jsonl(a.labels, patient_id)
+    if a.judge == "gemini":
+        if _MODEL_JUDGE is None:  # one judge per run, so its traces cover every call
+            try:
+                _MODEL_JUDGE = make_judge("gemini", prompt_version=a.prompt,
+                                          cache_dir=None if a.no_cache else DEFAULT_CACHE)
+            except ModelError as e:
+                sys.exit(str(e))
+        return _MODEL_JUDGE
     return MockJudge()
+
+
+def _write_traces(out: Path, judge) -> None:
+    """Every model call of the run, one JSON line each (workstream 4 adds cost on top)."""
+    traces = getattr(judge, "traces", None)
+    if not traces:
+        return
+    _write(out / "model_calls.jsonl", "".join(json.dumps(t.to_dict()) + "\n" for t in traces))
+    fresh = [t for t in traces if not t.cached]
+    print(f"model calls: {len(traces)} ({len(traces) - len(fresh)} from cache), "
+          f"failed {sum(1 for t in traces if t.error)}, with parse problems {sum(1 for t in traces if t.parse_problems)}, "
+          f"tokens in {sum(t.input_tokens or 0 for t in fresh)}, out {sum(t.output_tokens or 0 for t in fresh)}, "
+          f"thinking {sum(t.thinking_tokens or 0 for t in fresh)}")
 
 
 def cmd_screen(a: argparse.Namespace) -> None:
@@ -65,10 +91,25 @@ def cmd_screen(a: argparse.Namespace) -> None:
         _write(a.json, json.dumps([s.to_dict() for s in run.screens], indent=1))
     if a.worksheet:
         _write(a.worksheet, render(a.patient_id, run.screens, run.screens[0].judge if run.screens else "-"))
+    if a.judge == "gemini":
+        _write_traces(Path(a.json).parent if a.json else Path("results/screen"), _MODEL_JUDGE)
 
 
 def cmd_download(a: argparse.Namespace) -> None:
     print(trec.download(a.year, a.data_dir))
+
+
+def _trial_for(nct: str, snap: dict, api: dict):
+    """The 2021 text the TREC experts judged, with today's age and sex fields.
+
+    About half the judged trials are missing from TrialGPT's file; for those the
+    live ClinicalTrials.gov record is the only text we have (it may have changed).
+    """
+    if nct in snap:
+        return snap[nct].with_structured_fields(api[nct]) if nct in api else snap[nct]
+    if nct in api:
+        return api[nct]
+    raise SystemExit(f"{nct}: not in the TREC files or on ClinicalTrials.gov")
 
 
 def _structured(trec_dir: str, cache: str, ids: set[str]) -> dict:
@@ -118,17 +159,37 @@ def cmd_trec_screen(a: argparse.Namespace) -> None:
     notes = trec.load_queries(a.trec_dir)
     qrels = trec.load_qrels(a.trec_dir)
     snap = trec.load_snapshot_trials(a.trec_dir)
-    data = json.loads((Path(a.trec_dir) / "retrieved_trials.json").read_text())
-    wanted = a.patients.split(",")
-    per_patient = {inst["patient_id"]: [t["NCTID"] for lab in ("2", "1", "0") for t in inst.get(lab, [])]
-                   for inst in data if inst["patient_id"] in wanted}
+    if a.ranking:
+        # The product's path: the ranker's top K trials per patient (e.g. Nazgul's
+        # data/shared/embedding_top20_2021.csv), not every judged trial.
+        import csv
+
+        ranked: dict[str, list[tuple[int, str]]] = {}
+        with open(a.ranking, newline="") as f:
+            for row in csv.DictReader(f):
+                ranked.setdefault(row["patient_id"], []).append((int(row["rank"]), row["trial_id"]))
+        per_patient = {pid: [n for _, n in sorted(rows)[:a.top]] for pid, rows in ranked.items()}
+    else:
+        data = json.loads((Path(a.trec_dir) / "retrieved_trials.json").read_text())
+        per_patient = {inst["patient_id"]: [t["NCTID"] for lab in ("2", "1", "0") for t in inst.get(lab, [])]
+                       for inst in data}
+    if a.patients == "all":
+        wanted = [pid for pid in notes if pid in per_patient]
+    else:
+        wanted = a.patients.split(",")
+    if a.max_patients:
+        wanted = wanted[:a.max_patients]
+    missing = [pid for pid in wanted if pid not in per_patient]
+    if missing:
+        sys.exit(f"no trials for {', '.join(missing)}")
+    per_patient = {pid: per_patient[pid] for pid in wanted}
     api = _structured(a.trec_dir, a.cache, {n for ids in per_patient.values() for n in ids})
     cache = SplitCache()
     out = Path(a.out)
     pairs = []
     summary = {}
     for pid in wanted:
-        trials = [snap[n].with_structured_fields(api[n]) if n in api else snap[n] for n in per_patient[pid]]
+        trials = [_trial_for(n, snap, api) for n in per_patient[pid]]
         run = screen_patient(notes[pid], trials, _judge(a, pid), Policy(), cache)
         for s in run.screens:
             pairs.append(PairResult(pid, s.nct_id, s.group, qrels.get((pid, s.nct_id), 0),
@@ -148,12 +209,16 @@ def cmd_trec_screen(a: argparse.Namespace) -> None:
         print(pid, summary[pid])
     m = screening_metrics(pairs, n_boot=a.boot)
     m["per_patient"] = summary
+    m["run"] = {"judge": a.judge, "prompt": a.prompt if a.judge == "gemini" else None,
+                "ranking": a.ranking, "top": a.top if a.ranking else None, "patients": len(wanted)}
     _write(out / "screen_metrics.json", json.dumps(m, indent=1))
     r = m["rates"]
     for name in ("missed_eligible", "excluded_shown_likely", "excluded_caught", "code_dropped_eligible"):
         x = r[name]
         rate = f"{x['rate']:.2%}" if x["rate"] is not None else "n/a"
-        print(f"{name}: {x['count']}/{x['of']} = {rate}")
+        print(f"{name}: {x['count']}/{x['of']} = {rate}  95% CI {x.get('ci95')}")
+    if a.judge == "gemini":
+        _write_traces(out, _MODEL_JUDGE)
 
 
 def cmd_split_report(a: argparse.Namespace) -> None:
@@ -214,7 +279,9 @@ def cmd_label_sheet(a: argparse.Namespace) -> None:
     notes_md = [
         "# Label sheet: how to fill it",
         "",
-        f"Open `{out.name}` in any spreadsheet. For every row, read the patient note below and fill:",
+        f"Fastest: `python -m trialsieve label --sheet {out}` and open http://127.0.0.1:8010 (keys 1-4, select",
+        "words in the note to quote them; every label is saved to the CSV as you go). Or open",
+        f"`{out.name}` in any spreadsheet. For every row, read the patient note below and fill:",
         "",
         "- `label`: met, not_met, unknown or not_applicable. For an exclusion rule, met means the",
         "  exclusion applies (the patient is out). Use unknown when the note does not say.",
@@ -227,12 +294,14 @@ def cmd_label_sheet(a: argparse.Namespace) -> None:
         "",
     ]
     seen = set()
+    titles: dict[str, str] = {}
     with open(out, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["patient_id", "nct_id", "rule_id", "kind", "context", "rule", "label", "quote", "comment"])
         for pair in a.pairs:
             pid, nct = pair.split(":")
-            t = snap[nct].with_structured_fields(api[nct]) if nct in api else snap[nct]
+            t = _trial_for(nct, snap, api)
+            titles[nct] = " ".join((t.title or "").split())
             for r, _ in run_hard_rules(notes[pid], t):
                 w.writerow([pid, nct, r.id, r.kind.value, "", r.text, "", "", "code rule"])
             for r in split_trial(t).rules:
@@ -240,8 +309,143 @@ def cmd_label_sheet(a: argparse.Namespace) -> None:
             if pid not in seen:
                 seen.add(pid)
                 notes_md += [f"## {pid}", "", notes[pid].strip(), ""]
+    notes_md += ["# Trials", ""] + [f"- {n}: {t}" for n, t in titles.items()] + [""]
     (out.with_suffix(".notes.md")).write_text("\n".join(notes_md))
     print(f"wrote {out} and {out.with_suffix('.notes.md')}")
+
+
+def cmd_set_key(a: argparse.Namespace) -> None:
+    """Save a Gemini API key from the clipboard (or stdin) to .env, then check it. Never prints it."""
+    import os
+    import subprocess
+
+    from .gemini import REPO_ROOT
+
+    raw = sys.stdin.read() if a.stdin else subprocess.run(["pbpaste"], capture_output=True, text=True).stdout
+    key = raw.strip()
+    if not key or any(c.isspace() for c in key) or not 20 <= len(key) <= 200:
+        sys.exit("The clipboard does not hold an API key. Copy it from https://aistudio.google.com/apikey first.")
+    env = REPO_ROOT / ".env"
+    lines = [x for x in env.read_text().splitlines() if not x.startswith("GEMINI_API_KEY=")] if env.exists() else []
+    env.write_text("\n".join(lines + [f"GEMINI_API_KEY={key}"]) + "\n")
+    os.chmod(env, 0o600)
+    os.environ["GEMINI_API_KEY"] = key
+    print(f"Saved to {env} (git ignores it). Checking the key...")
+    try:
+        models = GeminiClient(cache_dir=None).list_models()
+    except ModelError as e:
+        sys.exit(f"The key did not work: {e}")
+    lite = sorted(m for m in models if "flash-lite" in m)
+    print(f"Key works. {len(models)} models; Flash-Lite ones: {', '.join(lite) or 'none'}")
+
+
+def cmd_check_model(a: argparse.Namespace) -> None:
+    """One real call on a four-rule example, to see the model, the verdicts, tokens and time."""
+    from .quotes import enforce_quotes
+    from .trial import Trial
+
+    try:
+        judge = make_judge("gemini", cache_dir=None, **({"model": a.model} if a.model else {}))
+    except ModelError as e:
+        sys.exit(str(e))
+    trial = Trial("NCT-CHECK", "Setup check", ["Breast cancer"], criteria_text=(
+        "Inclusion Criteria:\n\n* Histologically confirmed HER2-positive breast cancer\n"
+        "* ECOG performance status 0 or 1\n\nExclusion Criteria:\n\n* Pregnant or breastfeeding\n"
+        "* Prior treatment with trastuzumab\n"))
+    note = ("A 58-year-old woman with HER2-positive metastatic breast cancer, confirmed on biopsy. "
+            "ECOG 1. She has never received trastuzumab.")
+    rules = split_trial(trial).rules
+    verdicts, _ = enforce_quotes(judge.judge(note, trial, rules), note)
+    for r, v in zip(rules, verdicts):
+        print(f"{r.id:6} {r.kind.value:9} {v.label.value:14} {r.text}\n{'':31}quote: {v.quote!r}  ok: {v.quote_ok}")
+    t = judge.traces[-1]
+    print(f"model {judge.model}: {t.seconds:.1f}s, tokens in {t.input_tokens}, out {t.output_tokens}, "
+          f"thinking {t.thinking_tokens}; problems: {t.parse_problems or 'none'}; error: {t.error or 'none'}")
+    if t.error:
+        sys.exit(1)
+
+
+def cmd_agree(a: argparse.Namespace) -> None:
+    """Score a judge against filled label sheets: rule by rule, plus where they disagree."""
+    import csv
+
+    from .metrics import rule_agreement
+    from .quotes import enforce_quotes
+    from .schema import Label
+
+    gold: dict[tuple[str, str, str], Label] = {}
+    sheet_rows: dict[tuple[str, str, str], dict] = {}
+    pairs: list[tuple[str, str]] = []
+    for path in a.labels:
+        with open(path, newline="") as f:
+            for d in csv.DictReader(f):
+                key = (d["patient_id"], d["nct_id"], d["rule_id"])
+                if (d["patient_id"], d["nct_id"]) not in pairs:
+                    pairs.append((d["patient_id"], d["nct_id"]))
+                label = (d.get("label") or "").strip().lower().replace(" ", "_")
+                if label:
+                    gold[key] = Label(label)
+                    sheet_rows[key] = d
+    pairs = [p for p in pairs if any(k[:2] == p for k in gold)]
+    if not pairs:
+        sys.exit("No labels yet: fill a sheet first (python -m trialsieve label --sheet ...).")
+    notes = trec.load_queries(a.trec_dir)
+    snap = trec.load_snapshot_trials(a.trec_dir)
+    api = ctgov.fetch_trials({n for _, n in pairs}, cache_dir=a.cache)
+    pred: dict[tuple[str, str, str], Label] = {}
+    pred_rows: dict[tuple[str, str, str], tuple] = {}
+    changed_rules = []
+    for pid, nct in pairs:
+        t = _trial_for(nct, snap, api)
+        note = notes[pid]
+        code = run_hard_rules(note, t)
+        rules = split_trial(t).rules
+        for r in rules:  # the sheet must describe the same rules the judge sees
+            row = sheet_rows.get((pid, nct, r.id))
+            if row is not None and row["rule"].strip() != r.text.strip():
+                changed_rules.append(f"{pid} {nct} {r.id}")
+        judge = _judge(a, pid)
+        verdicts = judge.judge(note, t, rules) if rules else []
+        checked, _ = enforce_quotes([v for _, v in code] + verdicts, note)
+        for r, v in zip([r for r, _ in code] + rules, checked):
+            pred[(pid, nct, r.id)] = v.label
+            pred_rows[(pid, nct, r.id)] = (r, v)
+    keys = [k for k in gold if k in pred]
+    model_keys = [k for k in keys if not k[2].startswith("code-")]
+    report = {
+        "pairs": len(pairs), "labeled_rules": len(gold), "judge": a.judge,
+        "model_rules": rule_agreement({k: pred[k] for k in model_keys}, {k: gold[k] for k in model_keys}),
+        "code_rules": rule_agreement({k: pred[k] for k in keys if k[2].startswith("code-")},
+                                     {k: gold[k] for k in keys if k[2].startswith("code-")}),
+        "sheet_rules_that_no_longer_match_the_splitter": changed_rules,
+    }
+    out = Path(a.out)
+    _write(out / "agreement.json", json.dumps(report, indent=1, default=str))
+    with open(out / "disagreements.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["patient_id", "nct_id", "rule_id", "kind", "rule", "human", "model", "model_quote",
+                    "human_quote", "model_reason"])
+        for k in keys:
+            if pred[k] != gold[k]:
+                r, v = pred_rows[k]
+                w.writerow([*k, r.kind.value, r.text, gold[k].value, pred[k].value, v.quote or "",
+                            sheet_rows[k].get("quote", ""), v.reason])
+    m = report["model_rules"]
+    print(f"{report['labeled_rules']} labeled rules on {len(pairs)} pairs; judge {a.judge}")
+    if m.get("n"):
+        print(f"model rules: agreement {m['accuracy']:.1%} on {m['n']}; true unknowns kept unknown: "
+              f"{m['unknown_kept'] if m['unknown_kept'] is None else format(m['unknown_kept'], '.1%')}")
+    if changed_rules:
+        print(f"warning: {len(changed_rules)} sheet rules differ from today's split; regenerate those sheets")
+    print(f"wrote {out / 'agreement.json'} and {out / 'disagreements.csv'}")
+    if a.judge == "gemini":
+        _write_traces(out, _MODEL_JUDGE)
+
+
+def cmd_label(a: argparse.Namespace) -> None:
+    from .label_tool import serve
+
+    serve(a.sheet, port=a.port)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -260,8 +464,10 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--patient-id", default="patient")
     s.add_argument("--cache", default="data/ctgov_cache")
     s.add_argument("--live", action="store_true", help="also require an open recruiting status")
-    s.add_argument("--judge", choices=["mock", "recorded"], default="mock")
+    s.add_argument("--judge", choices=["mock", "recorded", "gemini"], default="mock")
     s.add_argument("--labels", help="JSON lines of saved verdicts for --judge recorded")
+    s.add_argument("--prompt", default="judge_v1", help="prompt version in trialsieve/prompts")
+    s.add_argument("--no-cache", action="store_true", help="always call the model, even for a seen prompt")
     s.add_argument("--json")
     s.add_argument("--worksheet")
     s.set_defaults(fn=cmd_screen)
@@ -282,8 +488,13 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("trec-screen", help="run the full screen on some TREC patients")
     s.add_argument("--trec-dir", default="data/trec_2021")
     s.add_argument("--cache", default="data/ctgov_cache")
-    s.add_argument("--patients", default="trec-20211,trec-202161")
-    s.add_argument("--judge", choices=["mock", "recorded"], default="mock")
+    s.add_argument("--patients", default="trec-20211,trec-202161", help='comma-separated IDs, or "all"')
+    s.add_argument("--max-patients", type=int, help="only the first N of --patients")
+    s.add_argument("--ranking", help="CSV with patient_id,trial_id,rank: screen each patient's top --top trials")
+    s.add_argument("--top", type=int, default=20)
+    s.add_argument("--judge", choices=["mock", "recorded", "gemini"], default="mock")
+    s.add_argument("--prompt", default="judge_v1", help="prompt version in trialsieve/prompts")
+    s.add_argument("--no-cache", action="store_true", help="always call the model, even for a seen prompt")
     s.add_argument("--labels")
     s.add_argument("--boot", type=int, default=1000)
     s.add_argument("--out", default="results/screen")
@@ -304,6 +515,29 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--pairs", nargs="+", required=True, help="patient_id:NCT_ID ...")
     s.add_argument("--out", default="labels/label_sheet.csv")
     s.set_defaults(fn=cmd_label_sheet)
+
+    s = sub.add_parser("set-key", help="save a Gemini API key from the clipboard to .env and check it")
+    s.add_argument("--stdin", action="store_true", help="read the key from stdin instead of the clipboard")
+    s.set_defaults(fn=cmd_set_key)
+
+    s = sub.add_parser("check-model", help="one real model call on a four-rule example")
+    s.add_argument("--model", help="model ID (default: TRIALSIEVE_MODEL or the built-in default)")
+    s.set_defaults(fn=cmd_check_model)
+
+    s = sub.add_parser("agree", help="score a judge against filled label sheets, rule by rule")
+    s.add_argument("--labels", nargs="+", required=True, help="filled label sheets (CSV)")
+    s.add_argument("--judge", choices=["mock", "gemini"], default="gemini")
+    s.add_argument("--prompt", default="judge_v1")
+    s.add_argument("--no-cache", action="store_true")
+    s.add_argument("--trec-dir", default="data/trec_2021")
+    s.add_argument("--cache", default="data/ctgov_cache")
+    s.add_argument("--out", default="results/agree")
+    s.set_defaults(fn=cmd_agree)
+
+    s = sub.add_parser("label", help="hand-label a sheet in the browser (saves to the CSV as you go)")
+    s.add_argument("--sheet", required=True, help="e.g. labels/jules_10_pairs.csv")
+    s.add_argument("--port", type=int, default=8010)
+    s.set_defaults(fn=cmd_label)
 
     a = p.parse_args(argv)
     a.fn(a)
