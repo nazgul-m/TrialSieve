@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .DS_Store
 data/zip_cache.json
+# Model access and cached model answers stay on each laptop
+.env
+data/model_cache/

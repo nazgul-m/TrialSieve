@@ -15,6 +15,8 @@ Order of work for each trial:
 """
 from __future__ import annotations
 
+import os
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from .criteria import SplitResult, split_trial
@@ -99,10 +101,27 @@ def screen_trial(note: str, trial: Trial, judge: Judge, policy: Policy | None = 
 
 
 def screen_patient(note: str, trials: list[Trial], judge: Judge, policy: Policy | None = None,
-                   cache: SplitCache | None = None) -> ScreenRun:
+                   cache: SplitCache | None = None, workers: int | None = None) -> ScreenRun:
+    """Screen every trial; model calls run `workers` at a time (TRIALSIEVE_WORKERS, default 4).
+
+    One call per trial takes a few seconds, so twenty trials one after another would
+    take most of the two minutes the plan allows per patient.
+    """
     run = ScreenRun([])
     cache = cache or SplitCache()
-    for t in trials:
-        run.screens.append(screen_trial(note, t, judge, policy, cache, run))
+    workers = workers or int(os.environ.get("TRIALSIEVE_WORKERS", "4"))
+    if workers <= 1 or len(trials) <= 1:
+        for t in trials:
+            run.screens.append(screen_trial(note, t, judge, policy, cache, run))
+    else:
+        for t in trials:  # split up front, so threads only read the cache
+            cache.get(t)
+        parts = [ScreenRun([]) for _ in trials]
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            run.screens = list(pool.map(lambda tp: screen_trial(note, tp[0], judge, policy, cache, tp[1]),
+                                        zip(trials, parts)))
+        for p in parts:
+            run.model_calls += p.model_calls
+            run.quote_failures.extend(p.quote_failures)
     run.screens.sort(key=lambda s: (GROUP_ORDER[s.group], len(s.to_check)))
     return run
