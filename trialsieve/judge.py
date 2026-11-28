@@ -152,6 +152,7 @@ class LLMJudge:
         return (
             self.template.replace("{{TITLE}}", trial.title or trial.nct_id)
             .replace("{{CONDITIONS}}", ", ".join(trial.conditions) or "not listed")
+            .replace("{{CRITERIA}}", criteria_for_prompt(trial))
             .replace("{{RULES}}", "\n".join(lines))
             .replace("{{NOTE}}", note.strip())
         )
@@ -215,6 +216,21 @@ class LLMJudge:
             thinking_tokens=getattr(answer, "thinking_tokens", None), cached=bool(getattr(answer, "cached", False)),
             error=error))
         return verdicts
+
+
+def criteria_for_prompt(trial: Trial, limit: int = 12000) -> str:
+    """The trial's own eligibility text, compacted, so the model can see lists and cohorts.
+
+    The splitter cannot always tell a list of alternatives from separate rules (the TREC
+    files lose the indentation), so prompts from judge_v2 on show the original text too.
+    """
+    if trial.inclusion_text or trial.exclusion_text:
+        text = (f"Inclusion criteria:\n{(trial.inclusion_text or '').strip()}\n\n"
+                f"Exclusion criteria:\n{(trial.exclusion_text or '').strip()}")
+    else:
+        text = (trial.criteria_text or "").strip()
+    text = "\n".join(line.strip() for line in text.splitlines() if line.strip())
+    return text if len(text) <= limit else text[:limit] + "\n[... cut for length]"
 
 
 def _first_json(text: str):

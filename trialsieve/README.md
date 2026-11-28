@@ -13,7 +13,7 @@ that answers unknown, so everything still runs offline.
 | `schema.py` | The output format every part shares: `Rule`, `Verdict`, `TrialScreen` (JSON in and out). |
 | `criteria.py` | Splits eligibility text into rules, once, no model. Live API format and the TREC files. |
 | `patient.py`, `hard_rules.py` | Age and sex from the note (with the exact words), checked against the trial's own age and sex fields. |
-| `judge.py`, `prompts/judge_v1.txt` | The judge interface: `MockJudge`, `RecordedJudge` (hand labels or cached answers), `LLMJudge` (prompt + strict JSON parsing; you pass the model call in). |
+| `judge.py`, `prompts/judge_v2.txt` (default; v1 kept for comparison) | The judge interface: `MockJudge`, `RecordedJudge` (hand labels or cached answers), `LLMJudge` (prompt + strict JSON parsing; you pass the model call in). |
 | `gemini.py` | The model call: Gemini API key or Vertex AI, JSON schema, retries, disk cache, token counts. `make_judge()` picks Gemini when set up, else the mock. |
 | `label_tool.py` | The hand-labeling page (`python -m trialsieve label`). |
 | `quotes.py` | Checks every quote word for word. A met / not met without a real quote becomes unknown, and the failure is logged first. |
@@ -55,6 +55,9 @@ extra packages. Set up model access once per laptop:
 python -m trialsieve set-key        # saves the clipboard to .env (git ignores it), checks the key
 python -m trialsieve check-model    # one real call: four rules, verdicts, tokens, seconds
 ```
+
+If the key's project has prepaid billing, it needs credits first: at $0 every call fails with
+"prepayment credits are depleted" (HTTP 402). Our dev runs cost about 5 cents a patient.
 
 Then the demo app (`python3 -m app`) and every command with `--judge gemini` use it; with no
 key they fall back to the mock judge and say so. Vertex AI works too, if class credits come:
@@ -111,10 +114,22 @@ TrialGPT's file lacks them.
 
 Details: `results/2026-11-20/RESULTS.md`.
 
+## Results with the model (Nov 28, first 20 dev patients, top 20 trials each)
+
+| Judge | Eligible trials we excluded (target < 10%) | Excluded trials caught | Excluded shown as likely eligible (target < 5%) |
+|---|---|---|---|
+| Code rules only | 0% to 1.4% | 9.5% to 13.5% | 0% |
+| Prompt v1 | 45.7% / 51.7% | 82.1% / 92.1% | 3.2% / 0% |
+| Prompt v2 (default) | 30.0% / 38.3% | 81.1% / 82.0% | 4.2% / 1.1% |
+
+Pairs are patients 1-10 / 11-20; v2 was written from 1-10, so 11-20 is the fair check. About
+5 cents and 10 seconds per patient. What is left, and why: `results/2026-11-28/README.md`.
+
 ## Known limits
 
 - Inclusion lists of alternatives in the flattened TREC text are grouped by a heuristic
   (stop at a line that starts a new criterion). Indented live-API text does not need it.
+  Prompt v2 also shows the model the original text, so it can spot lists the heuristic missed.
 - Rules written for one cohort (adult or pediatric, Part A or B) are separate rules; the
   prompt tells the model to call the other cohort's rules not applicable.
 - TREC age and sex limits come from ClinicalTrials.gov today, not the April 2021 snapshot

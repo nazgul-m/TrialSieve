@@ -69,6 +69,20 @@ def test_llm_prompt_holds_rules_and_note():
     assert NOTE in prompt and "{{" not in prompt
 
 
+def test_v2_prompt_shows_the_original_criteria_text():
+    trial = Trial("NCT00000002", title="Lymphoma trial", conditions=["Lymphoma"],
+                  inclusion_text="inclusion criteria: \n\n Diagnosis of \n\n Burkitt's lymphoma, \n\n Mantle cell lymphoma.",
+                  exclusion_text="exclusion criteria: \n\n Pregnancy")
+    judge = LLMJudge(lambda prompt: "{}", model="fake", prompt_version="judge_v2")
+    prompt = judge.build_prompt(NOTE, trial, RULES)
+    assert "Diagnosis of\nBurkitt's lymphoma,\nMantle cell lymphoma." in prompt  # blank lines and indents dropped
+    assert "Exclusion criteria:\nexclusion criteria:\nPregnancy" in prompt
+    assert "inc-1 (INCLUSION): Metastatic breast cancer" in prompt
+    assert NOTE in prompt and "{{" not in prompt
+    long = Trial("NCT00000003", criteria_text="x" * 20000)
+    assert judge.build_prompt(NOTE, long, RULES).count("x") < 12100  # capped
+
+
 def test_llm_parse_good_answer_in_code_fence():
     answer = "```json\n" + json.dumps({"verdicts": [
         {"rule_id": "inc-1", "label": "met", "quote": "stage IV", "reason": "metastatic"},

@@ -1,0 +1,154 @@
+{
+ "patients": 10,
+ "pairs": 200,
+ "pairs_by_label": {
+  "2": 60,
+  "1": 89,
+  "0": 51
+ },
+ "confusion": {
+  "2": {
+   "needs_info": 60
+  },
+  "1": {
+   "needs_info": 77,
+   "excluded": 12
+  },
+  "0": {
+   "needs_info": 43,
+   "excluded": 8
+  }
+ },
+ "rates": {
+  "missed_eligible": {
+   "count": 0,
+   "of": 60,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "code_dropped_eligible": {
+   "count": 0,
+   "of": 60,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "excluded_shown_likely": {
+   "count": 0,
+   "of": 89,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "excluded_caught": {
+   "count": 12,
+   "of": 89,
+   "rate": 0.1348314606741573,
+   "ci95": [
+    0.0392,
+    0.25
+   ]
+  },
+  "code_caught_excluded": {
+   "count": 12,
+   "of": 89,
+   "rate": 0.1348314606741573,
+   "ci95": [
+    0.0392,
+    0.25
+   ]
+  },
+  "not_relevant_excluded": {
+   "count": 8,
+   "of": 51,
+   "rate": 0.1568627450980392,
+   "ci95": [
+    0.0476,
+    0.2549
+   ]
+  }
+ },
+ "auroc_excluding": {
+  "value": 0.5674157303370787,
+  "ci95": [
+   0.5196,
+   0.625
+  ]
+ },
+ "per_patient": {
+  "trec-202111": {
+   "trials": 20,
+   "summary": "0 likely eligible, 14 need information, 6 excluded (83 inclusion rules in total)",
+   "model_calls": 14,
+   "quote_failures": 0
+  },
+  "trec-202112": {
+   "trials": 20,
+   "summary": "0 likely eligible, 20 need information, 0 excluded (107 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 0
+  },
+  "trec-202113": {
+   "trials": 20,
+   "summary": "0 likely eligible, 14 need information, 6 excluded (109 inclusion rules in total)",
+   "model_calls": 14,
+   "quote_failures": 0
+  },
+  "trec-202114": {
+   "trials": 20,
+   "summary": "0 likely eligible, 19 need information, 1 excluded (123 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 0
+  },
+  "trec-202115": {
+   "trials": 20,
+   "summary": "0 likely eligible, 20 need information, 0 excluded (171 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 0
+  },
+  "trec-202116": {
+   "trials": 20,
+   "summary": "0 likely eligible, 16 need information, 4 excluded (122 inclusion rules in total)",
+   "model_calls": 16,
+   "quote_failures": 0
+  },
+  "trec-202117": {
+   "trials": 20,
+   "summary": "0 likely eligible, 19 need information, 1 excluded (307 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 0
+  },
+  "trec-202118": {
+   "trials": 20,
+   "summary": "0 likely eligible, 19 need information, 1 excluded (126 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 0
+  },
+  "trec-202119": {
+   "trials": 20,
+   "summary": "0 likely eligible, 19 need information, 1 excluded (102 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 0
+  },
+  "trec-202120": {
+   "trials": 20,
+   "summary": "0 likely eligible, 20 need information, 0 excluded (125 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 0
+  }
+ },
+ "run": {
+  "judge": "mock",
+  "prompt": null,
+  "ranking": "data/shared/embedding_top20_2021.csv",
+  "top": 20,
+  "patients": 10
+ }
+}
