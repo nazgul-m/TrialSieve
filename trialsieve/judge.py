@@ -1,9 +1,9 @@
 """The rule-by-rule judge: an interface, a mock, a replay, and the LLM version.
 
-No model is called in this draft. `LLMJudge` builds the prompt and parses
-the answer; the actual call is a function you pass in (`client`), so we can
-plug in Gemini Flash-Lite on Vertex AI once the class credits are confirmed,
-and test everything else today with a fake client.
+`LLMJudge` builds the prompt and parses the answer; the call itself is a
+function you pass in (`client`). `gemini.GeminiClient` is the real one (Gemini
+API key or Vertex AI), and `gemini.make_judge()` picks it whenever model access
+is set up, so tests keep running with fake clients and no network.
 """
 from __future__ import annotations
 
@@ -90,7 +90,11 @@ class RecordedJudge:
 
 @dataclass
 class Trace:
-    """What one model call cost and returned; LLMOps logging can store these."""
+    """What one model call cost and returned; LLMOps logging can store these.
+
+    Token counts are filled when the client returns them (`gemini.Reply` does);
+    `cached` means the answer came from the disk cache, so the call cost nothing.
+    """
 
     trace_id: str
     nct_id: str
@@ -100,6 +104,17 @@ class Trace:
     response_chars: int
     seconds: float
     parse_problems: list[str] = field(default_factory=list)
+    rules: int = 0
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    thinking_tokens: int | None = None
+    cached: bool = False
+    error: str | None = None
+
+    def to_dict(self) -> dict:
+        from dataclasses import asdict
+
+        return asdict(self)
 
 
 _LABELS = {
@@ -112,9 +127,15 @@ _LABELS = {
 
 
 class LLMJudge:
-    """One model call per trial: all rules at once, JSON out."""
+    """One model call per trial: all rules at once, JSON out.
 
-    def __init__(self, client: Callable[[str], str], model: str = "unset", prompt_version: str = "judge_v1"):
+    `client(prompt)` returns the model's text, or an object with `.text` and token
+    counts (`gemini.Reply`). A call that fails after the client's retries does not
+    stop the screen: every rule of that trial comes back unknown, and the trace
+    keeps the error so the page and the logs can say so.
+    """
+
+    def __init__(self, client: Callable[[str], object], model: str = "unset", prompt_version: str = "judge_v1"):
         self.client = client
         self.model = model
         self.prompt_version = prompt_version
@@ -173,11 +194,26 @@ class LLMJudge:
             return []
         prompt = self.build_prompt(note, trial, rules)
         start = time.perf_counter()
-        answer = self.client(prompt)
+        error = None
+        try:
+            answer = self.client(prompt)
+        except Exception as e:  # noqa: BLE001 - one failed call must not sink the whole screen
+            answer, error = "", f"{type(e).__name__}: {e}"
         seconds = time.perf_counter() - start
-        verdicts, problems = self.parse(answer, rules)
-        self.traces.append(Trace(uuid.uuid4().hex[:12], trial.nct_id, self.prompt_version, self.model,
-                                 len(prompt), len(answer), round(seconds, 3), problems))
+        text = answer if isinstance(answer, str) else str(getattr(answer, "text", "") or "")
+        if error:
+            verdicts = [Verdict(r.id, Label.UNKNOWN, None, "The model call failed, so this rule was not judged.",
+                                self.name) for r in rules]
+            problems = ["model call failed"]
+        else:
+            verdicts, problems = self.parse(text, rules)
+            problems += list(getattr(answer, "notes", []) or [])
+        self.traces.append(Trace(
+            uuid.uuid4().hex[:12], trial.nct_id, self.prompt_version, self.model, len(prompt), len(text),
+            round(seconds, 3), problems, rules=len(rules),
+            input_tokens=getattr(answer, "input_tokens", None), output_tokens=getattr(answer, "output_tokens", None),
+            thinking_tokens=getattr(answer, "thinking_tokens", None), cached=bool(getattr(answer, "cached", False)),
+            error=error))
         return verdicts
 
 

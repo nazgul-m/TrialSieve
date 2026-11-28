@@ -19,7 +19,7 @@ import html
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from trialsieve.judge import MockJudge
+from trialsieve.gemini import configured, make_judge
 from trialsieve.schema import Group
 
 from .pipeline import screen
@@ -185,6 +185,9 @@ def results(result) -> str:
                      "<b>likely eligible</b> yet. Code rules for age, sex and recruiting status are real.")
     if result.ranker_name == "nearest-first":
         notes.append("Trials are ordered by distance, not by fit, until workstream 1's ranker is plugged in.")
+    if result.model_errors:
+        notes.append(f"<b>{result.model_errors}</b> model calls failed (network or quota), so those trials "
+                     f"show every rule as unknown. Try again in a minute.")
     if result.quote_failures:
         notes.append(f"<b>{len(result.quote_failures)}</b> quotes could not be found in the note and "
                      f"were downgraded to unknown.")
@@ -238,7 +241,7 @@ class Handler(BaseHTTPRequestHandler):
             result = screen(values.get("note", ""), values.get("condition", ""),
                             zip_code=values.get("zip", ""),
                             radius_miles=float(values.get("radius") or 50),
-                            top_k=top_k, judge=MockJudge())
+                            top_k=top_k, judge=make_judge())
         except ValueError as problem:
             self._send(page(f"<div class=err>{html.escape(str(problem))}</div>" + form(values)))
             return
@@ -255,6 +258,9 @@ class Handler(BaseHTTPRequestHandler):
 def main(host: str = HOST, port: int = PORT) -> None:
     server = ThreadingHTTPServer((host, port), Handler)
     print(f"TrialSieve running at http://{host}:{port}  (ctrl-c to stop)")
+    judge = make_judge()
+    print(f"Judge: {judge.name}" + ("" if configured() else
+          "  (no model access yet: run `python3 -m trialsieve set-key` to use Gemini)"), flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

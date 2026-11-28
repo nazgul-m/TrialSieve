@@ -46,6 +46,7 @@ class Result:
     sites: dict = field(default_factory=dict)  # nct_id -> "where you would go"
     quote_failures: list = field(default_factory=list)
     model_calls: int = 0
+    model_errors: int = 0  # calls that failed after retries; their rules show as unknown
     judge_name: str = ""
     ranker_name: str = ""
     seconds: float = 0.0
@@ -96,6 +97,7 @@ def screen(note: str, condition: str, zip_code: str | None = None, radius_miles:
         sites={c.trial.nct_id: c.where() for c in kept},
         quote_failures=run.quote_failures,
         model_calls=run.model_calls,
+        model_errors=sum(1 for t in getattr(judge, "traces", []) if t.error),
         judge_name=judge.name,
         ranker_name=ranker.name,
         seconds=time.perf_counter() - started,
