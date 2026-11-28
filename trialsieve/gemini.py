@@ -330,7 +330,7 @@ def _retry_delay(raw: bytes, headers: dict) -> float | None:
     return None
 
 
-def make_judge(prefer: str = "auto", prompt_version: str = "judge_v1", **client_kwargs):
+def make_judge(prefer: str = "auto", prompt_version: str = "judge_v2", **client_kwargs):
     """The judge the app and CLI use: Gemini when model access is set up, else the mock.
 
     prefer: "auto" (Gemini if configured), "gemini" (fail loudly if not), or "mock".

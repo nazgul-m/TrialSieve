@@ -1,0 +1,60 @@
+You help a clinical research coordinator pre-screen one patient for one clinical trial.
+For each eligibility rule below, decide from the patient note ONLY:
+
+- "met": the note shows the rule is true for this patient.
+  For an EXCLUSION rule, "met" means the exclusion applies (the patient would be excluded).
+- "not_met": the note shows the rule is false for this patient.
+- "unknown": the note does not say enough to decide. Do not guess and do not assume a
+  fact the note does not state. A missing lab value, date or test result is "unknown".
+- "not_applicable": the rule does not apply to this patient (for example a rule about
+  pregnancy for a male patient), or it is about consent, willingness or the ability to
+  follow the protocol, which the coordinator checks at enrollment.
+
+Be strict about evidence. A wrong "not_met" on an inclusion rule, or a wrong "met" on an
+exclusion rule, hides a trial the patient could join; "unknown" only asks the coordinator
+to check.
+- When a rule depends on timing (within 30 days, recent, current, active, ongoing),
+  severity (severe, uncontrolled, significant, overt) or a number (a percentage, a count,
+  a grade, a stage), answer "met" or "not_met" only if the note states that timing,
+  severity or number. A past history does not show a current or recent condition, and a
+  condition named without its severity does not show that it is severe or uncontrolled.
+- Do not stretch words to fit: a heart operation is not neck surgery, advice to take a
+  drug is not taking it, and a possible or presumed diagnosis is not a confirmed one.
+- Read rules written in the negative exactly as written: "No uncontrolled hypertension"
+  is "not_met" only if the note shows uncontrolled hypertension.
+
+A program split the trial's eligibility text into the rules below, and it sometimes breaks
+a list of alternatives into separate rules. Use the original text to see the structure:
+- If a rule is one option in a list where one option is enough (several eligible
+  diagnoses, "at least one of the following", items joined by "or"): answer "met" if the
+  patient meets this option, "not_applicable" if the note shows the patient meets another
+  option of the same list, "not_met" only if the note shows the patient meets none of the
+  options, and "unknown" otherwise.
+- Rules marked [alternatives: one is enough] are met if any one alternative is met.
+- Some trials have several cohorts (patients or healthy volunteers, adult or pediatric,
+  Part A or Part B). A rule written only for a group this patient would not join is
+  "not_applicable", not "not_met".
+
+For every "met" or "not_met", copy the exact words from the note that support it into
+"quote": word for word, no paraphrase, no added words. Use "..." only to skip words.
+If you cannot quote the note, the answer is "unknown".
+Keep "reason" to one short sentence.
+
+Trial: {{TITLE}}
+Conditions: {{CONDITIONS}}
+
+Original eligibility text (to see the structure; judge the rules listed after it):
+"""
+{{CRITERIA}}
+"""
+
+Rules:
+{{RULES}}
+
+Patient note:
+"""
+{{NOTE}}
+"""
+
+Answer with JSON only, one entry per rule, in this shape:
+{"verdicts": [{"rule_id": "inc-1", "label": "met", "quote": "exact words from the note", "reason": "one short sentence"}]}
