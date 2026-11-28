@@ -1,0 +1,157 @@
+{
+ "patients": 10,
+ "pairs": 200,
+ "pairs_by_label": {
+  "2": 60,
+  "1": 89,
+  "0": 51
+ },
+ "confusion": {
+  "2": {
+   "excluded": 31,
+   "likely_eligible": 12,
+   "needs_info": 17
+  },
+  "1": {
+   "excluded": 82,
+   "needs_info": 7
+  },
+  "0": {
+   "excluded": 43,
+   "likely_eligible": 3,
+   "needs_info": 5
+  }
+ },
+ "rates": {
+  "missed_eligible": {
+   "count": 31,
+   "of": 60,
+   "rate": 0.5166666666666667,
+   "ci95": [
+    0.3846,
+    0.7105
+   ]
+  },
+  "code_dropped_eligible": {
+   "count": 0,
+   "of": 60,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "excluded_shown_likely": {
+   "count": 0,
+   "of": 89,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "excluded_caught": {
+   "count": 82,
+   "of": 89,
+   "rate": 0.9213483146067416,
+   "ci95": [
+    0.8621,
+    0.9659
+   ]
+  },
+  "code_caught_excluded": {
+   "count": 12,
+   "of": 89,
+   "rate": 0.1348314606741573,
+   "ci95": [
+    0.0392,
+    0.25
+   ]
+  },
+  "not_relevant_excluded": {
+   "count": 43,
+   "of": 51,
+   "rate": 0.8431372549019608,
+   "ci95": [
+    0.7358,
+    0.9254
+   ]
+  }
+ },
+ "auroc_excluding": {
+  "value": 0.7102059925093633,
+  "ci95": [
+   0.6074,
+   0.7825
+  ]
+ },
+ "per_patient": {
+  "trec-202111": {
+   "trials": 20,
+   "summary": "0 likely eligible, 0 need information, 20 excluded (83 inclusion rules in total)",
+   "model_calls": 14,
+   "quote_failures": 1
+  },
+  "trec-202112": {
+   "trials": 20,
+   "summary": "4 likely eligible, 5 need information, 11 excluded (107 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 13
+  },
+  "trec-202113": {
+   "trials": 20,
+   "summary": "0 likely eligible, 3 need information, 17 excluded (109 inclusion rules in total)",
+   "model_calls": 14,
+   "quote_failures": 2
+  },
+  "trec-202114": {
+   "trials": 20,
+   "summary": "1 likely eligible, 4 need information, 15 excluded (123 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 17
+  },
+  "trec-202115": {
+   "trials": 20,
+   "summary": "6 likely eligible, 1 need information, 13 excluded (171 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 21
+  },
+  "trec-202116": {
+   "trials": 20,
+   "summary": "0 likely eligible, 2 need information, 18 excluded (122 inclusion rules in total)",
+   "model_calls": 16,
+   "quote_failures": 21
+  },
+  "trec-202117": {
+   "trials": 20,
+   "summary": "0 likely eligible, 2 need information, 18 excluded (307 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 0
+  },
+  "trec-202118": {
+   "trials": 20,
+   "summary": "2 likely eligible, 0 need information, 18 excluded (126 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 2
+  },
+  "trec-202119": {
+   "trials": 20,
+   "summary": "2 likely eligible, 7 need information, 11 excluded (102 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 0
+  },
+  "trec-202120": {
+   "trials": 20,
+   "summary": "0 likely eligible, 5 need information, 15 excluded (125 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 1
+  }
+ },
+ "run": {
+  "judge": "gemini",
+  "prompt": "judge_v1",
+  "ranking": "data/shared/embedding_top20_2021.csv",
+  "top": 20,
+  "patients": 10
+ }
+}
