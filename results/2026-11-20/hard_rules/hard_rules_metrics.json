@@ -1,0 +1,96 @@
+{
+ "patients": 75,
+ "pairs": 35810,
+ "pairs_by_label": {
+  "2": 5569,
+  "1": 6018,
+  "0": 24223
+ },
+ "confusion": {
+  "2": {
+   "needs_info": 5502,
+   "excluded": 67
+  },
+  "1": {
+   "needs_info": 4968,
+   "excluded": 1050
+  },
+  "0": {
+   "needs_info": 20188,
+   "excluded": 4035
+  }
+ },
+ "rates": {
+  "missed_eligible": {
+   "count": 67,
+   "of": 5569,
+   "rate": 0.012030885257676423,
+   "ci95": [
+    0.0081,
+    0.0162
+   ]
+  },
+  "code_dropped_eligible": {
+   "count": 67,
+   "of": 5569,
+   "rate": 0.012030885257676423,
+   "ci95": [
+    0.0081,
+    0.0162
+   ]
+  },
+  "excluded_shown_likely": {
+   "count": 0,
+   "of": 6018,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "excluded_caught": {
+   "count": 1050,
+   "of": 6018,
+   "rate": 0.1744765702891326,
+   "ci95": [
+    0.1273,
+    0.2306
+   ]
+  },
+  "code_caught_excluded": {
+   "count": 1050,
+   "of": 6018,
+   "rate": 0.1744765702891326,
+   "ci95": [
+    0.1273,
+    0.2306
+   ]
+  },
+  "not_relevant_excluded": {
+   "count": 4035,
+   "of": 24223,
+   "rate": 0.166577219997523,
+   "ci95": [
+    0.1389,
+    0.1983
+   ]
+  }
+ },
+ "auroc_excluding": {
+  "value": 0.5812228425157281,
+  "ci95": [
+   0.5578,
+   0.6092
+  ]
+ },
+ "trials_not_found_on_api": 22,
+ "unique_trials": 26150,
+ "code_rule_outcomes": {
+  "code-age met": 28242,
+  "code-age not_met": 4731,
+  "code-age unknown": 97,
+  "code-sex met": 5308,
+  "code-sex not_met": 614
+ },
+ "updated_after_snapshot": 8120
+}

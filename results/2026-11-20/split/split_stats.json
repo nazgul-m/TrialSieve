@@ -1,0 +1,14 @@
+{
+ "trials": 13142,
+ "rules_total": 178714,
+ "rules_per_trial_median": 10.0,
+ "rules_per_trial_p90": 29.0,
+ "inclusion_median": 4.0,
+ "exclusion_median": 5.0,
+ "fallback": 1,
+ "merged_groups": 1033,
+ "with_merged_group": 787,
+ "no_inclusion_rules": 7,
+ "no_exclusion_rules": 991,
+ "with_context": 2734
+}

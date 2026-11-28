@@ -1,0 +1,2633 @@
+[
+ {
+  "nct_id": "NCT00734838",
+  "title": "Optical Spectroscopy During Breast Cancer Surgery and Core Needle Biopsy",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 3,
+  "to_check": 1
+ },
+ {
+  "nct_id": "NCT00965276",
+  "title": "Relationship of pAKT to Survival in Patients With Node-Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 1,
+  "to_check": 1
+ },
+ {
+  "nct_id": "NCT03763604",
+  "title": "Named Patient Use Program to Provide Abemaciclib (LY2835219) for the Treatment of Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 2,
+  "to_check": 1
+ },
+ {
+  "nct_id": "NCT04697043",
+  "title": "The Benefit of Surgery in Stage IV of Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 4,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT02654431",
+  "title": "Identification and Semi -Quantification of ER/PR Proteins Expression",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 4,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT04568941",
+  "title": "Comparison Study of Different Tumor Biopsy Method for Sentinel Lymph Node Biopsy in Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT01215123",
+  "title": "An Observational Study of Avastin (Bevacizumab) in Patients With Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 3,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT03491410",
+  "title": "Breast Cancer Active Surveillance, Alternative Option, Aspirin Included",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 3,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT01047358",
+  "title": "Post Marketing Surveillance Study To Observe Safety And Efficacy Of Aromasin In The Patients With Early Or Advanced Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT00898937",
+  "title": "Gene Expression in Tumor Tissue From Women Undergoing Surgery for Breast Cancer or Core Biopsy of the Breast",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 5,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT02773784",
+  "title": "Comparison of CNB and Surgical Specimens for ER, PgR, HER2 Status and Ki67 Index in Invasive Breast Cancer.",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00645541",
+  "title": "Axillary Reverse Mapping for Invasive Carcinoma of the Breast",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT03669952",
+  "title": "Study of the Influence of Ductal Carcinoma in Situ on the Outcome of Invasive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 3,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT02535026",
+  "title": "An Observational Study on Human Epidermal Growth Factor Receptor (HER) 2 Status of Breast Invasive Carcinoma in Latin American Participants",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 5,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT03792529",
+  "title": "Prognosis and Targeted Therapy Related Molecular Screening Program for Patients of Breast Cancer in China",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 5,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00005635",
+  "title": "Trastuzumab Plus Paclitaxel in Treating Women With Metastatic Breast Cancer That Overexpresses HER2",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 5,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00003519",
+  "title": "Combination Chemotherapy in Treating Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 5,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00003654",
+  "title": "Diagnostic Study to Identify Sentinel Lymph Nodes in Women With Stage I or Stage II Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 5,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT04549584",
+  "title": "Neoadjuvant Chemotherapy Response in Metaplastic Carcinoma of Triple Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00002873",
+  "title": "Radiation Therapy in Treating Women With Stage I or Stage II Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00688740",
+  "title": "Docetaxel in Node Positive Adjuvant Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 6,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT04478669",
+  "title": "Digital Breast Tomosynthesis (DBT) to Improve Assessment of Resection Margins in Invasive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 6,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT01782651",
+  "title": "Treatment Options in Human Epidermal Growth Factor Receptor 2 (HER2) Positive Metastatic Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 6,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT02954471",
+  "title": "Study of Human Epidermal Growth Factor Receptor 2 (HER2) Expression in Participants With Early/Metastatic Breast Cancer in Saudi Arabia",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 5,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT00076024",
+  "title": "AG-013736 In Combination With Docetaxel Versus Docetaxel Alone For Patients With Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 6,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT02752009",
+  "title": "Evaluation Of Lymph Nodes After Neoadjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 5,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT00128362",
+  "title": "Sentinel Node Biopsy and Axillary Sampling in Operable Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 6,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT00393939",
+  "title": "Study Of Sunitinib In Combination With Docetaxel Vs Docetaxel In Patients With Advanced Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 6,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT04457700",
+  "title": "CT-based Radiomics of ALN pCR (ypN0) in Breast Cancer Undergoing NAC",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT04480203",
+  "title": "Coping After Breast Cancer - a Randomized Clinical Trial With Two Digital Interventions",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT00696527",
+  "title": "National Survey on Infiltrative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT02250352",
+  "title": "Core Biopsies for Establishing a Breast Tumor Tissue Repository",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 6,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT02127073",
+  "title": "Pilot Study of Oxytocin and microRNA Identification in NAF, Serum, and Tissue in Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT04756921",
+  "title": "18F-FDG Uptake Heterogeneity Predicts Pyrotinib Response",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT03436069",
+  "title": "Identification of New Prognostic Markers for Breast Cancer.",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT00372424",
+  "title": "Study Of SU011248 In Combination With Docetaxel And Trastuzumab In Patients With Advanced Breast Cancer HER-2 Positive",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT04039893",
+  "title": "MUltimodal Targeted Axillary Surgery",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT00633464",
+  "title": "Randomized Phase II Study of Ixabepilone Alone and Ixabepilone Plus Cetuximab as First-Line Treatment for Female Subjects With Triple Negative Locally Advanced Non-resectable and/or Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT04573231",
+  "title": "Evaluation of PSMA in HER2- AR+ Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 6,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT01880645",
+  "title": "Selective Image Guided Resection of Axillary Lymph Nodes",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 7,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT04131933",
+  "title": "Evaluating Whether Integration of Prognostic and Predictive Algorithms Into Routine Clinical Practice Effect Whether Oncologists Order Multigene Assays in Patients With Early Stage Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 6,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT04488614",
+  "title": "Prospective Breast Cancer Biobanking",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 8,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT01541878",
+  "title": "Breast Cancer Registry in Thailand",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT03681418",
+  "title": "Role of Ultrasound-Guided Lymph Node Biopsy in Axillary Staging of Breast Cancer.",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 8,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT03640819",
+  "title": "Carbon Dye Tattooing of Biopsied Axillary Node in Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT01811264",
+  "title": "Improving Psychosocial Quality of Life in Women With Advanced Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 8,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT03130946",
+  "title": "Comparison of Two Types of Biopsy in Suspicious Axillary Lymph Nodes",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 8,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT02574546",
+  "title": "Markers for Predicting Risk of Breast Cancer in Women of Different Races",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 8,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT03750396",
+  "title": "Local Treatment in ER-positive/HER2-negative Oligo-metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT04245150",
+  "title": "Assessing the Impact of the Microbiome on Breast Cancer Radiotherapy Toxicity",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT00246571",
+  "title": "Study Of SU011248 Versus Chemotherapy For Patients With Previously Treated Triple Receptor Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 7,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT04566458",
+  "title": "RWD Study in HER2+ mBC Patients in Third-Line Therapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 7,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT04608357",
+  "title": "Integrated Patient Avatars for Guiding Systemic Therapy Treatments in Metastatic Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT00869674",
+  "title": "GeneSearch\u2122 Breast Lymph Node (BLN) Assay China Registration Study",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT04242277",
+  "title": "Wide-field Optical Coherence Tomography Imaging of Excised Breast Tissue.",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 9,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT03709134",
+  "title": "Genomic Markers for Measuring Breast Cancer Response to Neoadjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT00022672",
+  "title": "A Study to Evaluate the Efficacy and Safety of Herceptin\u00ae (Trastuzumab) in Combination With Arimidex\u00ae (Anastrozole) an Aromatase Inhibitor Compared to Arimidex\u00ae Alone in Patients With Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 9,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT04247035",
+  "title": "\u03a4reatment Standards and Outcomes of Patients With ER/PR Positive, HER2-negative Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT04498611",
+  "title": "Prediction of Upgrade to Invasive Cancer in Patients Diagnosed With Ductal Carcinoma in Situ by Percutaneous Core Needle Biopsy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT04047758",
+  "title": "Palbociclib Combined With an Aromatase Inhibitor in Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 9,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT04436809",
+  "title": "Sentinel Node Biopsy Alone or With Axillary Dissection After Primary Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT03211572",
+  "title": "The EMPOwER Study Evaluating Multiparameter Gene Testing as a Predictor of Short Term Endocrine Therapy Response in Hormone Receptor Positive Breast Cancers",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 9,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT00701584",
+  "title": "The Role of Diet and Lifestyle in Breast Cancer Survival",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 10,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT02681640",
+  "title": "uPAR PET/CT for Preoperative Staging of Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 10,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT00881361",
+  "title": "Surgery to Remove the Sentinel Lymph Node and Axillary Lymph Nodes After Chemotherapy in Treating Women With Stage II, Stage IIIA, or Stage IIIB Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 10,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT04396626",
+  "title": "HR+/ HER2- Advanced/ Metastatic Breast Cancer Real World Treatment Patterns and Outcomes",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 9,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT00405782",
+  "title": "Exercise Intervention in Women With Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 9,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT04476485",
+  "title": "Sj-subway, a Predictor for the Recurrence of High-risk Hormone Receptor-positive Breast That is Sensitive to Extended Endocrine Therapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 10,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT02338167",
+  "title": "Praegnant Breast Cancer: Early/Advanced/Metastatic",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT01897441",
+  "title": "Chemotherapy Before Surgery and Tissue Sample Collection in Patients With Stage IIA-IIIC Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT02204462",
+  "title": "FBnTP Imaging of Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT03981705",
+  "title": "Assessment of Complete Pathologic Response After Neoadjuvant Chemotherapy for Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT03078036",
+  "title": "International Breast Cancer Biomarker,Standard of Care and Real World Outcomes Study",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT04065321",
+  "title": "Circulating Tumor Cell Detection in Patients With Luminal A Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT02723877",
+  "title": "PQR309 and Eribulin in Metastatic HER2 Negative and Triple-negative Breast Cancer (PIQHASSO)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT01528345",
+  "title": "Trial Evaluating Dovitinib Combined With Fulvestrant, in Postmenopausal Patients With HER2- and HR+ Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT01791998",
+  "title": "Magnetic Resonance Thermal Image Guided Laser Interstitial Thermal Therapy in Treating Patients With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT02046057",
+  "title": "Evaluation of Needle Core Biopsy of Axillary Sentinel Lymph Node in Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT04626986",
+  "title": "Comparison of Microwave Ablation With Breast Conserving Surgery for Breast Tumor",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT02422199",
+  "title": "A Study of Pyrotinib Plus Capecitabine Versus Lapatinib Plus Capecitabine in Patients With HER2+Metastatic Breast Cancer Who Have Prior Received Anthracyclin, Taxane or Trastuzumab",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT00864175",
+  "title": "Open Label Trial of INCB07839 to Determine Effect and Safety of INCB007839 Plus Trastuzumab in HER2 Positive Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 12,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT00507611",
+  "title": "Axillary Lymph Node Status After Completion of Preoperative Neoadjuvant Systemic Chemotherapy in Patients",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 12,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT03109522",
+  "title": "Axillary Reverse Mapping (ARM) Technique",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 12,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT04213898",
+  "title": "SHR-1210 Combined With Albumin-bound Paclitaxel and Epirubicin Neoadjuvant for Triple Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 12,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT02206984",
+  "title": "Endocrine Response in Women With Invasive Lobular Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 11,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT04636710",
+  "title": "Refining Local-Regional Therapy for IBC",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 12,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT03841266",
+  "title": "Recurrence Risk Evaluation by 21-gene Detection",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 12,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT03273348",
+  "title": "Role of Oncoplastic Breast Surgery In Breast Cancer Treatement",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 13,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT01388777",
+  "title": "Cryoablation for Invasive Breast Carcinoma Following Neoadjuvant Therapy",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 13,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT00717886",
+  "title": "Upper Extremity Lymphatic Mapping for Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 13,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT02610920",
+  "title": "Sentinel Lymph Node Identification in the Axilla of Women With Breast Cancer Using Ultrasound and Iron Injection",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 13,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT00968214",
+  "title": "Study of Tumor and Blood Samples From Postmenopausal Women With Primary Breast Cancer Enrolled on Clinical Trial CAN-NCIC-MA27",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 13,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT02240472",
+  "title": "Sentinel Node Biopsy in Breast Cancer: Omission of Axillary Clearance After Macrometastases. A Randomized Trial.",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 12,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT02156648",
+  "title": "A Feasibility Study for Women Receiving Anthracycline Chemotherapy With or Without Radiation for HER2-neu Positive Invasive Ductal Carcinoma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 13,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT01560663",
+  "title": "Predictors of Response to Neoadjuvant Docetaxel-Carboplatin Chemotherapy for Patients With Stage II and III Triple Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 13,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT00618657",
+  "title": "Carboplatin+Nab-paclitaxel, Plus Trastuzumab (HER2+) or Bevacizumab (HER2-) in the Neoadjuvant Setting",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT00898508",
+  "title": "Studying Blood and Tumor Tissue Samples in Women With Invasive Breast Cancer, Ductal or Lobular Carcinoma in Situ, or Benign Breast Disease",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT02190227",
+  "title": "RNA Disruption Assay (RDA) Response Prediction in Neoadjuvant Chemotherapy Breast Cancer Treatment",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT00542191",
+  "title": "Phase II Trial of Neoadjuvant Metronomic Chemotherapy in Triple-Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT02610621",
+  "title": "Safety and Efficacy of Sentinel Node Biopsy Omission for Breast Cancer Patients Who Plan to Have Adjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT03269981",
+  "title": "Randomized Study of Elective Regional Lymph Node Irradiation in N1 Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT02441946",
+  "title": "A Neoadjuvant Study of Abemaciclib (LY2835219) in Postmenopausal Women With Hormone Receptor Positive, HER2 Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT03381092",
+  "title": "Sentinel Lymph Node Biopsy in Clinically Node-negative Early Breast Cancer Patients After Neoadjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT03077776",
+  "title": "Tracking Triple-negative Breast Cancer Evolution Through Therapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 13,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT01409811",
+  "title": "Biomarkers in Tissue Samples From Patients With Newly Diagnosed Breast Cancer Treated With Zoledronic Acid",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 13,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT01566799",
+  "title": "Metformin Plus Neoadjuvant Chemotherapy in Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT02295033",
+  "title": "Randomized Boost Versus no Boost Irradiation of Early Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT04671511",
+  "title": "Targeted Axillary Dissection (TAD) in Early-stage Node Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT00532285",
+  "title": "Primary Paclitaxel Plus Gemcitabine in Patients With Stage II and III Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 14,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT04225858",
+  "title": "Avoiding Sentinel Lymph Node Biopsy in Breast Cancer Patients After Neoadjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT02221999",
+  "title": "Weekly Paclitaxel and Cisplatin to Treat Hormone Receptor Positive and Triple Negative Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT02982148",
+  "title": "Methylene Blue Intradermal Injection for Sentinel Lymph Node Biopsy for Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT04568616",
+  "title": "Neoadjuvant ArOMatase Inhibitor Therapy for ER+ Breast Cancer (NAOMI)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT01423890",
+  "title": "A Prospective Cohort Study to Evaluate the Oncotype DX\u00ae Test in Early Stage Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT02032745",
+  "title": "Genomic Signatures to Predict Treatment Response",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT04741737",
+  "title": "Repeat Sentinel Lymph Node Biopsy in Ipsilateral Breast Tumor Recurrence",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT03289195",
+  "title": "Evaluate The Accuracy Of Breast MRI Biopsy In Diagnosing A Complete Tumor Response For Some Women Following Neoadjuvant Chemotherapy For Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT00001250",
+  "title": "Effect of Preoperative Chemotherapy on Axillary Lymph Node Metastases in Stage II Breast Cancer: A Prospective Randomized Trial",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT02199418",
+  "title": "Addition of Cisplatin to Neoadjuvant Therapy for T Locally Advanced Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 16,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT00431080",
+  "title": "Randomized Phase III Trial Comparing Sequential Administration of FE75C Followed by Docetaxel Versus Paclitaxel as Adjuvant Chemotherapy in Axillary Lymph Node (+) Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 16,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT00897208",
+  "title": "Studying Biomarkers in Nipple Fluid, Urine, and Blood Samples From Women With Newly Diagnosed Ductal Carcinoma In Situ or Stage I or Stage II Breast Cancer and in Women at Risk of Developing Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 16,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT02389686",
+  "title": "Intra-operative Radiotherapy For Breast Cancer Women After NSM",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 16,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT02347449",
+  "title": "The Impact of the Oncotype DX\u00ae Breast Cancer Assay on Treatment Decisions in a Canadian Population",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 16,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT02326857",
+  "title": "Molecular Profiling of Stage II and III Breast Cancer in Latin American Women Receiving Standard-of-Care Treatment",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 17,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT02102165",
+  "title": "AURORA: Aiming to Understand the Molecular Aberrations in Metastatic Breast Cancer.",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT02670577",
+  "title": "Measuring the Impact of MammaPrint on Adjuvant and Neoadjuvant Treatment in Breast Cancer Patients: A Prospective Registry",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT01513408",
+  "title": "Relevance of T Lymphocytes Tumor Infiltrates CD8 and Foxp3 as Immune Prognostic Biomarker in Breast Cancer Treated by Neo Adjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 17,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT03716245",
+  "title": "Clinical Significance of Supraclavicular Lymph Node Dissection for Breast Cancer Patients With Ipsilateral Supraclavicular Lymph Node Metastasis",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 17,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT01386411",
+  "title": "Understanding Decision Making Processes for Undergoing Genetic Testing Among Women With Newly Diagnosed Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 18,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT03879577",
+  "title": "Assessing the Response Rate of Neo-adjuvant Taxotere and Trastuzumab in Nigerian Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 18,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT03349177",
+  "title": "Pathological Complete Response Rate in Locally Advanced Breast Cancer With FEC, EC-T, or TC as Neoadjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 18,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT02682693",
+  "title": "Denosumab as an add-on Neoadjuvant Treatment (GeparX)",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 17,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT04033172",
+  "title": "Pyrotinib Plus Fulvestrant in Patients With HR+/HER2+ Metastatic Breast Cancer (Pyrotinib+Fulvestrant )",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 18,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT02364960",
+  "title": "Targeted Intraoperative Therapy Registry at Bethesda North Hospital (TARGIT)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 18,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT04437160",
+  "title": "Adjuvant Chemotherapy for Triple Negative Breast Cancer Patients With Residual Disease After Neoadjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 17,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT04263298",
+  "title": "Fulvestrant Versus Capecitabine as Maintenance Therapy After First-line Chemotherapy in Patients With HR+/HER2- Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 18,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT02379585",
+  "title": "Fasting on Newly Diagnosed Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 17,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT04290793",
+  "title": "Neoadjuvant Chemotherapy With Pyrotinib, Epirubicin and Cyclophosphamide Followed by Taxanes and Trastuzumab for HER-2+ Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 19,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT00185744",
+  "title": "Accelerated Partial Breast Irradiation Following Lumpectomy for Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 19,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT02980965",
+  "title": "Neoadjuvant Chemo-endocrine Therapy Versus Chemotherapy Alone in ER-positive, HER2-negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 19,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT03373708",
+  "title": "Risk and Clinical Benefit of Chemotherapy and Intensive Endocrine Therapy for Luminal B1 Early-stage Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 19,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT01856036",
+  "title": "Anti-Tumor Immunity Induced by Cryoablation of Invasive Breast Cancers",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 18,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT00945061",
+  "title": "Radiation Therapy in Treating Patients With Recurrent Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 18,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT04502680",
+  "title": "Maintenance Treatment With Eribulin Mesylate Versus Observation in Triple Negative Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 19,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT00130494",
+  "title": "Zoledronic Acid Administration to Metastatic Breast Cancer Patients With Non-symptomatic Bone Lesions",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 19,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT01276041",
+  "title": "Paclitaxel, Trastuzumab, and Pertuzumab in the Treatment of Metastatic HER2-Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT02450058",
+  "title": "Adjuvant FEC Versus EP in Breast Cancer (MIG5)",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT00028340",
+  "title": "High-Risk Breast Duct Epithelium",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT01677455",
+  "title": "An Open-Label Multicenter Phase 2 Window of Opportunity Study Evaluating Ganetespib in Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT02526498",
+  "title": "Accelerated Partial Breast Radiation Therapy Using High-Dose Rate Brachytherapy in Treating Patients With Early Stage Breast Cancer After Surgery",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT01660542",
+  "title": "An Open-label, Multi-center Phase \u2163 Trial to Evaluate the Efficacy and Safety of Sequential Neoadjuvant Chemotherapy With Docetaxel(Monotaxel\u00ae) After Doxorubicin Plus Cyclophosphamide Combination Chemotherapy in Locally Advanced Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT03161834",
+  "title": "Plasma Circulating Tumor DNA Analyses in ER+ Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT01420146",
+  "title": "Pilot Imaging Study With 89Zr-Trastuzumab in HER2-positive Metastatic Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT00602108",
+  "title": "Radiation Therapy in Treating Women Undergoing Lumpectomy for Stage I or Stage IIA Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT03630653",
+  "title": "Sentinel Lymph Node Procedure in Ipsilateral Invasive Breast Cancer Relapse",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT02549677",
+  "title": "Epirubicin Versus Docetaxel Plus Cyclophosphamide in Lymph Node Negative, ER-positive, Her2-negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 20,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT00006110",
+  "title": "Multimodality Treatment for Women With Stage II, Stage III, or Stage IV Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 21,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT03876951",
+  "title": "Evaluation of the Accuracy of Percutaneous Biopsy by Vacuum-assisted Biopsy (VAB) to Assess Pathological Complete Response in Patients With Clinical and Radiological Complete Response After Neoadjuvant Chemotherapy (NeoVAB)",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 21,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT01993498",
+  "title": "Breast Cancer Toxicity",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 21,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT02131064",
+  "title": "A Study Evaluating Trastuzumab Emtansine Plus Pertuzumab Compared With Chemotherapy Plus Trastuzumab and Pertuzumab for Participants With Human Epidermal Growth Factor Receptor 2 (HER2)-Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT02481128",
+  "title": "Surgical Trial to Evaluate the Impact of a Lymphoscintigraphy Prior to Sentinel Node Biopsy in Early Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT04109079",
+  "title": "Axillary Management in Breast Cancer Patients With Needle Biopsy Proven Nodal Metastases After Neoadjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT01648608",
+  "title": "Efficacy and Safety of TAC and Exemestane as Neoadjuvant Chemotherapy in the Postmenopausal Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT03747042",
+  "title": "Letrozole in Post-Menopausal Patients With Operable Hormone-Sensitive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 21,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT02926729",
+  "title": "Real-Time Assessment Of Breast Cancer Lumpectomy Specimen Margins With Nonlinear Microscopy",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 22,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT00912444",
+  "title": "Neoadjuvant Treatment of Docetaxel, Anthracycline and Cyclophosphamide (TAC) Versus Docetaxel and Cyclophosphamide (TC) in Triple-Negative or Her2 Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 22,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT04101851",
+  "title": "Omission of SLNB in Triple-negative and HER2-positive Breast Cancer Patients With rCR and pCR in the Breast After NAST",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 22,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT02936206",
+  "title": "Examination of Breast Cancer Cells of Pre-menopausal and Post-menopausal Women Before and After Exposure to Tamoxifen or Fulvestrant.",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 22,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT03301350",
+  "title": "Neoadjuvant Carbo/Paclitaxel Followed by Doxorubicin/Cyclophosphamide in Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 22,
+  "to_check": 21
+ },
+ {
+  "nct_id": "NCT01779050",
+  "title": "Effect of Trastuzumab on Disease Free Survival in Early Stage HER2-Negative Breast Cancer Patients With ERBB2 Expressing Disseminated Tumor Cells",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 24,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT03820830",
+  "title": "Palbociclib for HR Positive / HER2-negative Isolated Locoregional Recurrence of Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT02742051",
+  "title": "A Trial of Neoadjuvant Everolimus Plus Letrozole Versus FEC in Women With ER-positive, HER2-negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 24,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT01185509",
+  "title": "Trastuzumab and Vinorelbine in Advanced Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT00019812",
+  "title": "Monoclonal Antibody Plus Chemotherapy in Treating Patients With Metastatic Breast Cancer That Overexpresses HER2",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 24,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT01617915",
+  "title": "Tumor Specific Plasma DNA",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 24,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT01100489",
+  "title": "Breast-Conserving Surgery Followed by Radiation Therapy With MRI-Detected Stage I or Stage II Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 24,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT02464774",
+  "title": "Breast-Conserving Therapy in Patients With Triple-Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 25,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT00452140",
+  "title": "Phase II Study With the Trifunctional Antibody Ertumaxomab to Treat Metastatic Breast Cancer Progressing After Endocrine Treatment",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 25,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT01963481",
+  "title": "Exemestane and Cyclophosphamide for Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 24,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT02690636",
+  "title": "Conventional Versus Hypofractionated Radiotherapy in Node Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 26,
+  "to_check": 24
+ },
+ {
+  "nct_id": "NCT00050167",
+  "title": "Evaluation of Differing Taxanes/Taxane Combinations on the Outcome of Patients With Operable Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 25,
+  "to_check": 24
+ },
+ {
+  "nct_id": "NCT00265759",
+  "title": "Exemestane, Letrozole, or Anastrozole in Treating Postmenopausal Women Who Are Undergoing Surgery for Stage II or Stage III Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 25,
+  "to_check": 24
+ },
+ {
+  "nct_id": "NCT01019616",
+  "title": "Alternative Non-cross-resistant Adjuvant Chemotherapy for Operable Breast Cancer Non-response to Primary Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 26,
+  "to_check": 24
+ },
+ {
+  "nct_id": "NCT03219476",
+  "title": "Neoadjuvant Endocrine Therapy in Hormone Receptor-Positive, Human Epidermal Growth Factor Receptor 2 (HER2)-Negative Node-Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 27,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT04230109",
+  "title": "Sacituzumab Govitecan In TNBC",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 26,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT02441933",
+  "title": "Carboplatin in EARLY Triple Negative Breast Cancer Trial (PEARLY Trial)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 27,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT03795012",
+  "title": "Trial With Eribulin or Eribulin+ Endocrine Therapy in Locally-recurrent or Metastatic Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 27,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT00810797",
+  "title": "Exemestane in Treating Postmenopausal Women With Stage IV Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 27,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT03499353",
+  "title": "Talazoparib For Neoadjuvant Treatment Of Germline BRCA1/2 Mutation Patients With Early Human Epidermal Growth Factor Receptor 2 Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 26,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT03238495",
+  "title": "Randomized Trial of Neo-adjuvant Chemotherapy With or Without Metformin for HER2 Positive Operable Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 28,
+  "to_check": 26
+ },
+ {
+  "nct_id": "NCT01172223",
+  "title": "Primary Chemotherapy in Patients With HER2-positive Early Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 28,
+  "to_check": 26
+ },
+ {
+  "nct_id": "NCT03909282",
+  "title": "Phase 2 Surgical Excision vs Neoadjuvant Radiotherapy+Delayed Surgical Excision of Ductal Carcinoma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 28,
+  "to_check": 26
+ },
+ {
+  "nct_id": "NCT04547907",
+  "title": "Comparing the Efficacy of Nab-PHP and TCbHP in Neoadjuvant Therapy for HER2 Positive Operable Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 29,
+  "to_check": 27
+ },
+ {
+  "nct_id": "NCT04450706",
+  "title": "Functional Precision Oncology for Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 28,
+  "to_check": 27
+ },
+ {
+  "nct_id": "NCT01853748",
+  "title": "T-DM1 vs Paclitaxel/Trastuzumab for Breast (ATEMPT Trial)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 28,
+  "to_check": 27
+ },
+ {
+  "nct_id": "NCT02620280",
+  "title": "Neoadjuvant Therapy in TRIPle Negative Breast Cancer With antiPDL1",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 29,
+  "to_check": 27
+ },
+ {
+  "nct_id": "NCT00041119",
+  "title": "Four Versus Six Cycles of Cyclophosphamide/Doxorubicin or Paclitaxel in Adjuvant Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 30,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT04072653",
+  "title": "Sentinel Node Biopsy Vs Observation After Axillary PET",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT03281902",
+  "title": "Genetic Analysis in Blood and Tumor Samples From Patients With Advanced or Metastatic Estrogen Receptor Positive and HER2 Negative Breast Cancer Receiving Palbociclib and Endocrine Therapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT00325598",
+  "title": "Partial Breast Irradiation (PBI) for Selected Patients With Early Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT04220476",
+  "title": "CIMER: Combined Immunotherapies in Metastatic ER+ Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT01641406",
+  "title": "Phase II Study of PET Guided Neoadjuvant Chemotherapy (NAC) and Oncotype Guided Hormonal Therapy of Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT04563507",
+  "title": "Combined Immunotherapies in Metastatic ER+ Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT00233974",
+  "title": "Molecular Marker Profiling of Axillary Lymph Nodes in Predicting Response in Patients With Locally Advanced or Metastatic Breast Cancer Who Are Undergoing Chemotherapy Followed By Surgery",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 29,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT00630032",
+  "title": "Safety and Efficacy Comparison of Docetaxel and Ixabepilone in Non Metastatic Poor Prognosis Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 31,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT01953588",
+  "title": "Fulvestrant and/or Anastrozole in Treating Postmenopausal Patients With Stage II-III Breast Cancer Undergoing Surgery",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 31,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT01632332",
+  "title": "Vaccine Therapy in Treating Patients With Previously Treated Stage II-III HER2-Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT04425018",
+  "title": "MARGetuximab Or Trastuzumab (MARGOT)",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 31,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT01901146",
+  "title": "Efficacy and Safety Study of ABP 980 Compared With Trastuzumab in Women With HER2-positive Early Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 32,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT04578106",
+  "title": "Omission of Surgery in Clinically Low-risk HER2positive Breast Cancer With High HER2 Addiction and a Complete Response Following Standard Anti-HER2-based Neoadjuvant Therapy",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 32,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT03188393",
+  "title": "Assessing the Accuracy of Tumor Biopsies After Chemotherapy to Determine if Patients Can Avoid Breast Surgery",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 31,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT00014612",
+  "title": "Comparison of Complete Axillary Lymph Node Dissection With Axillary Radiation Therapy in Treating Women With Invasive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 31,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT04193059",
+  "title": "Study Comparing EC-T Verses PCb in the Adjuvant Chemotherapy of Non-triple Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 32,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT04025164",
+  "title": "Hypofractionated Vs Conventional Fractionated Radiotherapy After Breast Conserving Surgery",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 32,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT04567420",
+  "title": "DNA-Guided Second Line Adjuvant Therapy For High Residual Risk, Stage II-III, Hormone Receptor Positive, HER2 Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT00882089",
+  "title": "Use of the Contura\u2122 Catheter in Intermediate-Risk, Pathological Stage 0, I, or II (Up to 3.0 cm) Breast Cancer Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 32,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT01293032",
+  "title": "Hormone Therapy Or Chemotherapy Before Surgery Based on Gene Expression Analysis in Treating Patients With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 32,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT00003830",
+  "title": "Surgery to Remove Sentinel Lymph Nodes With or Without Removing Lymph Nodes in the Armpit in Treating Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 33,
+  "to_check": 31
+ },
+ {
+  "nct_id": "NCT02945579",
+  "title": "Eliminating Surgery or Radiotherapy After Systemic Therapy in Treating Patients With HER2 Positive or Triple Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 34,
+  "to_check": 32
+ },
+ {
+  "nct_id": "NCT00909909",
+  "title": "Radiation Therapy in Treating Women With Early Stage Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 34,
+  "to_check": 32
+ },
+ {
+  "nct_id": "NCT00679211",
+  "title": "A Study of Trastuzumab-Mcc-DM1 Administered Intravenously to Patients With HER2-Positive Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 33,
+  "to_check": 32
+ },
+ {
+  "nct_id": "NCT00555919",
+  "title": "ZK 230211 in Postmenopausal Woman With Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 34,
+  "to_check": 32
+ },
+ {
+  "nct_id": "NCT03725059",
+  "title": "Study of Pembrolizumab (MK-3475) Versus Placebo in Combination With Neoadjuvant Chemotherapy & Adjuvant Endocrine Therapy in the Treatment of Early-Stage Estrogen Receptor-Positive, Human Epidermal Growth Factor Receptor 2-Negative (ER+/HER2-) Breast Cancer (MK-3475-756/KEYNOTE-756)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 33,
+  "to_check": 32
+ },
+ {
+  "nct_id": "NCT01077154",
+  "title": "Study of Denosumab as Adjuvant Treatment for Women With High Risk Early Breast Cancer Receiving Neoadjuvant or Adjuvant Therapy (D-CARE)",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 35,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT00057993",
+  "title": "Trastuzumab and Exemestane in Treating Postmenopausal Women With Metastatic or Locally Advanced Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 35,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT03644186",
+  "title": "To Reduce the Use of Chemotherapy in Postmenopausal Patients With ER-positive and HER2-positive Breast Cancer (TOUCH)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 35,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT00599989",
+  "title": "Partial Breast Radiation Therapy in Treating Women Undergoing Breast Conservation Therapy for Early-Stage Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 35,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT01901094",
+  "title": "Comparison of Axillary Lymph Node Dissection With Axillary Radiation for Patients With Node-Positive Breast Cancer Treated With Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 34,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT03555877",
+  "title": "Anti-hormonal Therapie With Ribociclib in HR-positive / HER2- Negative Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 35,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT00517361",
+  "title": "Phase II Study of Carboplatin and Bevacizumab (Avastin) for ER Neg, PR Neg, and HER2/Neu Neg Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 35,
+  "to_check": 34
+ },
+ {
+  "nct_id": "NCT00080613",
+  "title": "Neoadjuvant and Adjuvant Exemestane in Treating Postmenopausal Women With Locally Advanced Hormone Receptor-Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 34,
+  "to_check": 34
+ },
+ {
+  "nct_id": "NCT00527293",
+  "title": "Partial Breast Radiation Therapy in Treating Women Undergoing Breast-Conserving Therapy for Early Stage Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 36,
+  "to_check": 34
+ },
+ {
+  "nct_id": "NCT00378638",
+  "title": "Dose-Dense Chemotherapy Plus Bevacizumab in High Risk Lymph Node Positive Breast Cancer: A Pilot Study",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 37,
+  "to_check": 35
+ },
+ {
+  "nct_id": "NCT03628066",
+  "title": "Biological and Clinical Effects of Palbociclib With Ovarian Suppression and Letrozole in the Neoadjuvant Treatment of Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 37,
+  "to_check": 35
+ },
+ {
+  "nct_id": "NCT01368263",
+  "title": "Goserelin and Letrozole or Anastrozole in Premenopausal Patients With Stage II-III Estrogen Receptor-Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 37,
+  "to_check": 35
+ },
+ {
+  "nct_id": "NCT03289039",
+  "title": "Neratinib +/- Fulvestrant in HER2+, ER+ Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 38,
+  "to_check": 36
+ },
+ {
+  "nct_id": "NCT00902954",
+  "title": "Study of Exemestane After Anastrozole or Letrozole Treatment of Postmenopausal Women With Hormone Responsive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 37,
+  "to_check": 36
+ },
+ {
+  "nct_id": "NCT01872975",
+  "title": "Standard or Comprehensive Radiation Therapy in Treating Patients With Early-Stage Breast Cancer Previously Treated With Chemotherapy and Surgery",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 38,
+  "to_check": 36
+ },
+ {
+  "nct_id": "NCT02764541",
+  "title": "Palbociclib and Endocrine Therapy for LObular Breast Cancer Preoperative Study (PELOPS)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 38,
+  "to_check": 36
+ },
+ {
+  "nct_id": "NCT04296942",
+  "title": "BN-Brachyury, Entinostat, Adotrastuzumab Emtansine and M7824 in Advanced Stage Breast Cancer (BrEAsT)",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 38,
+  "to_check": 37
+ },
+ {
+  "nct_id": "NCT00138125",
+  "title": "Fulvestrant and/or Trastuzumab as First-Line Therapy in Treating Postmenopausal Women With Stage IV Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 39,
+  "to_check": 37
+ },
+ {
+  "nct_id": "NCT03394027",
+  "title": "ONC201 in Recurrent/Refractory Metastatic Breast Cancer and Advanced Endometrial Carcinoma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 38,
+  "to_check": 37
+ },
+ {
+  "nct_id": "NCT04024462",
+  "title": "A Two-Arm Study to Evaluate the Pharmacokinetics, Efficacy, and Safety of Subcutaneous Administration of the Fixed-Dose Combination of Pertuzumab and Trastuzumab in Combination With Chemotherapy in Chinese Participants With HER2-Positive Early Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 39,
+  "to_check": 38
+ },
+ {
+  "nct_id": "NCT04551495",
+  "title": "Neoadjuvant Study of Targeting ROS1 in Combination With Endocrine Therapy in Invasive Lobular Carcinoma of the Breast (ROSALINE)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 40,
+  "to_check": 38
+ },
+ {
+  "nct_id": "NCT00390455",
+  "title": "Fulvestrant With or Without Lapatinib in Treating Postmenopausal Women With Stage III or Stage IV Breast Cancer That is Hormone Receptor-Positive",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 40,
+  "to_check": 38
+ },
+ {
+  "nct_id": "NCT01869192",
+  "title": "Phase II Trial for Large ER-Negative Breast Cancers",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 41,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT01556243",
+  "title": "Breast-Conserving Surgery and Radiation Therapy in Patients With Multiple Ipsilateral Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 41,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT00925652",
+  "title": "Bevacizumab, Metronomic Chemotherapy (CM), Diet and Exercise After Preoperative Chemotherapy for Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 40,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT04305236",
+  "title": "Neo-Adjuvant Abemaciclib With Fulvestrant in Patients With ER/PR +HER Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 41,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT00244959",
+  "title": "Anastrozole in Treating Postmenopausal Women With DCIS or Stage I-III Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 42,
+  "to_check": 40
+ },
+ {
+  "nct_id": "NCT02125344",
+  "title": "A Phase III Trial Comparing Two Dose-dense, Dose-intensified Approaches (ETC and PM(Cb)) for Neoadjuvant Treatment of Patients With High-risk Early Breast Cancer (GeparOcto)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 42,
+  "to_check": 40
+ },
+ {
+  "nct_id": "NCT00963729",
+  "title": "Chemotherapy or Letrozole Before Surgery in Treating Postmenopausal Women With Breast Cancer That Can Be Removed By Surgery",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 43,
+  "to_check": 41
+ },
+ {
+  "nct_id": "NCT00002920",
+  "title": "S9630, Medroxyprogesterone in Treating Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 43,
+  "to_check": 41
+ },
+ {
+  "nct_id": "NCT02101385",
+  "title": "Randomized Controlled Trial of Genomically Directed Therapy in Patients With Triple Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 44,
+  "to_check": 43
+ },
+ {
+  "nct_id": "NCT02954874",
+  "title": "Testing MK-3475 (Pembrolizumab) as Adjuvant Therapy for Triple Receptor-Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 45,
+  "to_check": 44
+ },
+ {
+  "nct_id": "NCT04337658",
+  "title": "Anti-HER2 Therapy + Fulvestrant/Capecitabine in Women With HR+, HER2+, Non-visceral Metastases Stage IV Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 46,
+  "to_check": 44
+ },
+ {
+  "nct_id": "NCT01105312",
+  "title": "Panobinostat and Letrozole in Treating Patients With Metastatic Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 46,
+  "to_check": 45
+ },
+ {
+  "nct_id": "NCT04243616",
+  "title": "Cemiplimab in High Risk or Locally Advanced Hormone Receptor Positive HER2 Negative or Triple-Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 47,
+  "to_check": 45
+ },
+ {
+  "nct_id": "NCT01082211",
+  "title": "Radiation Therapy in Treating Women With Locally Recurrent Breast Cancer Previously Treated With Repeat Breast-Preserving Surgery",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 47,
+  "to_check": 45
+ },
+ {
+  "nct_id": "NCT02515110",
+  "title": "Hypofractionated Regional Nodal Irradiation Clinical Trial for Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 48,
+  "to_check": 46
+ },
+ {
+  "nct_id": "NCT00096291",
+  "title": "Neoadjuvant Chemotherapy Using Doxorubicin and Paclitaxel in Treating Women With Large Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 49,
+  "to_check": 47
+ },
+ {
+  "nct_id": "NCT02750826",
+  "title": "Breast Cancer WEight Loss Study (BWEL Study)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 49,
+  "to_check": 47
+ },
+ {
+  "nct_id": "NCT00072293",
+  "title": "Surgical Resection With or Without Axillary Lymph Node Dissection in Treating Women With Node-Negative Breast Cancer and Sentinel Lymph Node Micrometastases",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 50,
+  "to_check": 48
+ },
+ {
+  "nct_id": "NCT03368729",
+  "title": "Niraparib in Combination With Trastuzumab in Metastatic HER2+ Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 52,
+  "to_check": 50
+ },
+ {
+  "nct_id": "NCT01674140",
+  "title": "S1207 Hormone Therapy With or Without Everolimus in Treating Patients With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 51,
+  "to_check": 50
+ },
+ {
+  "nct_id": "NCT04457596",
+  "title": "T-DM1 and Tucatinib Compared With T-DM1 Alone in Preventing Relapses in People With High Risk HER2-Positive Breast Cancer, the CompassHER2 RD Trial",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 52,
+  "to_check": 51
+ },
+ {
+  "nct_id": "NCT03412643",
+  "title": "Study of Neoadjuvant Chemotherapy Plus Trastuzumab and Pertuzumab in HER2-Negative Breast Cancer Patients With Abnormal HER2 Signaling",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 53,
+  "to_check": 51
+ },
+ {
+  "nct_id": "NCT00072462",
+  "title": "Adjuvant Tamoxifen Compared With Anastrozole in Treating Postmenopausal Women With Ductal Carcinoma In Situ",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 53,
+  "to_check": 51
+ },
+ {
+  "nct_id": "NCT03979508",
+  "title": "Abemaciclib in Treating Patients With Surgically Resectable, Chemotherapy Resistant, Triple Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 55,
+  "to_check": 53
+ },
+ {
+  "nct_id": "NCT04334785",
+  "title": "Evaluation for the Effectiveness and Safety of Cryo-ablation in the Treatment of Early Invasive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 57,
+  "to_check": 55
+ },
+ {
+  "nct_id": "NCT00066807",
+  "title": "Premenopausal Endocrine Responsive Chemotherapy Trial",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 58,
+  "to_check": 56
+ },
+ {
+  "nct_id": "NCT00070564",
+  "title": "S0221 Adjuvant Doxorubicin, Cyclophosphamide, and Paclitaxel in Treating Patients With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 58,
+  "to_check": 57
+ },
+ {
+  "nct_id": "NCT04481113",
+  "title": "Abemaciclib and Niraparib Before Surgery for the Treatment of Hormone Receptor Positive HER2 Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 58,
+  "to_check": 57
+ },
+ {
+  "nct_id": "NCT00093795",
+  "title": "Combination Chemotherapy in Treating Women Who Have Undergone Surgery for Node-Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 60,
+  "to_check": 58
+ },
+ {
+  "nct_id": "NCT02445391",
+  "title": "Platinum in Treating Patients With Residual Triple-Negative Breast Cancer Following Neoadjuvant Chemotherapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 59,
+  "to_check": 58
+ },
+ {
+  "nct_id": "NCT00087178",
+  "title": "Comparison of Two Combination Chemotherapy Regimens in Treating Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 60,
+  "to_check": 58
+ },
+ {
+  "nct_id": "NCT02060253",
+  "title": "Ganetespib, Paclitaxel, Trastuzumab and Pertuzumab for Metastatic Human Epidermal Growth Factor Receptor 2 Positive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 61,
+  "to_check": 60
+ },
+ {
+  "nct_id": "NCT02957968",
+  "title": "Neoadjuvant Pembrolizumab + Decitabine Followed by Std Neoadj Chemo for Locally Advanced HER2- Breast Ca",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 61,
+  "to_check": 60
+ },
+ {
+  "nct_id": "NCT00005970",
+  "title": "Doxorubicin Hydrochloride, Cyclophosphamide, and Pacltaxel With or Without Trastuzumab in Treating Women With HER2-Positive Node-Positive or High-Risk Node-Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 69,
+  "to_check": 67
+ },
+ {
+  "nct_id": "NCT02003209",
+  "title": "Docetaxel, Carboplatin, Trastuzumab, and Pertuzumab With or Without Estrogen Deprivation in Treating Patients With Hormone Receptor-Positive, HER2-Positive Operable or Locally Advanced Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 69,
+  "to_check": 67
+ },
+ {
+  "nct_id": "NCT00004205",
+  "title": "Letrozole or Tamoxifen in Treating Postmenopausal Women With Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 71,
+  "to_check": 69
+ },
+ {
+  "nct_id": "NCT00789581",
+  "title": "A Randomized Trial of Ixempra Versus Taxol in Adjuvant Therapy of Triple Negative Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 71,
+  "to_check": 69
+ },
+ {
+  "nct_id": "NCT03812393",
+  "title": "Evaluating the Efficacy of Neratinib on Live Cell HER2 Signaling Transduction Analysis Positive Triple Negative Breast",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 72,
+  "to_check": 71
+ },
+ {
+  "nct_id": "NCT00103181",
+  "title": "Radiation Therapy (WBI Versus PBI) in Treating Women Who Have Undergone Surgery For Ductal Carcinoma In Situ or Stage I or Stage II Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 74,
+  "to_check": 72
+ },
+ {
+  "nct_id": "NCT01275677",
+  "title": "Chemotherapy With or Without Trastuzumab After Surgery in Treating Women With Invasive Breast Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 81,
+  "to_check": 79
+ },
+ {
+  "nct_id": "NCT01754519",
+  "title": "Radiation Therapy in Treating Post-Menopausal Women With Early Stage Breast Cancer Undergoing Surgery",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years or older (trial's age limit)"
+  ],
+  "rules": 21,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT02186470",
+  "title": "Intensity Modulated Accelerated Partial Breast Irradiation Before Surgery in Treating Older Patients With Hormone Responsive Stage 0-I Breast Cancer",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years or older (trial's age limit)"
+  ],
+  "rules": 29,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT03917082",
+  "title": "Limited Adjuvant Endocrine Therapy for Low Risk Breast Cancer",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 51 Years or older (trial's age limit)"
+  ],
+  "rules": 25,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT02076074",
+  "title": "Single Fraction High-Gradient Partial Breast Irradiation in Treating Patients With Low-Risk Stage 0-I Breast Cancer",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years or older (trial's age limit)"
+  ],
+  "rules": 29,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT04849871",
+  "title": "Single Fraction Accelerated Partial Breast Irradiation vs. Five Fraction Accelerated Partial Breast Irradiation for Low-risk Stage 0 and I Breast Carcinoma",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years or older (trial's age limit)"
+  ],
+  "rules": 24,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT03612648",
+  "title": "Three Fraction Accelerated Partial Breast Irradiation as the Sole Method of Radiation Therapy for Low-risk Stage 0 and I Breast Carcinoma",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years or older (trial's age limit)"
+  ],
+  "rules": 26,
+  "to_check": 0
+ }
+]

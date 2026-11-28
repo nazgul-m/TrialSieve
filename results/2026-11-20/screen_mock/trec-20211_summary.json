@@ -1,0 +1,2132 @@
+[
+ {
+  "nct_id": "NCT01103375",
+  "title": "Erlotinib Hydrochloride and Isotretinoin in Treating Patients With Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 3,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT00723827",
+  "title": "Temodal (Temozolomide) Post Marketing Surveillance Protocol (Study P05557AM2)",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 2,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT01499823",
+  "title": "Permeability Map to Distinguish Progression From Pseudoprogression in High-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 3,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT02622620",
+  "title": "Study on Neuroepithelial Tumor Grading and Pseudoprogression After Glioma Therapy Using Advanced Functional MRI Techniques",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 2,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT03668522",
+  "title": "Clinical Research of H3F3AK27M in Spinal Glioma and Its Impact on TMZ Chemoradiotherapy",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 2,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT01046279",
+  "title": "Hypertension Monitoring in Glioma Patients Treated With Bevacizumab",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 3,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT04234165",
+  "title": "Safety and Efficacy of Bipolar vs Monopolar Transurethral Resection of Bladder Tumor-A Randomized Controlled Trial",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 2,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT03174782",
+  "title": "Peripheral Nerve Blocks for Major Lower Extremity Amputations",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 3,
+  "to_check": 2
+ },
+ {
+  "nct_id": "NCT00003621",
+  "title": "Combination Chemotherapy Plus Radiation Therapy in Treating Patients With Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00002814",
+  "title": "Combination Chemotherapy for Patients With Brain Cancer",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00705198",
+  "title": "Temozolomide All-Case-Registered Surveillance (Designated Drug Use Investigation)(Study P05062)",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 3,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00003564",
+  "title": "Procarbazine and Isotretinoin in Treating Patients With Recurrent Primary Malignant Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT02300506",
+  "title": "Post-Marketing Surveillance of Long-Term Observation of Gliadel Wafer-Investigation of Vital Prognosis in Patients With High Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 3,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00002620",
+  "title": "Radiation Therapy in Treating Patients With Brain Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00003176",
+  "title": "Temozolomide and Carmustine in Treating Patients With Anaplastic Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00003372",
+  "title": "Topotecan in Treating Patients With Recurrent Brain Tumors",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00004080",
+  "title": "Gene Therapy in Treating Patients With Recurrent or Progressive Brain Tumors",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00003465",
+  "title": "Temozolomide in Treating Patients With Anaplastic Oligodendroglioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00006080",
+  "title": "Fenretinide in Treating Patients With Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00005081",
+  "title": "Carmustine Plus O6-benzylguanine in Treating Patients With Recurrent or Progressive Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00003775",
+  "title": "Leflunomide in Treating Patients With Anaplastic Astrocytoma in First Relapse",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00003842",
+  "title": "IL-4(38-37)-PE38KDEL Immunotoxin in Treating Patients With Recurrent Malignant Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT03597451",
+  "title": "The Effects of Muscles Strength on Physical Performance in Patients With Multiple Sclerosis",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT00002806",
+  "title": "Chemotherapy Followed by Radiation Therapy in Treating Adults With Supratentorial Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT01004887",
+  "title": "Study of Tissue and Blood Samples From Patients With High-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 3
+ },
+ {
+  "nct_id": "NCT04211974",
+  "title": "Genomic Landscape of Intramedullary Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 5,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT03102203",
+  "title": "Differentiation of Progression From Treatment Effects in High-Grade Gliomas: A Clinical Trial With Multimodality MR Imaging",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 5,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT00178724",
+  "title": "Spinal Cord Injury Registry - North American Clinical Trials Network",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 5,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT04645264",
+  "title": "Effect of Catheter on Postoperative Urinary Retention",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 4,
+  "to_check": 4
+ },
+ {
+  "nct_id": "NCT00430872",
+  "title": "Development of the MDASI-Spine Tumor Module",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 6,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT00362570",
+  "title": "Temozolomide in Patients With Newly Diagnosed Anaplastic Oligodendroglioma and Mixed Oligoastrocytoma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 6,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT02942641",
+  "title": "Indwelling Urinary Catheterization Versus Clean Intermittent Catheterization for the Short-term Management of Hospitalized Patients With Transient Acute Urinary Retention",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 6,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT04771936",
+  "title": "Relationship of Core Stability on Pain and Functional Levels in Patients Diagnosed With Hip Osteoarthritis",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 6,
+  "to_check": 5
+ },
+ {
+  "nct_id": "NCT01711580",
+  "title": "Re-irradiation of High Grade Gliomas: a Quality of Life Study",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT04772456",
+  "title": "Hyperpolarized 13C-pyruvate Metabolic MRI With Infiltrating Gliomas",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 7,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT04292353",
+  "title": "Cerebral Morbidity After Radiation Therapy for Brain Tumors",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 7,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT02422459",
+  "title": "Chronic Pain Self-management Support With Pain Education and Exercise",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 7,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT02594631",
+  "title": "Shock Wave Lithotripsy Versus Visual Cystolitholapaxy in The Management of Patients Presenting With Calcular Acute Urinary Retention: A Randomized Controlled Trial.",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 6
+ },
+ {
+  "nct_id": "NCT01849952",
+  "title": "Evaluating the Expression Levels of MicroRNA-10b in Patients With Gliomas",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT03593993",
+  "title": "A Biospecimen Collection Study in BRAF-V600E Mutated Recurrent Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT02886143",
+  "title": "Effect of Active vs. Passive Voiding Trials on Time to Discharge, Urinary Tract Infection, and Urinary Retention",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT01080703",
+  "title": "To Determine if a Lower Extremity Strengthening Program Improve Quadriceps Muscle Strength",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT02242084",
+  "title": "Thrombolysis in Ischemic Spinal Cord Stroke",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT00876499",
+  "title": "Fatigue, Sleep and Cytokines in Primary Brain Tumor (PBT) Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 8,
+  "to_check": 7
+ },
+ {
+  "nct_id": "NCT02022384",
+  "title": "Immunophenotyping From Blood of Patients With Malignant Gliomas",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 9,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT03633552",
+  "title": "Efficacy of Two Temozolomide Regimens in Adjuvant Treatment of Patients With Brain High Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 9,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT02174770",
+  "title": "Blood Flow Restriction Training in Rehabilitation Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 9,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT03280420",
+  "title": "Early Versus Late Catheter Removal in Patients With Acute Urinary Retention Secondary to BPH Under Tamsulosin Treatment",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 9,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT03314259",
+  "title": "Prophylactic Alpha-blockers in the Prevention of Urinary Retention Post Inguinal Hernia Repair",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 10,
+  "to_check": 8
+ },
+ {
+  "nct_id": "NCT00575887",
+  "title": "Efficacy of Protracted Temozolomide in Patients With Progressive High Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT01781468",
+  "title": "Armodafinil in Reducing Cancer-Related Fatigue in Patients With High Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT02119338",
+  "title": "5-ALA in Recurrent Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT01861990",
+  "title": "Valproic Acid in Childhood Progressive Brain Tumors",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT04685213",
+  "title": "Electrical Stimulation for Critically Ill Covid-19 Patients",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 10,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT02684344",
+  "title": "Prophylactic Tamsulosin Use for Prevention of Post-Operative Urinary Retention",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 11,
+  "to_check": 9
+ },
+ {
+  "nct_id": "NCT01386710",
+  "title": "Repeated Super-selective Intraarterial Cerebral Infusion Of Bevacizumab Plus Carboplatin For Treatment Of Relapsed/Refractory GBM And Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 11,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT02473614",
+  "title": "Efficacy Study of the Music Glove Patients With Spinal Cord Injuries",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 11,
+  "to_check": 10
+ },
+ {
+  "nct_id": "NCT00841555",
+  "title": "Temozolomide and Radiation Therapy in Treating Patients With Newly Diagnosed Glioblastoma Multiforme or Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 12,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT02796261",
+  "title": "Study to Evaluate Eflornithine + Lomustine vs Lomustine in Recurrent Anaplastic Astrocytoma (AA) Patients",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 12,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT04318795",
+  "title": "MIS-D Versus MIS-TLIF for the Treatment of Lumbar Spinal Stenosis",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 12,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT02973438",
+  "title": "Effects of Intermittent Hypoxia (IH) on Metabolism and Dysglycemia, in Overweight/Obese Persons SCI",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 12,
+  "to_check": 11
+ },
+ {
+  "nct_id": "NCT00080054",
+  "title": "A Study of Motexafin Gadolinium and Temozolomide for the Treatment of Malignant Gliomas",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 13,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT01624220",
+  "title": "A Prospective Study Using Implanted Fiducial Markers to Assess Treatment Accuracy and Esophageal Toxicity in Spinal Stereotactic Body Radiation Therapy",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 13,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT03561207",
+  "title": "3D Prediction of Patient-Specific Response",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 13,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT02777398",
+  "title": "Surgical Treatment of Intra-spinal Canal Tumors Via Trans-Quadrant Channel",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 13,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT03115879",
+  "title": "The Effect High Velocity Low Amplitude Hip Mobilization on Strength in Subjects With Lower Extremity Pathology",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 13,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT00804557",
+  "title": "Efficacy And Safety Of The Uro-Ease\u00ae Urinary Catheter During Clean Intermittent Catheterization",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 12
+ },
+ {
+  "nct_id": "NCT00613093",
+  "title": "Ph. II Temozolomide + O6-BG in Treatment of Pts w Temozolomide-Resistant Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 14,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT00942227",
+  "title": "The Value of Traction in Treatment of Lumbar Radiculopathy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT02600065",
+  "title": "Analysis of CMV Infections in Patients With Brain Tumors or Brain Metastases During and After Radio(Chemo)Therapy",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 14,
+  "to_check": 13
+ },
+ {
+  "nct_id": "NCT03529708",
+  "title": "Stereotactic Body Radiotherapy Boost After Palliative Radiotherapy for Spinal Cord Compression",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 15,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT03370926",
+  "title": "FET-PET and Multiparametric MRI for High-grade Glioma Patients Undergoing Radiotherapy",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 15,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT00504660",
+  "title": "6-TG, Capecitabine and Celecoxib Plus TMZ or CCNU for Anaplastic Glioma Patients",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 15,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT04441164",
+  "title": "VERARE : Effectiveness of Virtual Motor Actions for Improving Walking in Patients With Post-resuscitation Muscle Weakness",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 14
+ },
+ {
+  "nct_id": "NCT01577966",
+  "title": "Pilot Study Effect of Sulfasalazine on Glutamate Levels by(Magnetic Resonance Spectroscopy)MRS in Patients With Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT01847235",
+  "title": "Temozolomide in Relapsed or Advanced Anaplastic Oligodendroglioma and Oligoastrocytoma: Single-arm, Phase II Trial",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT00431561",
+  "title": "Phase IIb Clinical Trial With TGF-\u03b22 Antisense Compound AP 12009 for Recurrent or Refractory High-grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT04628650",
+  "title": "E-health for Self-Management of Chronic Pain",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT00445965",
+  "title": "Iodine I 131 Monoclonal Antibody 3F8 in Treating Patients With Central Nervous System Cancer or Leptomeningeal Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 15,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT01256554",
+  "title": "Single Session Spine Stereotactic Radiosurgery in Metastatic Epidural Spinal Cord Compression",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT00412542",
+  "title": "Thalidomide and Temozolomide or Camptothecin-11 (CPT-11) in Patients With Gliomas",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 15,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT02472288",
+  "title": "Electroacupuncture on Post-stroke Urinary Retention",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT01272011",
+  "title": "Effects of Breathing and Walking Treatments on Recovery Post-Spinal Cord Injury",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 16,
+  "to_check": 15
+ },
+ {
+  "nct_id": "NCT00631137",
+  "title": "Testosterone Gel in Preventing Weakness Caused by Steroid Therapy in Men With Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 18,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT01765088",
+  "title": "A Phase III Trial on Adjuvant Temozolomide With or Without Interferon-alpha in Newly Diagnosed High-grade Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 17,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT03662906",
+  "title": "Electroacupuncture for Patients With Chronic Urinary Retention Secondary to Lower Motor Neuron Lesion",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 17,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT00409214",
+  "title": "Phase IIa Safety and Light Dose-escalation Study in Patients With Primary or Recurrent/High-grade Glioma Using the Litx\u2122 System to Confirm the Zone of Tumor Destruction During the Intraoperative Treatment of Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 17,
+  "to_check": 16
+ },
+ {
+  "nct_id": "NCT01180816",
+  "title": "Super-Selective Intraarterial Cerebral Infusion Of Temozolomide (Temodar) For Treatment Of Newly Diagnosed GBM And AA",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 18,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT00968240",
+  "title": "Super-Selective Intraarterial Intracranial Infusion of Avastin (Bevacizumab)",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 18,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT00257998",
+  "title": "Effectiveness of Three Manual Physical Therapy Techniques in a Subgroup of Patients With Low Back Pain",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 18,
+  "to_check": 17
+ },
+ {
+  "nct_id": "NCT00704080",
+  "title": "A Study of XL765 (SAR245409) in Combination With Temozolomide With and Without Radiation in Adults With Malignant Gliomas",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT01682187",
+  "title": "A Dose-Escalation Study in Participants With Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT00717210",
+  "title": "Randomized Phase III Study of Sequential Radiochemotherapy of Anaplastic Glioma With PCV or Temozolomide",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT00734682",
+  "title": "A Phase I Trial of Nanoliposomal CPT-11 (NL CPT-11) in Patients With Recurrent High-Grade Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT00616005",
+  "title": "Ph. II Treatment of Adults w Primary Malignant Glioma w Irinotecan + Temozolomide",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT00303849",
+  "title": "Carboplatin, Melphalan, Etoposide Phosphate, Mannitol, and Sodium Thiosulfate in Treating Patients With Previously Treated Brain Tumors",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT04118426",
+  "title": "Cognitive Function After Radiation Therapy for Brain Tumours",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT02226692",
+  "title": "Prognostic Factors of Disabling Low Back Pain in Patients With Chronic Low Back Pain",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 19,
+  "to_check": 18
+ },
+ {
+  "nct_id": "NCT01347307",
+  "title": "Stereotactic Body Radiotherapy for Spine Tumors",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT00526812",
+  "title": "A Safety Study of RTA 744 in Patients With Recurrent High-Grade Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT00024570",
+  "title": "Interstitial Infusion of IL13-PE38QQR Cytotoxin in Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT02800486",
+  "title": "Super Selective Intra-arterial Repeated Infusion of Cetuximab (Erbitux) With Reirradiation for Treatment of Relapsed/Refractory GBM, AA, and AOA",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT03843814",
+  "title": "Pilot Study Using Amide Proton Transfer Magnetic Resonance Imaging Distinguishing Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT01952886",
+  "title": "Patient Satisfaction, Efficacy and Compliance of Antiemetic Patch vs Pill in Malignant Glioma Patients",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT04064957",
+  "title": "Individual Patient Expanded Access IND of Hope Biosciences Autologous Adipose-derived Mesenchymal Stem Cells for Spinal Cord Injury",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 20,
+  "to_check": 19
+ },
+ {
+  "nct_id": "NCT01996527",
+  "title": "3T MRI Biomarkers of Glioma Treatment Response",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 21,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT01466686",
+  "title": "Low Dose Radiation Therapy for Glioblastoma Multiforme",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 21,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT00114309",
+  "title": "131-I-TM-601 Study in Adults With Recurrent High-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 21,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT03514069",
+  "title": "Ruxolitinib With Radiation and Temozolomide for Grade III Gliomas and Glioblastoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 21,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT00990652",
+  "title": "Presurgery Bortezomib for Recurrent Malignant Gliomas Followed by Postop Bortezomib & Temozolomide",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 21,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT00093613",
+  "title": "Sorafenib in Treating Patients With Recurrent or Progressive Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 21,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT01110876",
+  "title": "Phase I / II Vorinostat, Erlotinib and Temozolomide for Recurrent Glioblastoma Multiforme (GBM)",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 21,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT04611464",
+  "title": "Misoprostol for Spinal Stenosis",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 21,
+  "to_check": 20
+ },
+ {
+  "nct_id": "NCT00062504",
+  "title": "Phase 2 Trial Using Talampanel in Patients With Recurrent High Grade Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 22,
+  "to_check": 21
+ },
+ {
+  "nct_id": "NCT00683761",
+  "title": "A Study of 131I-TM601 in Adults With Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 22,
+  "to_check": 21
+ },
+ {
+  "nct_id": "NCT02490930",
+  "title": "A Safety Study of Fingolimod With Radiation and Temozolomide in Newly Diagnosed High Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 22,
+  "to_check": 21
+ },
+ {
+  "nct_id": "NCT00400816",
+  "title": "Temozolomide in Treating Patients With Newly Diagnosed Anaplastic Oligodendroglioma or Mixed Oligoastrocytoma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 22,
+  "to_check": 21
+ },
+ {
+  "nct_id": "NCT04059159",
+  "title": "Connected Catheter - Safety and Effectiveness Study",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 23,
+  "to_check": 21
+ },
+ {
+  "nct_id": "NCT00301418",
+  "title": "Oral Tarceva Study for Recurrent/Residual Glioblastoma Multiforme and Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT04541082",
+  "title": "Phase I Study of Oral ONC206 in Recurrent and Rare Primary Central Nervous System Neoplasms",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT03450850",
+  "title": "Study Of NOVOTTF-200A In Bevacizumab-Naive Subjects With Recurrent Grade III Malignant Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT01434602",
+  "title": "Phase I-II Everolimus and Sorafenib in Recurrent High-Grade Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT00389090",
+  "title": "A Phase II Study of Temozolomide and O6-Benzylguanine (O6-BG) in Patients With Temozolomide-Resistant Anaplastic Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT02500459",
+  "title": "Topotecan in Glioma Undergoing A Clinically-Indicated Surgical Resection",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT01600417",
+  "title": "Investigation of Lumbo-sacral Instability Using Custom Made Table - a Pilot Study",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 23,
+  "to_check": 22
+ },
+ {
+  "nct_id": "NCT01905228",
+  "title": "A Phase 1 Trial of CBL0137 in Patients With Metastatic or Unresectable Advanced Solid Neoplasm",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 24,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT00473408",
+  "title": "The Effect of Radiotherapy and Temozolomide on the Tumor Vasculature and Stem Cells in Human High-grade Astrocytomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 24,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT03603405",
+  "title": "HSV-tk and XRT and Chemotherapy for Newly Diagnosed GBM",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 24,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT01568918",
+  "title": "Use of Tamsulosin to Reduce the Incidence and Duration of Postoperative Urinary Retention Following Spine Surgery",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 24,
+  "to_check": 23
+ },
+ {
+  "nct_id": "NCT00643591",
+  "title": "Positron Emission Tomography-Computed Tomography (PET-CT) High-grade Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 25,
+  "to_check": 24
+ },
+ {
+  "nct_id": "NCT00335075",
+  "title": "Efficacy and Safety of Temodal vs Semustine in Subjects With Recurrent Glioblastoma or Anaplastic Astrocytoma (Study P03644)",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 25,
+  "to_check": 24
+ },
+ {
+  "nct_id": "NCT00115440",
+  "title": "BNCT to Treat Glioma That Has Progressed Following Radiotherapy",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 25,
+  "to_check": 24
+ },
+ {
+  "nct_id": "NCT01721577",
+  "title": "Phase I/II Trial of Safety and Anti-tumor Efficacy of AXL1717(Picropodophyllin) in the Treatment of Recurrent Malignant Astrocytomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 26,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT00720564",
+  "title": "Radiation Therapy, Arsenic Trioxide, and Temozolomide in Treating Patients With Newly Diagnosed High-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 26,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT00047879",
+  "title": "Phase II Trial of Peginterferon Alpha-2b and Thalidomide in Adults With Recurrent Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 26,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT01082926",
+  "title": "Phase I Study of Cellular Immunotherapy for Recurrent/Refractory Malignant Glioma Using Intratumoral Infusions of GRm13Z40-2, An Allogeneic CD8+ Cytolitic T-Cell Line Genetically Modified to Express the IL 13-Zetakine and HyTK and to be Resistant to Glucocorticoids, in Combination With Interleukin-2",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 26,
+  "to_check": 25
+ },
+ {
+  "nct_id": "NCT00006474",
+  "title": "Temozolomide and O6-benzylguanine in Treating Patients With Newly Diagnosed, Recurrent, or Progressive Anaplastic Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 27,
+  "to_check": 26
+ },
+ {
+  "nct_id": "NCT00626990",
+  "title": "Phase III Trial of Anaplastic Glioma Without 1p/19q LOH",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 27,
+  "to_check": 26
+ },
+ {
+  "nct_id": "NCT01479686",
+  "title": "iMRI Guided Resection in Cerebral Glioma Surgery",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 28,
+  "to_check": 27
+ },
+ {
+  "nct_id": "NCT01235845",
+  "title": "Dendritic Cell (DC) Activated Cytokine-induced Killer Cell (DCIK) Combined With DC Treatment for Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 29,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT01702610",
+  "title": "Phase II Trial of Neo-adjuvant Temozolomide Prior to Combined Temozolomide and Concurrent Accelerated Hypofractionated External Beam Radiotherapy Followed by Adjuvant Temozolomide in Patients With Newly Diagnosed Glioblastoma Multiforme",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 29,
+  "to_check": 28
+ },
+ {
+  "nct_id": "NCT00002569",
+  "title": "Radiation Therapy With or Without Chemotherapy in Treating Patients With Anaplastic Oligodendroglioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 30,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT00004204",
+  "title": "Temozolomide in Treating Patients With Recurrent or Progressive Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 30,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT00006355",
+  "title": "Pyrazoloacridine Followed by Radiation Therapy in Treating Adults With Newly Diagnosed Supratentorial Glioblastoma Multiforme",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 30,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT00006916",
+  "title": "Radiation Therapy Followed by Bleomycin in Treating Adult Patients With Newly Diagnosed Supratentorial Glioblastoma Multiforme",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 30,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT01156584",
+  "title": "A Study of a Retroviral Replicating Vector Combined With a Prodrug Administered to Patients With Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 30,
+  "to_check": 29
+ },
+ {
+  "nct_id": "NCT01445119",
+  "title": "A Phase I Trial of Enzastaurin (LY317615) in Combination With Carboplatin in Adults With Recurrent Gliomas",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 31,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT00003022",
+  "title": "Monoclonal Antibody Therapy in Treating Patients With Leptomeningeal Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 31,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT00360828",
+  "title": "Phase II Study of Irinotecan HCI for Recurrent Anaplastic Astrocytomas, Mixed Malignant Gliomas, and Oligodendrogliomas",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 31,
+  "to_check": 30
+ },
+ {
+  "nct_id": "NCT00003470",
+  "title": "Antineoplaston Therapy in Treating Patients With Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 32,
+  "to_check": 31
+ },
+ {
+  "nct_id": "NCT00033280",
+  "title": "Temozolomide Plus Radiation Therapy in Treating Patients With Newly Diagnosed Anaplastic Oligodendrogliomas or Mixed Anaplastic Oligoastrocytomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 32,
+  "to_check": 31
+ },
+ {
+  "nct_id": "NCT00978458",
+  "title": "Radiation Therapy With or Without Temozolomide in Treating Patients With Low-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 33,
+  "to_check": 32
+ },
+ {
+  "nct_id": "NCT00006263",
+  "title": "Carboplatin, Temozolomide, and Filgrastim in Treating Patients With Newly Diagnosed or Recurrent High-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 33,
+  "to_check": 32
+ },
+ {
+  "nct_id": "NCT00458731",
+  "title": "Bevacizumab and Cediranib Maleate in Treating Patients With Metastatic or Unresectable Solid Tumor, Lymphoma, Intracranial Glioblastoma, Gliosarcoma or Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 34,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT00783393",
+  "title": "SCH 52365 Phase II Clinical Study: A Study on the Efficacy and Safety of Monotherapy With SCH 52365 in Patients With First Relapsed Anaplastic Astrocytoma (Study P03745)",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 34,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT00553462",
+  "title": "Carboplatin and Paclitaxel Albumin-Stabilized Nanoparticle Formulation Followed by Radiation Therapy and Erlotinib in Treating Patients With Stage III Non-Small Cell Lung Cancer That Cannot Be Removed By Surgery",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 34,
+  "to_check": 33
+ },
+ {
+  "nct_id": "NCT00003375",
+  "title": "Observation or Radiation Therapy With or Without Combination Chemotherapy in Treating Patients With Low-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 35,
+  "to_check": 34
+ },
+ {
+  "nct_id": "NCT00884416",
+  "title": "Sorafenib in Newly Diagnosed High Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 35,
+  "to_check": 34
+ },
+ {
+  "nct_id": "NCT04105374",
+  "title": "Testing the Addition of an Anti-cancer Viral Gene Therapy, Toca 511/Toca FC, to the Usual Treatment (Temozolomide and Radiation Therapy) for Newly Diagnosed Glioblastoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 35,
+  "to_check": 34
+ },
+ {
+  "nct_id": "NCT00032097",
+  "title": "Motexafin Gadolinium in Treating Patients With Glioblastoma Multiforme Who Are Undergoing Radiation Therapy to the Brain",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 35,
+  "to_check": 34
+ },
+ {
+  "nct_id": "NCT03906448",
+  "title": "FORWARD Optune and Adjuvant TMZ in Grade II/III Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 36,
+  "to_check": 35
+ },
+ {
+  "nct_id": "NCT00392171",
+  "title": "The Effects of Continuous 28-day (28/28) Temozolomide Chemotherapy in Subjects With Recurrent Malignant Glioma Who Have Failed the Conventional 5-day (5/28) Treatment (P04601)",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 36,
+  "to_check": 35
+ },
+ {
+  "nct_id": "NCT02942264",
+  "title": "Zotiraciclib (TG02) Plus Dose-Dense or Metronomic Temozolomide Followed by Randomized Phase II Trial of Zotiraciclib (TG02) Plus Temozolomide Versus Temozolomide Alone in Adults With Recurrent Anaplastic Astrocytoma and Glioblastoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 36,
+  "to_check": 35
+ },
+ {
+  "nct_id": "NCT02761070",
+  "title": "Bevacizumab Alone Versus Dose-dense Temozolomide Followed by Bevacizumab for Recurrent Glioblastoma, Phase III",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 36,
+  "to_check": 35
+ },
+ {
+  "nct_id": "NCT02991456",
+  "title": "Rolapitant as an Antiemetic in Malignant Glioma Patients Receiving Radiotherapy and Temozolomide",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 36,
+  "to_check": 35
+ },
+ {
+  "nct_id": "NCT00003471",
+  "title": "Antineoplaston Therapy in Treating Patients With Low-Grade Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 37,
+  "to_check": 36
+ },
+ {
+  "nct_id": "NCT02022644",
+  "title": "Study of Convection-Enhanced, Image-Assisted Delivery of Liposomal-Irinotecan In Recurrent High Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 37,
+  "to_check": 36
+ },
+ {
+  "nct_id": "NCT00005951",
+  "title": "Irinotecan Plus Temozolomide in Treating Patients With Recurrent Primary Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 37,
+  "to_check": 36
+ },
+ {
+  "nct_id": "NCT03332355",
+  "title": "Procaspase Activating Compound-1 (PAC-1) in the Treatment of Advanced Malignancies - Component 2",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 37,
+  "to_check": 36
+ },
+ {
+  "nct_id": "NCT00003537",
+  "title": "Antineoplaston Therapy in Treating Adult Patients With Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 38,
+  "to_check": 37
+ },
+ {
+  "nct_id": "NCT00004259",
+  "title": "Radiation Therapy Combined With Chemotherapy in Treating Patients With Anaplastic Astrocytoma or Mixed Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 38,
+  "to_check": 37
+ },
+ {
+  "nct_id": "NCT00004017",
+  "title": "Radiolabeled Monoclonal Antibody in Treating Patients With Glioblastoma Multiforme or Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 38,
+  "to_check": 37
+ },
+ {
+  "nct_id": "NCT03973918",
+  "title": "Study of Binimetinib With Encorafenib in Adults With Recurrent BRAF V600-Mutated HGG",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 38,
+  "to_check": 37
+ },
+ {
+  "nct_id": "NCT04757662",
+  "title": "Tadalafil to Overcome Immunosuppression During Chemoradiotherapy for IDH-wildtype Grade III-IV Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 39,
+  "to_check": 38
+ },
+ {
+  "nct_id": "NCT00390299",
+  "title": "Viral Therapy in Treating Patients With Recurrent Glioblastoma Multiforme",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 39,
+  "to_check": 38
+ },
+ {
+  "nct_id": "NCT00005637",
+  "title": "Combination Chemotherapy Following Radiation Therapy in Treating Patients With Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 40,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT00276783",
+  "title": "Pemetrexed Disodium in Treating Patients With Recurrent Malignant Gliomas, Primary CNS Lymphoma, or Brain Metastases",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 40,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT03528642",
+  "title": "Telaglenastat With Radiation Therapy and Temozolomide in Treating Patients With IDH-Mutated Diffuse Astrocytoma or Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 40,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT00352313",
+  "title": "ATN-161 and Carboplatin in Treating Patients With Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 40,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT03022578",
+  "title": "Laser Interstitial Thermal Therapy and Lomustine in Treating Patients With Recurrent Glioblastoma or Anaplastic Astrocytoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 40,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT00005856",
+  "title": "Oxaliplatin in Treating Patients With Newly Diagnosed Glioblastoma Multiforme",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 40,
+  "to_check": 39
+ },
+ {
+  "nct_id": "NCT00003466",
+  "title": "Temozolomide in Treating Patients With Progressive Low-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 42,
+  "to_check": 41
+ },
+ {
+  "nct_id": "NCT00354068",
+  "title": "Imatinib Mesylate and Temozolomide in Treating Patients With Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 43,
+  "to_check": 42
+ },
+ {
+  "nct_id": "NCT00612001",
+  "title": "Vaccine Therapy in Treating Patients With Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 43,
+  "to_check": 42
+ },
+ {
+  "nct_id": "NCT02414165",
+  "title": "The Toca 5 Trial: Toca 511 & Toca FC Versus Standard of Care in Patients With Recurrent High Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 43,
+  "to_check": 42
+ },
+ {
+  "nct_id": "NCT01119599",
+  "title": "RO4929097, Temozolomide, and Radiation Therapy in Treating Patients With Newly Diagnosed Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 43,
+  "to_check": 42
+ },
+ {
+  "nct_id": "NCT00995007",
+  "title": "A Randomized Phase II Trial of Vandetanib (ZD6474) in Combination With Carboplatin Versus Carboplatin Alone Followed by Vandetanib Alone in Adults With Recurrent High-Grade Gliomas",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 43,
+  "to_check": 42
+ },
+ {
+  "nct_id": "NCT00068510",
+  "title": "Vaccine Therapy in Treating Patients With Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 44,
+  "to_check": 43
+ },
+ {
+  "nct_id": "NCT00253487",
+  "title": "Combination Chemotherapy and Radiation Therapy in Treating Younger Patients Who Are Undergoing an Autologous Stem Cell Transplant for Newly Diagnosed Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 44,
+  "to_check": 43
+ },
+ {
+  "nct_id": "NCT00606008",
+  "title": "A Phase II Trial of Sutent (Sunitinib; SU011248) for Recurrent Anaplastic Astrocytoma and Glioblastoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 45,
+  "to_check": 44
+ },
+ {
+  "nct_id": "NCT00007982",
+  "title": "Chemotherapy Plus Peripheral Stem Cell Transplant in Treating Patients With Central Nervous System Cancer",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 45,
+  "to_check": 44
+ },
+ {
+  "nct_id": "NCT00039364",
+  "title": "Imatinib Mesylate in Treating Patients With Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 45,
+  "to_check": 44
+ },
+ {
+  "nct_id": "NCT03224104",
+  "title": "Study of TG02 in Elderly Newly Diagnosed or Adult Relapsed Patients With Anaplastic Astrocytoma or Glioblastoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 46,
+  "to_check": 45
+ },
+ {
+  "nct_id": "NCT00761280",
+  "title": "Efficacy and Safety of AP 12009 in Patients With Recurrent or Refractory Anaplastic Astrocytoma or Secondary Glioblastoma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 46,
+  "to_check": 45
+ },
+ {
+  "nct_id": "NCT04047303",
+  "title": "CNS Penetration, PK and PD of Preoperative CC-90010 in Progressive/Recurrent Diffuse Astrocytoma, Anaplastic Astrocytoma and Glioblastoma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 47,
+  "to_check": 46
+ },
+ {
+  "nct_id": "NCT00734864",
+  "title": "Ph. I Dasatinib/Protracted Temozolomide in Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 47,
+  "to_check": 46
+ },
+ {
+  "nct_id": "NCT01392209",
+  "title": "Hypofractionated Stereotactic Radiotherapy With Bevacizumab in the Treatment of Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 49,
+  "to_check": 48
+ },
+ {
+  "nct_id": "NCT00004868",
+  "title": "SU5416 in Treating Patients With Recurrent Astrocytoma or Mixed Glioma That Has Not Responded to Radiation Therapy",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 53,
+  "to_check": 52
+ },
+ {
+  "nct_id": "NCT03727841",
+  "title": "Marizomib for Recurrent Low-Grade and Anaplastic Supratentorial, Infratentorial, and Spinal Cord Ependymoma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 55,
+  "to_check": 55
+ },
+ {
+  "nct_id": "NCT04197934",
+  "title": "WSD0922-FU for the Treatment of Glioblastoma, Anaplastic Astrocytoma, or Non-small Cell Lung Cancer With Central Nervous System Metastases",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 57,
+  "to_check": 56
+ },
+ {
+  "nct_id": "NCT00047281",
+  "title": "Thalidomide, Celecoxib, and Combination Chemotherapy in Treating Patients With Relapsed or Refractory Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 57,
+  "to_check": 56
+ },
+ {
+  "nct_id": "NCT03896568",
+  "title": "MSC-DNX-2401 in Treating Patients With Recurrent High-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 58,
+  "to_check": 57
+ },
+ {
+  "nct_id": "NCT00064363",
+  "title": "Talampanel in Treating Patients With Recurrent High-Grade Glioma",
+  "group": "needs_info",
+  "trec_label": 2,
+  "why": [],
+  "rules": 60,
+  "to_check": 59
+ },
+ {
+  "nct_id": "NCT01189240",
+  "title": "RO4929097and Bevacizumab in Treating Patients With Progressive or Recurrent Malignant Glioma",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 62,
+  "to_check": 61
+ },
+ {
+  "nct_id": "NCT00114140",
+  "title": "Temozolomide and Radiation Therapy in Treating Patients With Gliomas",
+  "group": "needs_info",
+  "trec_label": 1,
+  "why": [],
+  "rules": 64,
+  "to_check": 63
+ },
+ {
+  "nct_id": "NCT00369590",
+  "title": "VEGF Trap in Treating Patients With Recurrent Malignant Gliomas That Did Not Respond to Temozolomide",
+  "group": "needs_info",
+  "trec_label": 0,
+  "why": [],
+  "rules": 67,
+  "to_check": 66
+ },
+ {
+  "nct_id": "NCT00430911",
+  "title": "Radiotherapy for Malignant Astrocytomas in the Elderly",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 70 Years or older (trial's age limit)"
+  ],
+  "rules": 10,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT02755987",
+  "title": "Expanded Access to ANG1005 for Individual Patients",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Sex: female only (trial's field)"
+  ],
+  "rules": 10,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT01502241",
+  "title": "Phase III Trial of Primary Radio- or Chemotherapy in Malignant Astrocytoma of the Elderly",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 65 Years or older (trial's age limit)"
+  ],
+  "rules": 20,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT02099487",
+  "title": "Hypofractionated Imrt (Vmat-Ra) For Elderly Patients With Newly Diagnosed High Grade Glioma",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 70 Years or older (trial's age limit)"
+  ],
+  "rules": 12,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT00100802",
+  "title": "Radiation Therapy, Temozolomide, and Lomustine in Treating Young Patients With Newly Diagnosed Gliomas",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 3 Years to 21 Years (trial's age limits)"
+  ],
+  "rules": 38,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT00028795",
+  "title": "Chemotherapy and Radiation Therapy After Surgery in Treating Children With Newly Diagnosed Astrocytoma, Glioblastoma Multiforme, Gliosarcoma, or Diffuse Intrinsic Pontine Glioma",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 3 Years to 21 Years (trial's age limits)"
+  ],
+  "rules": 29,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT00360945",
+  "title": "Cisplatin and Temozolomide in Treating Young Patients With Malignant Glioma",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 4 Years to 20 Years (trial's age limits)"
+  ],
+  "rules": 28,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT00004068",
+  "title": "Irinotecan Followed by Radiation Therapy and Temozolomide in Treating Children With Newly Diagnosed Brain Tumor",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 3 Years to 21 Years (trial's age limits)"
+  ],
+  "rules": 30,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT01514201",
+  "title": "Veliparib, Radiation Therapy, and Temozolomide in Treating Younger Patients With Newly Diagnosed Diffuse Pontine Gliomas",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age up to 21 Years (trial's age limit)"
+  ],
+  "rules": 25,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT03581292",
+  "title": "Veliparib, Radiation Therapy, and Temozolomide in Treating Patients With Newly Diagnosed Malignant Glioma Without H3 K27M or BRAFV600 Mutations",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 3 Years to 25 Years (trial's age limits)"
+  ],
+  "rules": 42,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT00052624",
+  "title": "Immunotoxin Therapy in Treating Children With Progressive or Recurrent Glioblastoma Multiforme or Anaplastic Astrocytoma",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 5 Years to 18 Years (trial's age limits)"
+  ],
+  "rules": 55,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT00006024",
+  "title": "Temozolomide Plus Lomustine Followed by Radiation Therapy in Treating Patients With High-Grade Malignant Glioma",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 3 Years to 21 Years (trial's age limits)"
+  ],
+  "rules": 32,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT01837862",
+  "title": "A Phase I Study of Mebendazole for the Treatment of Pediatric Gliomas",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 1 Year to 21 Years (trial's age limits)"
+  ],
+  "rules": 37,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT04254419",
+  "title": "Intra-tumoral Injection of Natural Killer Cells in High-Grade Gliomas",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 12 Months to 39 Years (trial's age limits)"
+  ],
+  "rules": 24,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT01999270",
+  "title": "Evaluation of FDOPA-PET/MRI in Pediatric Patients With CNS Tumors",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age up to 21 Years (trial's age limit)"
+  ],
+  "rules": 69,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT00378235",
+  "title": "Phase I/II Trial of Intracerebral IL13-PE38QQR Infusions in Pediatric Patients With Recurrent Malignant Glioma",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 3 Years to 21 Years (trial's age limits)"
+  ],
+  "rules": 19,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT03434262",
+  "title": "SJDAWN: St. Jude Children's Research Hospital Phase 1 Study Evaluating Molecularly-Driven Doublet Therapies for Children and Young Adults With Recurrent Brain Tumors",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Age 1 Year to 39 Years (trial's age limits)"
+  ],
+  "rules": 7,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT01784393",
+  "title": "Chemoradiation for Bone Metastasis",
+  "group": "excluded",
+  "trec_label": 1,
+  "why": [
+   "Sex: female only (trial's field)"
+  ],
+  "rules": 17,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT01747993",
+  "title": "Tamsulosin for Urinary Retention in Hospitalized Older Women",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 75 Years or older (trial's age limit)",
+   "Sex: female only (trial's field)"
+  ],
+  "rules": 8,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT02146989",
+  "title": "Upper Extremity Strength in Cerebral Palsy",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 7 Years to 18 Years (trial's age limits)"
+  ],
+  "rules": 10,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT03325309",
+  "title": "Barriers and Facilitators to Cycling for Lumbar Spinal Stenosis",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years or older (trial's age limit)"
+  ],
+  "rules": 10,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT02215551",
+  "title": "Predictors of Decompressive Laminectomy Outcomes",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years to 90 Years (trial's age limits)"
+  ],
+  "rules": 16,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT03784729",
+  "title": "Efficacy of Acupuncture for Lumbar Spinal Stenosis",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years to 80 Years (trial's age limits)"
+  ],
+  "rules": 17,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT01994343",
+  "title": "Pain in Women With Chronic Pelvic Pain",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Sex: female only (trial's field)"
+  ],
+  "rules": 9,
+  "to_check": 0
+ },
+ {
+  "nct_id": "NCT01456377",
+  "title": "The Effectiveness of Oral Corticosteroids in the Treatment of Lumbar Stenosis",
+  "group": "excluded",
+  "trec_label": 0,
+  "why": [
+   "Age 50 Years to 75 Years (trial's age limits)"
+  ],
+  "rules": 11,
+  "to_check": 0
+ }
+]

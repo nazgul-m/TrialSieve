@@ -1,0 +1,108 @@
+"""Screen one patient note against trials and sort them into three groups.
+
+Order of work for each trial:
+1. Hard rules in code (age, sex; status in live mode).
+2. If a hard rule already excludes the patient, stop: no model call, no cost.
+3. Otherwise split the eligibility text into rules (cached per trial) and ask
+   the judge for a verdict on each.
+4. Check every quote word for word; a decisive verdict without a real quote
+   becomes "unknown".
+5. Group the trial:
+   - excluded: at least one rule rules the patient out, with a quote;
+   - needs_info: nothing rules them out, but inclusion rules are still open;
+   - likely_eligible: nothing rules them out and every inclusion rule is met.
+   Unknown never excludes (plan, workstream 2).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from .criteria import SplitResult, split_trial
+from .hard_rules import run_hard_rules
+from .judge import Judge
+from .quotes import QuoteFailure, enforce_quotes
+from .schema import Effect, Group, Kind, Label, Rule, TrialScreen, Verdict, effect
+from .trial import Trial
+
+GROUP_ORDER = {Group.LIKELY_ELIGIBLE: 0, Group.NEEDS_INFO: 1, Group.EXCLUDED: 2}
+
+
+@dataclass
+class Policy:
+    """How strict "likely eligible" is. A product decision; tune it on dev data."""
+
+    max_open_inclusion: int = 0  # more open inclusion rules than this -> needs_info
+    open_exclusion_blocks: bool = False  # True: any open exclusion rule -> needs_info
+    skip_model_when_code_excludes: bool = True
+    check_recruiting: bool = False  # live mode only; TREC trials are a 2021 snapshot
+
+
+@dataclass
+class ScreenRun:
+    screens: list[TrialScreen]
+    quote_failures: list[tuple[str, QuoteFailure]] = field(default_factory=list)  # (nct_id, failure)
+    model_calls: int = 0
+
+
+class SplitCache:
+    """Split each trial once and reuse it for every patient."""
+
+    def __init__(self) -> None:
+        self._cache: dict[str, SplitResult] = {}
+
+    def get(self, trial: Trial) -> SplitResult:
+        if trial.nct_id not in self._cache:
+            self._cache[trial.nct_id] = split_trial(trial)
+        return self._cache[trial.nct_id]
+
+
+def decide(rules: list[Rule], verdicts: list[Verdict], policy: Policy) -> tuple[Group, list[str], list[str]]:
+    kinds = {r.id: r for r in rules}
+    why, open_inc, open_exc = [], [], []
+    for v in verdicts:
+        rule = kinds[v.rule_id]
+        eff = effect(rule.kind, v.label)
+        if eff == Effect.FAILS:
+            why.append(rule.display())
+        elif eff == Effect.OPEN and v.source != "skipped":
+            (open_inc if rule.kind == Kind.INCLUSION else open_exc).append(rule.display())
+    if why:
+        return Group.EXCLUDED, why, []
+    to_check = open_inc + open_exc
+    if len(open_inc) > policy.max_open_inclusion or (policy.open_exclusion_blocks and open_exc):
+        return Group.NEEDS_INFO, [], to_check
+    return Group.LIKELY_ELIGIBLE, [], to_check
+
+
+def screen_trial(note: str, trial: Trial, judge: Judge, policy: Policy | None = None,
+                 cache: SplitCache | None = None, run: ScreenRun | None = None) -> TrialScreen:
+    policy = policy or Policy()
+    cache = cache or SplitCache()
+    code = run_hard_rules(note, trial, check_recruiting=policy.check_recruiting)
+    rules = [r for r, _ in code]
+    verdicts = [v for _, v in code]
+    split = cache.get(trial)
+    code_fails = any(effect(r.kind, v.label) == Effect.FAILS for r, v in code)
+    if code_fails and policy.skip_model_when_code_excludes:
+        model_verdicts = [Verdict(r.id, Label.UNKNOWN, None, "Not judged: a code rule already excludes.", "skipped")
+                          for r in split.rules]
+    else:
+        model_verdicts = judge.judge(note, trial, split.rules) if split.rules else []
+        if run is not None and split.rules:
+            run.model_calls += 1
+    rules += split.rules
+    checked, failures = enforce_quotes(verdicts + model_verdicts, note)
+    if run is not None:
+        run.quote_failures.extend((trial.nct_id, f) for f in failures)
+    group, why, to_check = decide(rules, checked, policy)
+    return TrialScreen(trial.nct_id, trial.title, group, rules, checked, why, to_check, judge=judge.name)
+
+
+def screen_patient(note: str, trials: list[Trial], judge: Judge, policy: Policy | None = None,
+                   cache: SplitCache | None = None) -> ScreenRun:
+    run = ScreenRun([])
+    cache = cache or SplitCache()
+    for t in trials:
+        run.screens.append(screen_trial(note, t, judge, policy, cache, run))
+    run.screens.sort(key=lambda s: (GROUP_ORDER[s.group], len(s.to_check)))
+    return run
