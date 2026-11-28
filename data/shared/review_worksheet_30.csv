@@ -1,0 +1,777 @@
+patient_id,patient_summary,trial_id,trial_title,eligibility_criteria,human_eligibility,evidence_quote,review_notes
+trec-202111,"A 75 yo M w/ metastatic papillary thyroid cancer s/p XRT 19 sessions who presented with 2 days of worsening dysphagia for solids, poor oral intake, weight loss 20 pounds over last several weeks and some lethargy.
+Papillary thyroid cancer dx w/ right neck mass
+--s/p neck mass resection; unable to perform thyroidectomy
+--high bleed risk, proximity to trachea and recurrent laryngeal nerve and large tumor size
+--s/p XRT to neck 
+--s/p RAI ablation
+--Metastatic to lymph nodes and adrenal glands
+* s/p hernia repair
+* s/p tonsillectomy",NCT03813706,the Dissection of Lymph Node Posterior to Right Recurrent Laryngeal Nerve for Papillary Thyroid Carcinoma,"Inclusion Criteria:
+
+* Phase I:
+
+  1. aged from 18 years old to 80 years old;
+  2. the primary treatment of patients with right or bilateral PTC;
+  3. patients will voluntarily enter the study after informed consent.
+
+Phase II:
+
+1. aged from 18 years old to 80 years old;
+2. the primary treatment of patients with right or bilateral PTC predicted to have no LN-prRLN metastasis by the ""prediction model of LN-prRLN"";
+3. patients will voluntarily enter the study after informed consent.
+
+Exclusion Criteria:
+
+1. patients refused to participate in the study;
+2. non first operation patients;
+3. other malignant tumor history;
+4. distant metastasis;
+5. history of neck trauma.",,,
+trec-202112,"34 year old woman with Marfan's syndrome and known severe mitral valve prolapse with regurgitation, who was planned for a MV repair but was lost to follow-up. She remains symptomatic and is now prepared to undergo mitral valve repair/replacement surgery. EF of 65% on TTE. 
+Past Medical History:
+Marfans Syndrome
+MVP with severe mitral regurgitation
+Gastric reflux disease
+History of gestational diabetes mellitus
+Hypertension with pregnancy
+Obesity
+c-section x 2
+laser eye surgery
+cataract surgery
+foot surgery (shorten bone length)",NCT01920698,Multicentre Study of Percutaneous Mitral Valve Repair MitraClip Device in Patients With Severe Secondary Mitral Regurgitation,"Inclusion Criteria:
+
+* Age \> 18 years old
+* Severe secondary mitral regurgitation characterised, according to the European guidelines and recommendations, by a regurgitant volume\>30 mL/beat or an effective regurgitant orifice\>20 mm².
+* New York heart Association Class≥ II.
+* Left ventricular ejection fraction between 15% and 40%
+* Minimum of 1 hospitalization for heart failure within 12 months preceding randomization
+* Optimal standard of care therapy for heart failure according to investigator.
+* Not eligible for a mitral surgery intervention according to the Heart Team.
+* Willingness to participate in the study and signed written informed consent
+* Affiliation to a health insurance system or a similar system
+
+Exclusion Criteria:
+
+* Eligible for a mitral surgery intervention according to the Heart Team.
+* Primary mitral regurgitation.
+* Myocardial infarction or coronary bypass grafting surgery within three months prior to randomization.
+* Cardiac resynchronization therapy within three months prior to randomization.
+* Cardioversion within three months prior to randomization
+* Transcatheter aortic valve implantation within three months prior to randomization
+* Need for any cardiovascular surgery (including registration on cardiac transplant list).
+* Coronary angioplasty within one month prior to randomization.
+* Previous surgical mitral valve repair.
+* Renal replacement therapy.
+* Active infection requiring current antibiotic therapy.
+* Severe hepatic insufficiency.
+* Stroke within three months prior to randomization.
+* Concurrent medical condition with a life expectancy of less than 12 months.
+* Uncontrolled arterial hypertension.
+* Hypersensitivity to nitinol.
+* Participation to another trial.
+* Pregnancy.
+* No affiliation to a health insurance system.
+* Legal protection measure (guardianship or curatorship)",,,
+trec-202115,"70 year-old woman with a history of CAD recently noted abdominal mass who presents with fevers/rigors and bandemia. Over the last few weeks leading up to admission, she has been experiencing mid-abdominal pain, radiating to the left flank. It lasts throughout the day is not increased by eating though there is associated vomiting and is worsened with coughing. CT abdomen without contrast was then performed on [**4-20**] showing a large 9.5 x 7.5 x 6.0-cm heterogeneous left upper abdominal mass. Patient underwent a EUS with biopsy. The results of the biopsy were consistent with pancreatic adenocarcinoma at the head of pancreas. Splenic flecture/pancreatic tail mass was also seen on CT, likely diverticular abscess given the patients recent likely history of diverticulitis this was thought to be an infected fluid collection or abscess. She was treated with IV antibiotics (Zosyn, then ceftriaxone and flagyl) and will continue on them until seen by ID as an outpatient.
+Past Medical History:
+1. Coronary artery disease with history of angioplasty in [**State 108**] one year ago
+2. Mitral valve prolapse
+3. Atrial fibrillation
+4. Hyperlipemia
+5. Hypertension
+6. Chronic kidney disease (SCr 2.1 in [**3-17**])
+7. Hypothyroidism? (TSH 10 in [**3-17**])
+8. Anemia (HCT 30.7 in [**3-17**])",NCT01133535,Idiopathic Recurrent Acute Pancreatitis (IRAP),"Inclusion Criteria:
+
+1. 18 years or older
+2. Able to provide consent
+3. More than one documented episode of pancreatitis (\>3 fold elevation of amylase and or lipase with abdominal pain or with body imaging consistent with pancreatitis: need two of the three)
+4. Subjects with abdominal pain and enzyme elevation which is \<3 fold above normal or absence of imaging findings: these subjects who are undergoing endoscopic interventions but do not fit the ""classic criteria"" for pancreatitis will be included but the analysis of data of these subjects would be done separately.
+
+Note: subjects with a diagnosis of pancreas divisum and or Sphincter of Oddi dysfunction diagnosed prior to or after entry into the study will be included in the study but their data will be analyzed separately because of the controversy regarding the association of these entities with pancreatitis.
+
+Exclusion Criteria:
+
+1. Unable to give informed consent.
+2. Definite evidence of biliary or alcoholic pancreatitis.
+3. Clear evidence of hypertriglyceridemia-induced pancreatitis (triglycerides \>1,000 mg/dl).
+4. Post-ERCP pancreatitis, drug-induced pancreatitis, or any identifiable cause for pancreatitis.
+5. History of pancreatic surgery.",,,
+trec-202116,"79 yo F with multifactorial chronic hypoxemia and dyspnea thought due to diastolic CHF, pulmonary hypertension thought secondary to a chronic ASD and COPD on 5L home oxygen admitted with complaints of worsening shortness of breath. Cardiology consult recommended a right heart cath for evaluation of response to sildenafil but the patient refused. Pulmonary consult recommended an empiric, compassionate sildenafil trial due to severe dyspneic symptomology preventing outpatient living, and the patient tolerated an inpatient trial without hypotension. Patient to f/u with pulmonology to start sildenifil chronically as outpatient as prior authorization is obtained.
+Past Medical History:
+- Atrial septal defect repair [**6-17**] complicated by sinus arrest with PPM placement.
+- Diastolic CHF, estimated dry weight of 94kg
+- Pulm HTN (RSVP 75 in [**11-24**]) thought secondary to longstanding ASD
+- COPD on home O2 (5L NC) with baseline saturation high 80's to low 90's on this therapy.
+- OSA, not CPAP compliant
+- Mild mitral regurgitation
+- Microcytic anemia
+- Hypothyroidism
+- S/p APPY, s/p CCY ('[**33**])
+- Gallstone pancreatitis s/p ERCP, sphincterotomy
+- Elevated alk phos secondary to amiodarone",NCT00730067,Sildenafil for Chronic Obstructive Pulmonary Disease (COPD) Associated Pulmonary Hypertension,"Inclusion Criteria:
+
+* A mean pulmonary arterial pressure of 25 mmHg measured by right heart catheterization.
+* A diagnosis of COPD-associated pulmonary hypertension, implicating that no other potential cause of pulmonary hypertension is present.
+* Stable COPD, defined by no subjective alterations of symptoms or use of short acting beta-antagonists for minimally six weeks. Any exacerbation resulting in admission to hospital or other contacts to a physician must have ceased for at least 6 weeks before entering the study.
+* Age \> 18
+* Informed written consent.
+* Reliable anticonception for fertile women.
+
+Exclusion Criteria:
+
+* Rheumatic disease limiting walking capacity.
+* Exacerbation in COPD during the study.
+* Age\>80 years
+* FEV1 \< 25 % of predicted.
+* Allergy towards contents of sildenafil or placebo tablets.
+* Fall in blood pressure of \> 30 mmHg systolic or \>20 mmHg diastolic after intake of the first dose of trial medication.
+* Fall in peripheral saturation of \> 5% after intake of the first dose of trial medication.
+* Treatment with nitrous vasodilators or aminophyllamines.",,,
+trec-202117,"64yo woman with multiple myeloma, s/p allogeneic transplant with recurrent disease and with systemic amyloidosis (involvement of lungs, tongue, bladder, heart), on hemodialysis for ESRD who represents for malaise, weakness, and generalized body aching x 2 days. She was admitted last week with hypercalcemia and treated with pamidronate 30mg, calcitonin, and dialysis. Patient was Initially treated with melphalan and prednisone, followed by VAD regimen, and autologous stem cell transplant. With relapse of her myeloma, she received thalidomide velcade and thalidomide, which were eventually also held due to worsening edema and kidney function.",NCT00367185,Treatment of Newly Diagnosed Elderly Patients With Multiple Myeloma,"Inclusion Criteria:
+
+* Stage II or III multiple myeloma according to Durie and Salmon criteria.
+* Patients between 65 and 75 years of age
+* Previously untreated patients
+
+Exclusion Criteria:
+
+* Prior history of another neoplasm (except basocellular cutaneous or cervical epithelioma)
+* Primary or associated amyloidosis
+* World Health organisation performance index of at least 3
+* Significant renal insufficiency with creatinine serum levels of 5.0 mg per deciliter or more
+* Cardiac or hepatic dysfunction
+* Cerebral circulatory insufficiency
+* Absolute contraindication to corticosteroids
+* Peripheral neuropathy
+* HIV or hepatitis B or C positivity
+* Patients who had geographic, social or psychological conditions which might prevent adequate follow-up",,,
+trec-202120,"A 35-year-old woman presents with history of acne and mild hirsutism. The primary evaluation revealed elevated testosterone levels. She recently noticed gradual enlargement of her hands and feet and recognized that her ring is getting small for her finger. There is some irregularity in her menstrual cycle as well as some nipple discharge. She also has positive history for snoring and headache. The physical examination revealed subtle facial features of acromegaly and prognathism. Visual fields are normal by confrontation. Hirsutism, soft tissue thickening and diaphoresis of the hands and feet are noted.  Laboratory evaluation in the fasting state reveals IGF-1 of 968 ng/mL and random GH of 19.7 ng/mL. MRI reveals a macroadenoma with no invasion. She is on stable doses of octreotide LAR since her diagnosis was confirmed. She is married and has 2 children. She is using IUD as her contraceptive method.",NCT01114633,Obesity and Clinical Presentation of Hyperandrogenism,"Inclusion Criteria:
+
+* Acne and/or hirsutism
+
+Exclusion Criteria:
+
+* Male
+* Menopause
+* Tumor",,,
+trec-202121,"The patient is a 57-year-old man with abdominal pain and vomiting. The pain started gradually about 20 hours ago in the epigastric and periumbilical regions, radiating to his back. He drinks around 60 units of alcohol per week and smokes 22 cigarettes per day. He is healthy with no history of allergies or using any medications. His family history is positive for type 2 diabetes (his father and sister). He lives alone and has no children. The abdomen is tender and soft. His bowel sounds are normal. His heart rate is 115/min and blood pressure 110/75 mmHg. The lab results are remarkable for leukocytosis (19.5), urea of 8.5, high CRP (145), high amylase (1200) and Glc level of 15. Cross-sectional imaging was negative for obstructive pancreatitis.",NCT03028181,The Evaluation of Pro/Antioxidative Profile and Diagnostic Parameters in the Patients With Pancreatic Disease,"Inclusion Criteria:
+
+* The patients were classified into the group of patients with acute pancreatitis (AP) due to clinical symptoms (acute onset of a persistent, severe, epigastric pain with tenderness on palpation on physical examination), personal interview and clinical method used in the diagnosis of pancreatitis - laboratory tests (elevation in serum lipase or amylase to three times or greater than the upper limit of normal) and characteristic findings of acute pancreatitis on imaging (contrast-enhanced computed tomography (CT), magnetic resonance imaging (MRI) or transabdominal ultrasonography). In patients with characteristic abdominal pain and elevation in serum lipase or amylase to three times or greater than the upper limit of normal, no imaging was required to establish the diagnosis of acute pancreatitis. In patients with abdominal pain that was not characteristic for acute pancreatitis or serum amylase or lipase levels that were less than three times the upper limit of normal, or in whom the diagnosis was uncertain, the investigators performed abdominal imaging with a contrast-enhanced abdominal CT scan to establish the diagnosis of acute pancreatitis and to exclude other causes of acute abdominal pain. In patients with severe contrast allergy or renal failure, the investigators performed an abdominal MRI without gadolinium.
+* The volunteers classified as healthy based on the research conducted by clinicians of primary medical care (control group)
+
+Exclusion Criteria:
+
+* other accompanied diseases than acute pancreatitis (the patients groups)
+* Individuals of the control group with diagnosed disease as well as alcohol and drugs abusers",,,
+trec-202121,"The patient is a 57-year-old man with abdominal pain and vomiting. The pain started gradually about 20 hours ago in the epigastric and periumbilical regions, radiating to his back. He drinks around 60 units of alcohol per week and smokes 22 cigarettes per day. He is healthy with no history of allergies or using any medications. His family history is positive for type 2 diabetes (his father and sister). He lives alone and has no children. The abdomen is tender and soft. His bowel sounds are normal. His heart rate is 115/min and blood pressure 110/75 mmHg. The lab results are remarkable for leukocytosis (19.5), urea of 8.5, high CRP (145), high amylase (1200) and Glc level of 15. Cross-sectional imaging was negative for obstructive pancreatitis.",NCT04743323,A Case-CrossovEr Study deSign to Inform Tailored Interventions to Prevent Disease Progression in Acute Pancreatitis,"Inclusion Criteria:
+
+* Aged 18-75 years at the time of eligibility assessment
+* Currently hospitalized with Acute Pancreatitis (AP) per Revised Atlanta Classification, which requires two of the following evidence of pancreatitis:
+
+  1. Abdominal pain consistent with AP (acute onset of a persistent, severe, epigastric pain often radiating to the back)
+  2. Serum lipase activity (or amylase activity) at least three times greater than the upper limit of normal
+  3. Characteristic findings of AP on computed tomography (CT), magnetic resonance imaging (MRI) or transabdominal ultrasonography
+* Alcohol Use Disorders Identification Test Consumption (AUDIT-C) alcohol consumption score of ≥3
+
+Exclusion Criteria:
+
+* Pancreatitis presumed to be related to: gallstones, medication, trauma, autoimmune pancreatitis, post-ERCP pancreatitis, pancreatic ductal adenocarcinoma, suspected cystic neoplasm, neuroendocrine tumors, and other uncommon tumors.
+* Chronic pancreatitis with calcification(s).
+* Pancreatic cancer or pancreatic metastasis from other malignancies.
+* History of pancreas transplant or pancreatectomy
+* Current medical or psychiatric illnesses that in the investigator's opinion would compromise their ability to tolerate study procedures or participate in longitudinal follow up.
+* Currently incarcerated.
+* Known current pregnancy.",,,
+trec-202122,"The patient is a 31-year-old woman complaining of abdominal pain. The pain started last night as diffuse abdominal discomfort. She had poor appetite as well as malaise. The pain worsened in intensity and became sharp in the morning. The pain became localized to the right lower quadrant in the morning. The temperature is within the normal limits with normal vital signs. Focal tenderness and guarding were observed during palpation of the right lower quadrant. Palpation of the left lower quadrant causes pain on the right. Her lab work is remarkable for leukocytosis.
+Computed Tomography of the abdomen with contrast shows the presence of a distended appendix with thickened appendiceal wall without perforation, abscess or gangrene.
+She is a candidate for laparoscopic appendectomy under general anesthesia.",NCT04271826,Grey Zone Appendicitis: Role of Blood Test Biomarkers to Detect Early Appendicitis and to Decrease the Incidence of Negative Appendectomy,"Inclusion Criteria:
+
+* Age: more than 14years of both sexes.
+* Non pregnant female.
+* Patients taking analgesics. .Patients who diagnosed to have grey zone diagnosis of acute appendicitis (Alvarado score 5-6).
+
+Exclusion Criteria:
+
+* Alvarado score \>6 or \< 5.
+* Cases of sure acute appendicitis.
+* Documented Liver disease, biliary disease (congenital or acquired), hemolytic diseases and history of alcoholism.
+
+  4\) Cases revealed other pathology than appendicitis by CT and laparoscopy.",,,
+trec-202125,The patient is a 42 year-old postmenopausal woman who had a screening sonogram which revealed an abnormality in the right breast. She had no palpable masses on breast exam. Core biopsy was done and revealed a 1.8 cm infiltrating ductal breast carcinoma in the left upper outer quadrant. Lumpectomy was done and the surgical margins were clear. The tumor was HER2-positive and ER/PR negative. Axillary sampling revealed 1 positive lymph node out of 12 sampled. CXR was unremarkable. She is using “well women” multivitamins daily and no other medication. She smokes frequently and consumes alcohol occasionally. She is in a relation with only one partner and has a history of 3 pregnancies and live births. She breastfed all three children.,NCT00001378,A Pilot Trial of Tamoxifen and 4-HPR (4-N-Hydroxyphenyl Retinamide) in Persons at High Risk for Developing Breast Cancer,"POPULATION CHARACTERISTICS:
+
+Women and men at increased risk for the development of breast cancer by at least one of the following criteria:
+
+Histologically documented ductal carcinoma in situ (DCIS), including DCIS with minimal invasion or microinvasion.
+
+Histologically documented lobular neoplasia, including lobular hyperplasia and lobular carcinoma in situ (LCIS).
+
+Histologically documented atypical ductal hyperplasia in postmenopausal women.
+
+Histologically documented atypical ductal hyperplasia in premenopausal women with 1 first-degree relative (mother or sister) diagnosed with breast cancer.
+
+Histologically documented atypical ductal hyperplasia in premenopausal women with 3 or more relatives diagnosed with breast cancer provided at least 1 is a second-degree relative.
+
+3 or more first- or second-degree relatives diagnosed with breast or ovarian cancer with at least 1 diagnosed with breast cancer.
+
+2 or more premenopausal (under age 50) first-degree relatives diagnosed with breast cancer.
+
+1 or more first-degree relatives diagnosed with breast cancer if at least 1 relative in the extended pedigree had ovarian cancer.
+
+3 or more relatives with breast cancer with at least 1 first-degree relative diagnosed with premenopausal breast cancer.
+
+Previously diagnosed Stage I breast cancer with surgery and/or radiotherapy only (without prior adjuvant chemo- or hormonal therapy).
+
+Positive for the BRCA1/BRCA2 gene.
+
+No history of other invasive breast cancer.
+
+No evidence of malignancy on breast and gynecologic exams.
+
+Participants with a family history of breast cancer will be seen in consultation by the Family Studies Branch, NCI.
+
+PRIOR/CONCURRENT THERAPY:
+
+Mastectomy or lumpectomy plus radiotherapy required prior to entry for patients with DCIS. Patients with DCIS who have participated in protocol NCI-MB-348 eligible.
+
+No participation in any other breast cancer prevention study involving pharmacologic intervention.
+
+No prior chemotherapy or hormonal therapy for invasive breast cancer.
+
+At least 3 months since estrogen or progesterone replacement therapy or hormonal contraceptives.
+
+PATIENT CHARACTERISTICS:
+
+Age: 35 and over.
+
+Performance status: Ambulatory.
+
+Life expectancy: At least 10 years.
+
+Hematopoietic: Complete blood count normal.
+
+Hepatic:
+
+Bilirubin normal.
+
+Alkaline phosphate normal.
+
+AST normal.
+
+PT, PTT normal.
+
+No history of bleeding disorder.
+
+No history of chronic hepatitis or cirrhosis.
+
+Renal:Creatinine less than 1.5 mg/dL.
+
+Cardiovascular:
+
+No history of deep venous thrombosis.
+
+No history of pulmonary embolus.
+
+Other:
+
+No allergy to any study medication.
+
+Capable of tolerating multiple diagnostic procedures.
+
+No history of abnormal vaginal bleeding. Hysterectomy for vaginal bleeding of benign etiology allowed.
+
+No history of retinal disease, macular degeneration, or night blindness.
+
+No medical or psychiatric risk due to nonmalignant systemic disease that would preclude study participation.
+
+No history of malignancy except: Curatively treated nonmelanomatous skin cancer. Curatively treated in situ cervical carcinoma. Hodgkin's disease treated more than 5 years ago.
+
+No pregnant women.
+
+Adequate contraception required of fertile patients during and for 12 months after fenretinide and for 2 months after tamoxifen.",,,
+trec-202128,"The patient is a 60-year-old Spanish man presenting with shortness of breath about a day before. The symptoms began acutely and progressively worsened. He is a known case of COPD since 2 years ago. The spirometry revealed post-bronchodilator FEV1/FVC = 60% of predicted values. He smokes 20 cigarette per day. His past medical history is remarkable for BPH and he is using Flomax for that. His family history is positive for HTN in his brother. His medication includes Duo-Neb inhaled q4 hr PRN, Vit D3 1000 units per day and Flomax for his PBH. He is an obese man who is acutely ill but oriented and conscious. The vital signs are as bellow:
+BP: 135/80
+RR: 25/min
+HR: 75 bpm
+BMI: 40
+O2sat: 90%",NCT01023516,Efficacy and Safety of Twice Daily 60mg AZD9668 in COPD for 12 Weeks in Patients on Background Budesonide/Formoterol,"Inclusion Criteria:
+
+* Diagnosis of COPD with symptoms over 1 year
+* FEV1/FVC \< 70% and FEV1 \>= 30 and \< 80 % of predicted post-bronchodilator
+* Symptomatic COPD for a total of 7 days in the two weeks prior to randomisation
+* At least 1 COPD exacerbation from 4 weeks to 12 months before the screening visit
+
+Exclusion Criteria:
+
+* Past history or current evidence of clinically significant heart disease
+* Current diagnosis of asthma
+* Patients who require long term oxygen therapy
+* Worsening of COPD requiring treatment with antibiotics, an increase in inhaled steroid dose and/or oral steroids within 4 weeks of study visit 1b",,,
+trec-202129,"The patient is a 24-year-old man who has had type 1 diabetes for 11 years. He presents to the emergency room with hyperglycemia and concern for possible diabetic ketoacidosis after not taking his insulin for 3 days. The patient reports that he is currently homeless and has lost his supply of insulin, syringes, glucometer, and glucose testing supplies. The patient states that at the time of his initial diagnosis with type 1 diabetes he was hospitalized with a glucose value >1000 mg/dL. At the time, he was experiencing polyuria, polydipsia, and polyphagia. He reports that he has been on insulin since the time of his diagnosis, and he has never been prescribed oral agents for diabetes management. Most recently, he has been using insulin glargine 55 units once daily, and insulin aspart sliding scale 3 times daily. The patient has had previous episodes of diabetic ketoacidosis, for which he was hospitalized. With this episode of hyperglycemia, he is not experiencing any nausea, vomiting, or abdominal discomfort, and he appears well. His lab studies showed:
+A1c: 11.3%
+Creatinine: 0.9 mg/dL with eGFR >60 mL/min
+Aspartate aminotransferase (AST): 17 U/L
+Alanine aminotransferase (ALT): 14 U/L
+Beta-hydroxybutyrate: 0.1 mmol/L
+Bicarbonate: 25 mEq/L
+Anion Gap: 14 mEq/L",NCT00467246,Sub-Cutaneous Insulin in Hyperglycaemic Emergencies,"Inclusion Criteria:
+
+* Patients presenting with a diabetic emergency aged 18 and above.
+
+Exclusion Criteria:
+
+* Patients who do not speak English and need a translator.
+* Patients under the age of 18 years.
+* Patients who are unable to give their consent and who do not have a relative present wiling to give assent.",,,
+trec-202132,"A 17 year old boy  complains of vomiting, non-bloody diarrhea, abdominal pain, fever, chills and loss of appetite for the past 3 days. He ate a salad at a restaurant prior to his diarrhea onset. Physical exam was remarkable for pallor, jaundice, and diffuse abdominal tenderness. Lab results were as follows:
+Hemoglobin: 9.7 g/dL
+Platelet: 110,000 /cu.mm
+Creatinine: 3.6 mg/dL
+blood urea nitrogen (BUN): 73 mg/dL
+direct bilirubin: 2.4 mg/dL
+lactate dehydrogenase (LDH): 881 IU/L (normal: 110-265 IU/L)
+Peripheral blood smear showed a moderate number of schistocytes and helmet cells.  Shiga-like toxin-producing E. coli (STEC) stx1/stx2 were found in stools. 
+He has no other underlying disease and he is not on any medications.",NCT00564525,Study of Medication for Functional Abdominal Pain in Children,"Inclusion Criteria:
+
+* Age 8 to 17 years
+* Diagnosis of functional abdominal pain or irritable bowel syndrome made by a pediatric gastroenterologist according to Rome II criteria
+* Mean daily intensity of pain of 25 mm in the week prior to the initiation of the study, based on the Word-Graphic Rating Scale continuous score
+* Following evaluation in the six months prior to the study: normal EKG and laboratory tests including complete blood count, erythrocyte sedimentation rate, albumin, serum amylase, lipase, liver enzymes, urine analysis, stool examination for occult blood and ova and parasites. Urinary culture will be obtained if the symptoms or urinalysis suggest the possibility of a urinary infection,
+* Normal lactose breath test or history of lack of resolution of symptoms on a lactose-free diet
+* Consenting parents
+* Patient assent
+
+Exclusion Criteria:
+
+* Inclusion criteria not met
+* Evidence of organic gastrointestinal disease, hepatic disorders, urinary or cardiac disease, seizures, blood dyscrasias, glaucoma
+* History of allergic reaction to amitriptyline
+* Patients receiving barbiturates, cimetidine, neuroleptics, monoamine oxidase inhibitors, sympathomimetic agents or quinidine
+* Children below the 5th percentile for weight or height
+* Hemoccult positive stools",,,
+trec-202134,"The patient is a 47-year-old Asian woman complaining of persistent feelings of sadness. She lost interest in activities she used to enjoy. She states that her mood is mostly depressed for the past 3 weeks. She also lost her appetite , which led to about 5kg weight loss. She complains of loss of energy and feelings of worthlessness nearly every day. She is not using any drugs and she does not smoke. She doesn't drink alcohol. She used to exercise every day for at least 30 min. But she doesn't have enough energy to do so for the past 3 weeks. She also has some digestive issues recently. She is married and has 4 children. She is menopausal. Her husband was recently diagnosed with colon cancer and he is starting his chemotherapy. There is nothing remarkable in her past medical history and her drug history is only positive for Vit D3 1000 units daily. Her family history is negative for any psychologic problems. Her HAM-D score is 20.",NCT04471818,Ketamine or Placebo in Patients With Major Depression and Advanced Cancer,"Inclusion Criteria:
+
+1. Age: 18 to 65 years of age
+2. Sex: Male or female
+3. Major depressive disorder (MDD) diagnosis as per Diagnostic and Statistical Manual of Mental Disorders (DSM-5).
+4. Palliative stage cancer diagnosis (advanced-disease stage)
+5. Who can read and write in spanish
+6. Eastern Cooperative Oncology Group (ECOG) 0-2
+7. Karnofsky ≥ 50
+8. Palliative prognostic index A
+9. Not currently undergoing systemic oncologic treatment
+10. Patients who agree to participate in the study by signing an informed consent.
+
+Exclusion Criteria:
+
+1. Comorbidities including other psychiatric diseases (additional to MDD, generalized anxiety or panic disorder).
+2. Magnetic resonance or computerized tomography with major structural alterations.
+3. Pregnant or breastfeeding women.
+4. Patients with hypersensitivity to ketamine
+5. Cardiac insufficiency
+6. Patients with a history of psychosis
+7. Patients with first-degree relatives with a history of psychosis
+8. Patients with uncontrolled glaucoma
+9. Current neurological illness",,,
+trec-202136,"The patient is a 32-year-old obese woman who came to the clinic with weight concerns. She is 165 cm tall and her weight is 113 kg.  She is complaining of sleep apnea, PCO and dissatisfaction with her body shape. She is a high-school teacher married for 5 years. She doesn't use any contraceptive methods for the past 4 months and she had no prior pregnancies. She doesn't smoke or use any drugs. She likes to try diets and exercise to lose weight. She completed the four square step test in 14 seconds. Her BP: 130/80, HR: 195/min and her BMI is: 41.54. Her labs:
+FBS: 98 mg/dl
+TG: 150 mg/dl
+Cholesterol: 180 mg/dl
+LDL: 90 mg/dl
+HDL: 35 mg/dl
+Her cardiac assessment is normal. Her joints and ROM are within  normal.",NCT00826774,Improving the Management of Obesity in Primary Care Practice (The Power-UP Trial),"Inclusion Criteria:
+
+* Age ≥ 21 years
+
+  * BMI 30-50 kg/m2 and weight ≤ 400 lbs.
+  * At least 2 of 5 criteria for metabolic syndrome
+
+    * Elevated waist circumference (\> 102 cm for men, \> 88 cm for women)
+    * Elevated blood pressure (≥ 130/85 mmHg)
+    * Impaired fasting glucose (≥ 100 mg/dl)
+    * Elevated triglycerides (≥ 150 mg/dl)
+    * Low HDL cholesterol (\< 40 for men, \< 50 mg/dl for women)
+  * Willing to change diet, physical activity and weight
+  * Willing to accept randomization to each group
+  * Able to give informed consent
+  * Patient of participating PCP
+
+Persons with the following conditions are eligible with PCP approval:
+
+* Diabetes mellitus
+* Prior CVD event \> 6 months before randomization
+* Stable CVD or peripheral vascular disease
+
+Exclusion Criteria:
+
+* Serious medical condition likely to hinder accurate measurement of weight, or for which weight loss is contraindicated, or which would cause weight loss (e.g., end-stage renal disease on dialysis, cancer diagnosis or treatment within 2 yrs)
+* Prior or planned bariatric surgery
+* Chronic use (at least past 6 months) of medications likely to cause weight gain or prevent weight loss (e.g. corticosteroids, lithium, olanzapine, risperidone, clozapine)
+* Unintentional weight loss within 6 months of enrollment (≥ 5% of body weight)
+* Intentional weight loss within 6 months of enrollment (≥ 5% of body weight)
+* Pregnant or nursing within past 6 months
+* Plans to relocate from the area within 2 years
+* Another member of household is a study participant or staff in the trial
+* Consumes \> 14 alcoholic drinks per week
+* Current use of illicit substances
+* Psychiatric hospitalization in last year
+* Psychiatric condition likely to impair adherence to treatment (e.g., schizophrenia)
+* Blood pressure ≥ 160/100 mmHg; patient may be re-screened in 1 month
+* Principal Investigator or PCP discretion",,,
+trec-202144,"The patient is a 14-year-old boy complaining of scoliosis and back pain. He has no other medical condition. He used to be able to play routine activities such as basketball and soccer, however, he recently has problem doing them. The pain is in his leg and back and aggravated by physical activities. He prefer lying down most of the time. He is not happy with his body gesture and complaints of shoulder imbalance and shifting his head to right. Patient is a well-dressed and well-nourished adolescent who is alert and cooperative. The left shoulder is slightly higher than the right shoulder. The scoliotic curve is measured as 45 degree. The patients is candidate for scoliosis surgery according to perioperative MEP monitoring",NCT01761305,Trial on Three Treatments for Scoliosis,"Inclusion Criteria:
+
+* Diagnosis of idiopathic scoliosis
+* Skeletally immature with estimated remaining growth for at least one year.
+* Not more than one year after menarche
+* Primary Cobb angle between 25 and 40 degrees.
+* Curve apex T7 or caudal
+
+Exclusion Criteria:
+
+* Scoliosis with a possible non-idiopathic ethiology. Patients will be excluded from the study if the pathogenesis of the scoliosis is not idiopathic, but due to a neuromuscular, neurological, congenital malformation or trauma related comorbidity.
+* Previous brace or surgical treatment for scoliosis.",,,
+trec-202147,"A 62-year-old African-American man presented with left upper and lower extremity weakness, associated with dark visual spot in right eye, right facial numbness, facial drop and slurred speech. He denied dyspnea, headache, palpitations, chest pain, fever, dizziness, bowel or urinary incontinence, loss of consciousness. His medical history was significant for hypertension, hyperlipidemia and hypothyroidism. He smokes cigarette 1 pack per day for 40 years and alcohol consumption of 5 to 6 beers per week. He is not aware about his family history. He is using Levothyroxine, Atorvastatin and HTCZ. His vital signs were stable in the primary evaluation. Left-sided facial droop, dysarthria, and left-sided hemiplegia were seen in the physical exam. His National Institutes of Health Stroke Scale (NIHSS) score was calculated as 7. Initial CT angiogram of head and neck reported no acute intracranial findings. Intravenous recombinant tissue plasminogen activator (t-PA) was administered as well as high-dose statin therapy. The patient was admitted to the intensive care unit to be monitored for 24 hours. MRI of the head revealed an acute 1.7-cm infarct of the right periventricular white matter and posterior right basal ganglia.",NCT04824911,Statin and Dual Antiplatelet Therapy to Prevent Early Neurological Deterioration in Branch Atheromatous Disease,"Inclusion Criteria:
+
+* Clinical diagnosis of ischemic stroke with National Institute of Health Stroke Scale (NIHSS) score of 1-8
+* An ischemic lesion on diffuse-weighted imaging located in the MCA perforator, or Heubner's artery territories or vertebro-basilar perforator territories at brain stem.
+* Branch atheromatous disease, defined by a visible lesion in three or more axial MRI cuts in the MCA perforator or Heubner's artery territories or infarcts that extended from the basal surface of the brainstem.
+* Ability to randomize within 24 hours of time last known free of new ischemic symptoms.
+* Head CT or MRI ruling out hemorrhage or other pathology, such as vascular malformation, tumor, or abscess, that could explain symptoms or contraindicate therapy.
+* Ability to tolerate high intensity medical therapy, including aspirin at a dose of 50-325 mg/day, clopidogrel with 300mg loading and 75mg after day 2 and high-intensity statin(either atorvastatin 40-80mg or rosuvastatin 20 mg/day).
+* Pre-stroke mRS≦1
+
+Exclusion Criteria:
+
+* Age \< 20 years.
+* In the judgment of the treating physician
+* A candidate for thrombolysis, endarterectomy or endovascular intervention.
+* Receipt of any intravenous or intra-arterial thrombolysis within 1 week prior to index event.
+* Patients with more than 50% stenosis of the relevant arteries on magnetic resonance angiography (MRA), including intra- or extra-cranial internal carotid artery, middle cerebral artery or basilar artery.
+* Patients with high risk of cardioembolic source, such as atrial fibrillation, acute myocardial infarction, severe heart failure or valvular heart disease.
+* Other determined stroke etiology, such as vasculitis, shock, antiphospholipid antibody syndrome and etc.
+* Gastrointestinal bleed or major surgery within 3 months prior to index event.
+* History of nontraumatic intracranial hemorrhage.
+* Clear indication for anticoagulation during the study period (deep venous thrombosis, pulmonary embolism or hypercoagulable state).
+* Qualifying ischemic event induced by angiography or surgery.
+* Severe non-cardiovascular comorbidity with life expectancy \<3 months.
+* Contraindication to clopidogrel, aspirin, atorvastatin or rosuvastatin
+* Known allergy to clopidogrel, aspirin atorvastatin or rosuvastatin
+* Severe renal (serum creatinine \>2 mg/dL) or hepatic insufficiency (INR\>1.2; ALT\>40 U/L or any resultant complication, such as variceal bleeding, encephalopathy, or jaundice)
+* Hemostatic disorder or systemic bleeding in the past 3 months
+* Current thrombocytopenia (platelet count \<100 x109/L) or leukopenia (\<2 x109/L)
+* History of drug-induced hematologic or hepatic abnormalities
+* Anticipated requirement for long-term (\>7 day) non-study antiplatelet drugs (e.g., dipyridamole, ticagrelor, ticlopidine), or NSAIDs.
+* Low-density lipoprotein\<70mg/dl without prior statin treatment in recent one year or within 2 days after recruitment",,,
+trec-202148,"Fernandez is a 41 year man who is a professional soccer player. He came to the clinic with itchy foot. Physical exam revealed localized scaling and maceration between the third and fourth of his right toe. It became inflamed and sore, with mild fissuring. The dorsum and sole of the foot was unaffected. There is no pus or tearing in the affected area. He didn't use ant topical ointment on the lesion and has no positive history for any underlying disease such as DM. He smokes 15 cigarettes per day and drinks a beer per day. His family history is positive for hyperlipidemia in her mother and MI in her father. He is in relation with several partners and use condom during the intercourse. His physical exam and lab studies were normal otherwise. Tinea pedis infection confirmed as his diagnosis by the observation of segmented fungal hyphae during a microscopic KOH wet mount examination.",NCT01105013,Evaluate the Efficacy and Safety of Tolnaftate Cream in the Treatment of Patients With Fungal Infections,"Inclusion Criteria:
+
+* Patients of both sexes, of any race, aged 12 years;
+* Ability to understand and sign the IC (for patients older than age) in the case of minors monitoring and consent of a guardian;
+* Clinical diagnosis of fungal infections for tinea pedis (ringworm of the feet) or tinea cruris (ringworm of the groin region), or tinea corporis (ringworm in other body areas);
+* Direct mycological exam positive for fungi;
+
+Exclusion Criteria:
+
+* Pregnant women or nursing mothers;
+* Use of topical or oral antifungal;
+* Use of steroids;
+* Allergy or hypersensitivity to any component of product;
+* Clinical cases of tinea infection by bacteria and / or eczema, tinea extensive and onychomycosis.",,,
+trec-20215,"74M hx of CAD s/p CABG, EF 60% prior CVA (no residual deficits), HTN, HL, DMII, Moderate to Severe PVD was referred to cardiology for evaluation of PVD, and on examination patient was found to have carotid bruits. Upon further review of symptoms the pt reports + Occasional dizziness, no prior syncope occasional HA, Denies CP/SOB. No sensory or motor defects. He recalls that he might have had a stroke 10-15 years ago without any residual deficit. Prior to CABG he only had diaphoresis.
+Further review of systems is notable for absence of chest pain, dyspnea on exertion, paroxysmal nocturnal dyspnea, orthopnea, palpitations, syncope or presyncope. He underwent Carotid U/S that showed significant bilateral carotid stenosis, L>R. Angiography revealed an 80% stenosis of the R ICA and a 90% L ICA stenosis. Cerebral angiography further revealed patent right ACA and MCA and patent left ACA and left MCA.
+Past Medical History:
+CAD s/p CABG in [**2154**] ([**Hospital1 112**])
+Prior CVA
+Bilateral carotid artery disease
+Anemia
+PVD
+Hypertension
+Diabetes c/b retinopathy and peripheral neuropathy
+Cataracts s/p surgery
+Thyroid nodule
+Colon polyps s/p resection
+Intermittent Lower back pain
+Proteinuria
+s/p right elbow fracture as a child
+Arthritis",NCT00883402,Carotid Endarterectomy Versus Carotid Artery Stenting in Asymptomatic Patients,"Inclusion Criteria:
+
+* Carotid artery stenosis detectable by duplex ultrasound, with no ipsilateral carotid territory symptoms(or none for some months) and no previous procedure done on it, which might well need procedural treatment now with CEA or CAS.
+* Already started any appropriate medical treatment (eg, statin, aspirin etc), and already recovered from any necessary coronary procedures (eg, CABG)
+* Patient seems fit and willing for follow-up in person (at 1 month) and by annual letter (for at least 5 years)
+* Investigations show that both procedures (CEA and CAS) appear to be practicable and appropriate
+* Some type of angiography (eg, MRA or CTA) has already been done that has shown that CEA and CAS would both be anatomically practicable.
+* Doctor and patient both substantially uncertain about whether to treat with CEA or CAS, and the doctor sees no clear indication/contra-indication for either procedure
+
+Exclusion Criteria:
+
+* Small likelihood of worthwhile benefit (eg, very low risk of stroke because stenosis is very minor, or major co-morbidity or life-threatening disease, such as advanced cancer)
+* Unsuitable for one or other procedure (eg, stenosis at carotid siphon that is inaccessible for CEA, or complex vasculature below the stenosis that would hinder CAS, or patient unfit for major surgery)",,,
+trec-202153,"Patient is a 34-year-old woman from Jordan who comes to clinic with some general and non-specific bones and joints pain. She is married and has 3 children. Her past medical and drug history are unremarkable. Her BMI is 23, BP: 120/75, HR: 75/min. Her laboratory study is remarkable for Vit D: 14ng/ml and otherwise healthy. (Ca: 9.2mg/dl, Phosphorus: 3.2mg/dl, PTH: 28pg/ml)",NCT00446329,Cinacalcet for Secondary Hyperparathyroidism in Patients Receiving Hemodialysis,"Inclusion Criteria:
+
+* Age older than 18 yrs
+* On hemodialysis for at least 3 months (thrice weekly)
+* iPTH \>300pg/ml or histological evidence of secondary hyperparathyroidism
+* Calcium \> 8.1 mg/dl
+
+Exclusion Criteria:
+
+* Unstable clinical condition",,,
+trec-202155,"A 22-year-old Caucasian man came to the Clinic with a history of tremors since a year ago. The tremor was first in his right hand while holding something. Later the tremor became continuous and extended to both hands and legs and even at rest. The Kayser-Fleischer' ring was detected in the ophthalmologic exam. The physical exam revealed jaundice, hepatosplenomegaly and hypotonia of the upper limbs. He had a constant smile on his face, however, he has aggressive behavior according to his parents' explanation. His laboratory study was significant for a low serum caeruloplasmin (0.05 g/l), and a raised 24 hour urine copper excretion (120 μg/24 h). Wilson disease was confirmed by high liver copper concentration (305 μg/g dry weight of liver).",NCT04422431,Copper Concentration & Histopathologic Changes in Liver Biopsy in Participants With Wilson Disease Treated With ALXN1840,"Inclusion Criteria:
+
+1. Diagnosis of WD by Leipzig Criteria ≥ 4 or by historical test results.
+2. Continuous treatment for WD with penicillamine, trientine or zinc for at least 1 year prior to screening.
+3. Body mass index \< 30 kilograms/meter squared.
+4. Able to cooperate with a percutaneous liver biopsy.
+5. Willing and able to follow protocol-specified contraception requirements.
+6. Capable of giving signed informed consent.
+
+Exclusion Criteria:
+
+1. Decompensated cirrhosis or Model for End Stage Liver Disease score \> 13.
+2. Modified Nazer score \> 7.
+3. Clinically significant gastrointestinal bleed within past 3 months.
+4. Alanine aminotransferase \> 2 × upper limit of normal.
+5. History of bleeding abnormality or known coagulopathy, including platelet count \< 100,000, and international normalized ratio for prothrombin time ≥ 1.5.
+6. Participant unwilling to accept blood products, if required.
+7. Marked neurological disease requiring either nasogastric feeding tube or intensive inpatient medical care.
+8. Hemoglobin less than lower limit of the reference range for age and sex.
+9. Participants in renal failure, defined as in end-stage renal disease on dialysis (chronic kidney disease 5) or creatinine clearance \< 30 milliliters/minute.
+10. Lymphoma, leukemia, or any malignancy within the past 5 years.
+11. Current or chronic history of liver disease not associated with WD.",,,
+trec-20216,"Patient is a 55yo woman with h/o ESRD on HD and peritoneal dialysis who presented with watery, non bloody diarrhea and weakness. She has a history of 2 prior C diff infections, the most recent just 1 month ago. Recent antibx use in the last month on prior admission. Was also txd for Cdiff at that time for 14 d. course with po vanco. Pt was initially admitted to the ICU and was septic on pressors (levophed) until the morning of [**8-26**] with leukocytosis but no fever. C diff assay positive on admission, and pt had leukocytosis consistent with C diff. Patient was placed on Vanco po, Flagyl IV and Flagyl po initially, and when patient improved she was transitioned to Vanco oral and Flagyl oral on [**8-29**]. Patient was treated with Vanco for an extended course of 6 weeks given her recurrent C diff. Pt was also encouraged to take probiotics and to bleach her home when she was discharged.",NCT02589847,Microbiota Restoration Therapy for Recurrent Clostridium Difficile Infection,"Inclusion Criteria:
+
+* ≥ 18 years old.
+* Medical record documentation of recurrent CDI including a positive C. difficile test within 60 days prior to enrollment and either: a) at least two recurrences after a primary episode and has completed at least two rounds of standard-of-care oral antibiotic therapy or b) has had at least two episodes of severe CDI resulting in hospitalization.
+* Documented history that the subject's recurrent CDI is controlled while on antibiotics even if the subject is not currently on antibiotics.
+* A positive stool test for the presence of C. difficile within 60 days prior to enrollment
+
+Exclusion Criteria:
+
+* A known history of continued CDI diarrhea despite being on a course of antibiotics prescribed for CDI treatment.
+* Requires continuous antibiotic therapy for a condition other than CDI.
+* Previous successful (resolution of CDI diarrhea) fecal transplant for recurrent CDI \< 6 months prior to study enrollment.
+* Previous unsuccessful (recurrent CDI diarrhea was unresolved) fecal transplant.
+* Previous treatment with RBX2660.
+* Diagnosis of inflammatory bowel disease (IBD), e.g., ulcerative colitis, Crohn's disease, or microscopic colitis.
+* Diagnosis of irritable bowel syndrome (IBS) as determined by Rome III criteria.
+* History of chronic diarrhea.
+* History of celiac disease.
+* Disease symptoms caused by a confirmed intestinal pathogen other than C. difficile.
+* Colostomy.
+* Planned surgery requiring perioperative antibiotics within 3 months of study enrollment.
+* Life expectancy of \< 12 months.
+* Compromised immune system",,,
+trec-202160,"The patient is a 63-year-old man presenting to the Emergency Department with a history of acute urinary retention in the past 2 days. Abdominopelvic CT scan revealed a large prostate and a bladder filled with urine. He is a candidate for urethral catheterization and TURP. Further evaluation revealed:
+Post-void residual: 71 mL
+Prostate volume (TRUS): 63 mL
+Prostate-specific antigen (PSA) level: 3.5 ng/mL
+His recent blood chemistry (3 days ago) was normal: 
+Hgb: 13.6 g/dl
+WBC: 133000 /mm3
+Plt: 370000 /ml
+PT: 12 second
+PTT: 34 second
+INR: 0.9
+Creatinine: 0.5 mg/dl
+BUN: 10 mg/dl
+U/A:
+Color: yellow
+Appearance: cloudy
+PH: 5.3
+Specific gravity: 1.010
+Glc: 100
+Nitrite: negative
+Ketone: none
+Leukocyte esterase: negative
+RBC: negative
+WBC: 2 WBCs/hpf
+U/C: negative",NCT02006303,Prostatic Artery Embolization Versus 532 nm Green Light PVP for Catheterized Patients,"Inclusion Criteria:
+
+1. Male subjects, over 50 years of age at the time of enrollment.
+2. Subjects referred to urology for BPH leading to permanent indwelling bladder catheters and are considered poor surgical candidates
+3. Written informed consent to participate in the study.
+4. Ability to comply with the requirements of the study procedures
+
+Exclusion Criteria:
+
+1. Previous surgical treatment for BPH
+2. Presence of bladder stones
+3. History of prostate cancer
+4. Prostate size \> 150 g
+5. History of urethral stenosis or its management
+6. Known of suspected neurogenic bladder
+7. History of recent hematochezia in the last 3 months
+8. Contraindication to intravascular iodinated contrast such as allergies or significant elevated creatinine/renal failure
+9. Uncorrected coagulopathy
+10. Subjects who participated in an active stage of any drug, intervention or treatment trial within 30 days of enrollment.
+11. Subjects with preexisting conditions, which, in the opinion of the investigator, interfere with the conduct of the study.
+12. Subjects who are uncooperative or cannot follow instructions.
+13. Mental state that may preclude completion of the study procedure or obtention of informed consent",,,
+trec-202164,"The patient is a 55-year-old man diagnosed with HCV 2 years ago and the recent coinfection with HBV. His past medical history is non-significant. He is on IFN, RBV and direct antiviral drugs for the past 6 months. The patient takes no other medications. His medical records show previous positive HCV RNA tests and a positive enzyme immunoassay for anti-HCV-antibodies. The recent biopsy was negative for hepatocellular carcinoma and was only remarkable for chronic inflammation compatible with a chronic viral hepatitis. There is no evidence of alcoholic liver disease, bleeding from esophageal varices, hemochromatosis, autoimmune hepatitis, or metabolic liver disease. He is an alert male with no acute distress. His BP: 130/75, HR: 90/min and BMI: 27. His abdomen is soft with no ascites or tenderness. The lower extremities are normal with no edema.",NCT02693847,Natural History of Liver Cirrhosis Diagnosed by Transient Elastography in HIV/HCV-coinfected Patients,"Inclusion Criteria:
+
+* HIV Infection
+* HCV chronic active infection (positive serum RNA HCV at inclusion)
+* New diagnosis of cirrhosis on the basis of a liver stiffness equal or greater than 14 kiloPascals.
+* No previous or concomitant decompensation of liver disease
+
+Exclusion Criteria:
+
+\-",,,
+trec-202165,"The patient is a 25-year-old man with type 1 diabetes confirmed with molecular analysis 7 years ago. He presents to the clinic with shortness of breath and fatigue during activities. He claims mild dyspnea after climbing 3 floors, no dyspnea at rest and no angina (New York Heart Association class 2). He is diagnosed with cardiomyopathy that will be treated with ACE inhibitors and Beta blockers. His takes 70/30 Insulin and vitamin D supplements. His past medical history is not significant for any other medical issues. His family history is positive for DM type 1 in his uncle and his grandfather. His lab study is as bellow:
+FBS: 100 mg/dl
+HbA1c: 6.5%
+Cholesterol: 190 mg/dl
+TG: 140 mg/dl
+LDL: 125 mg/dl
+HDL: 40 mg/dl",NCT03741972,Metabolic and Hemodynamic Effects of the Inhibitors of Type 2 Sodium Glucose Co-transporters (ISGLT2) in Diabetic Patients With Heart Failure,"Inclusion Criteria:
+
+* Type 2 Diabetes
+* HbA1c\> 6.5%
+* Estimated GF\> 45 ml / min
+* BMI: ≥25 Kg / m2
+* Stable pharmacological treatment of Heart Failure in the last 3 months
+
+Exclusion Criteria:
+
+* Diabetes type 1 or type LADA (presence of antibodies against GAD and/or IA-2 positive)
+* DM2 with C-peptide \<1 ng / mL
+* GEF \<45 ml / min
+* Recurrent urinary tract infections",,,
+trec-202166,"A 16-year-old girl came to the clinic complaining of weight gain and abnormal menstrual cycles. Her BMI was 24, but she has gained 5 kg in the past few weeks. She gets tired more frequently and does not have energy to go dancing with her friends. Her lab results were remarkable for high TSH levels (15 mU/L) and low free T4 levels (0.18 ng/dl). Her anti-TPO levels were extremely high (136 IU/ml). She was diagnosed with Hashimoto disease. She does not smoke and she is not sexually active.",NCT04249271,Antithyroidal Antibodies With or Without Subclinical Hypothyroidism During Pregnancy in Infertile Women,"Inclusion Criteria:
+
+* previous infertility with known thyroidal function (TSH, anti-TPO)
+
+Exclusion Criteria:
+
+* other endocrine pathology, such as Addison, diabetes mellitus
+* manifest thyroidal pathology, such as Graves disease
+* contraindication against pregnancy
+* after repeated miscarriage (3 or more)
+* heavy smokers (20 cig per day or more)",,,
+trec-202172,"The patient is a 16-year-old girl recently diagnosed with myasthenia gravis, class IIa. She complains of diplopia and weakness affecting in her upper extremities. She had a positive anti-AChR antibody test, and her single fiber electromyography (SFEMG) was positive. She is on acetylcholinesterase inhibitor treatment combined with immunosuppressants. But she still has some symptoms. She does not smoke or use illicit drugs. She is not sexually active, and her menses are regular. Her physical exam and lab studies are not remarkable for any other abnormalities.
+BP: 110/75
+Hgb: 11 g/dl
+WBC: 8000 /mm3
+Plt: 300000 /ml
+Creatinine: 0.5 mg/dl
+BUN: 10 mg/dl
+Beta hcg: negative for pregnancy",NCT03059888,Trial of Orencia in Patients With Myasthenia Gravis,"Inclusion Criteria:
+
+* Able to comprehend and willing to sign an Informed Consent Form (ICF)
+* Male or female 16 to 85 years of age
+* Diagnosis of DEFINITE Myasthenia Gravis
+* History of inadequate response to conventional MG treatment
+* Clinical laboratory findings within the normal range or, if outside the normal range, deemed not clinically significant by the Investigator
+* Female patients of childbearing potential who are not be breastfeeding, have a negative pregnancy test, have no intention to become pregnant during the course of the study, and are using contraceptive drugs or devices to prevent pregnancy during their participation in the study
+* Willing to cooperate with study requirements, including visits to the study site every 2 months.
+
+Exclusion Criteria:
+
+* Subject's MG is responding adequately to conventional immunosuppressive treatment
+* Subject has had no previous trial of other immunosuppressive agents
+* Subject has a history of Chronic Obstructive Pulmonary Disease (COPD)
+* Subject is impaired, incapacitated or incapable of completing study-related assessments
+* Subject has the presence at screening of any severe, progressive or uncontrolled renal, hepatic, hematologic, gastrointestinal, pulmonary, cardiac, neurologic or cerebral disease, whether or not related to MG that, in the opinion of the Investigator, might place the subject at unacceptable risk for participation in the study.
+* Female subject has a history of breast cancer screening that is suspicious for malignancy and in whom the possibility of malignancy cannot be reasonably excluded by additional clinical, laboratory or other diagnostic evaluations
+* Subject has a history of cancer in the last 5 years, other than non-melanoma skin cell cancers cured by local resection or carcinoma in situ
+* Subject currently abuses drugs or alcohol
+* Subject has evidence of active or latent bacterial or viral infections, including positive infectious disease laboratory test result (Hepatitis B, Hepatitis C or HIV)
+* Subject has history of herpes zoster or cytomegalovirus (CMV) infection that resolved less than 2 months prior to screening visit
+* Subject has received any live vaccine within 3 months of screening
+* Subject has a history of serious bacterial infection within in the last 3 months, unless treated and resolved with antibiotics; or, any chronic bacterial infection
+* Subject is at risk for tuberculosis
+* Subject has any of the following laboratory values: Hemoglobin \< 8.5 g/dL; White Blood Cells (WBC) \< 3000 mm3; Platelets \< 100,000 mm3; Serum creatinine \> 2x upper limit of normal (ULN); Serum Alanine Aminotransferase (ALT) or Aspartate Aminotransferase (AST) \> 2x ULN
+* Subject is unable or unwilling to maintain weekly injection schedule
+* Subject has undergone a change in immunosuppressive medications within the last three months prior to enrollment.
+* Subject has neurological impairment due to a condition other than MG, including history of transient ischemic attack within the past year
+* Subject has taken any investigational study drug within 28 days or five half-lives of the prior agent, whichever is greater, prior to dosing
+* Subject has had previous exposure to Orencia (abatacept)
+* Subject is a prisoner or is involuntarily incarcerated
+* Subject is compulsorily detained for treatment of either psychiatric or physical illness
+* Subject is judged to be actively suicidal or a suicide risk by the Investigator",,,
+trec-202173,"The patient is a 3-day-old female infant with jaundice that started one day ago. She was born at 34w of gestation and kept in an incubator due to her gestational age. Vital signs were reported as: axillary temperature: 36.3°C, heart rate: 154 beats/min, respiratory rate: 37 breaths/min, and blood pressure: 65/33 mm Hg. Her weight is 2.1 kg, length is 45 cm, and head circumference 32 cm. She presents with yellow sclera and icteric body. Her liver and spleen are normal to palpation.
+Laboratory results are as follows: 
+Serum total bilirubin: 21.02 mg/dL
+Direct bilirubin of 2.04 mg/dL
+AST: 37 U/L
+ALT: 20 U/L
+GGT: 745 U/L
+Alkaline phosphatase: 531 U/L
+Creatinine: 0.3 mg/dL
+Urea: 29 mg/dL
+Na: 147 mEq/L
+K: 4.5 mEq/L
+CRP: 3 mg/L
+Complete blood cell count within the normal range.
+She is diagnosed with neonatal jaundice that may require phototherapy.",NCT01169740,Transcutaneous Measurement of Jaundice in the Newborn,"Inclusion Criteria:
+
+* Newborn infant admitted to normal newborn nursery
+
+Exclusion Criteria:
+
+* Informed consent not obtained",,,
+trec-202175,"The patient is a 55-year-old man who was recently diagnosed with Parkinson's disease. He is complaining of slowness of movement and tremors. His disease is ranked as mild, Hoehn-Yahr Stage I. His past medical history is significant for hypertension and hypercholesterolemia. He lives with his wife.  They have three children.  He used to be active with gardening before his diagnosis. He complains of shaking and slow movement. He had difficulty entering through a door, as he was frozen and needed guidance to step in.  His handwriting is getting smaller. He is offered Levodopa and Trihexyphenidyl. He is an alert and cooperative man who does not have any signs of dementia. He does not smoke or use any illicit drugs.",NCT03703570,A Study of KW-6356 in Patients With Parkinson's Disease on Treatment With Levodopa-containing Preparations,"Inclusion Criteria:
+
+* Subject fulfills the UK Parkinson's Disease Society brain bank clinical diagnostic criteria.
+* Parkinson's disease patients in Stages 2 to 4 on the Modified Hoehn and Yahr Scale. (mH\&Y, Evaluation at ON state for patients who experience Wearing-off phenomenon)
+* MDS-UPDRS partIII score of \>= 15. (Evaluation at ON state)
+* Subject who are responsive to levodopa/DCI (carbidopa or benserazide) combination therapy and who have been on the therapy for 6 months or longer without interruption at enrollment.
+* Subject who have not started any new antiparkinsonian drugs and have been on a stable regimen of antiparkinsonian drugs in the 3 months before enrollment.
+
+Exclusion Criteria:
+
+* Use of any CYP3A4/5-related drugs within 2 weeks prior to enrollment.
+* Use of any of the following drugs within 3 months (or 6 month in case of depot preparations) prior to enrollment; Antipsychotics, tiapride, metoclopramide, amoxapine, reserpine, tetrabenazine, methyldopa, papaverine, Levodopa/carbidopa intestinal gel and apomorphine hydrochloride injection
+* Treatment by transcranial magnetic stimulation (TMS) within 6 months prior to enrollment.
+* Neurosurgical operation for Parkinson's disease. (stereotactic surgery, deep brain stimulation or gamma knife)
+* Subject who have received administration of adenosine A2A receptor antagonist.
+* Either of the following criteria consecutively at screening and enrollment; Resting Pulse \> 100 bpm Resting systolic blood pressure \> 140 mmHg, or diastolic blood pressure \> 90 mmHg
+* Significant dementia or a Mini-Mental State Examination (MMSE) score of =\< 23.
+* Subject has a history or evidence of suicidal ideation (severity of 4 or 5) or any suicidal behavior based on an assessment with the Columbia-Suicide Severity Rating Scale (C-SSRS) at baseline.
+* Anyone otherwise considered unsuitable for the study by the investigator or subinvestigator including those who are unable to communicate or to cooperate with the investigator or subinvestigator.",,,
+trec-20218,"This is a 57-year-old gentleman with CLL and large cell transformation. He presented with his disease back in [**10/2119**] with an elevated white count and LDH. He was without any splenomegaly or any cytopenias at that time. He did have some bulky lymphadenopathy. He then completed four cycles of FCR therapy, which he completed back in 09/[**2119**]. He had an excellent response to therapy and was monitored off treatment for approximately two years. He then presented in [**7-/2122**] with a rising white count, approximately 50% lymphocytes, and a mildly elevated LDH. He also had some mild worsening palpable lymphadenopathy. He then received four cycles of PCR, but did not have much in the way of response and his treatment regimen was switched to R-CVP of which he received two cycles. He did again not have a significant response, though continued to have an excellent performance status, and he was ultimately switched to Campath therapy. He did have resolution of his lymphocytosis, and his white count has come down nicely, but did not have much in the way of response in terms of reducing his bulky lymphadenopathy. He then eventually had developed an enlarging left cervical node which was biopsied and was found to have Richter's transformation.",NCT03534323,Duvelisib and Venetoclax in Relapsed or Refractory CLL or SLL or RS,"Inclusion Criteria:
+
+* Must have a confirmed diagnosis of chronic lymphocytic leukemia or small lymphocytic lymphoma requiring therapy, as per IW-CLL 2008 criteria OR Biopsy proven transformation to diffuse large B cell lymphoma (DLBCL), consistent with Richter's Syndrome
+* Disease that has progressed during or relapsed after at least one previous CLL/SLL therapy - If Richter's Syndrome, this criterion is not applicable
+* Age greater to or equal to 18 years
+* ECOG performance status ≤2 (Karnofsky ≥60%)
+* Patients must meet the following hematologic criteria at screening, unless they have significant bone marrow involvement of CLL confirmed on biopsy:
+
+  * Absolute neutrophil count ≥500 cells/mm3 (0.5 x 109/L). Growth factor is allowed in order to achieve this
+  * Platelet count ≥25,000 cells/mm3 (25 x 109/L) independent of transfusion within 7 days of screening
+* Adequate hepatic function defined as:
+
+  --Serum aspartate transaminase (AST) and alanine transaminase (ALT) ≤ 3.0 x upper limit of normal (ULN), bilirubin ≤1.5 x ULN (unless bilirubin rise is due to Gilbert's syndrome or of non-hepatic origin
+* Adequate renal function as defined as:
+
+  --Serum creatinine ≤1.5 times the upper limit of normal or creatinine clearance ≥ 50 mL/min using a 24-hour urine collection
+* Women of child-bearing potential and men must agree to use adequate contraception (hormonal, barrier method or abstinence) prior to study entry and for the duration of study participation
+* Ability to understand and the willingness to sign a written informed consent document
+
+Exclusion Criteria:
+
+* Previous treatment with venetoclax or duvelisib
+* Patients receiving cancer therapy (i.e., chemotherapy, radiation therapy, immunotherapy, biologic therapy, surgery within 2 weeks of Cycle 1/Day 1 with the following exceptions:
+
+  * For patients on targeted therapies, a washout of least five half lives is required
+  * Patients who experience clinical deterioration may start therapy after a shorter washout period with prior approval by the PI
+  * Corticosteroid therapy (prednisone or equivalent \<20 mg daily) is allowed
+* Confirmed central nervous system involvement
+* Allogeneic hematologic stem cell transplant within 6 months of starting study treatment or active graft vs. host disease (GVHD) requiring treatment or prophylaxis
+* History of active malignancy requiring therapy with the exception of hormonal therapy
+* Any active systemic infection requiring IV antibiotics or uncontrolled, active infections
+* Known history of human immunodeficiency virus (HIV), hepatitis C virus (HCV), or hepatitis B virus (HBV)
+* Major surgery within 4 weeks of first dose of study drug
+* Currently active gastrointestinal disease, including colitis, inflammatory bowel disease and diarrhea requiring therapy
+* Currently active, clinically significant cardiovascular disease, such as uncontrolled arrhythmia or Class 3 or 4 congestive heart failure as defined by the New York Heart Association Functional Classification; or a history of myocardial infarction, unstable angina, or acute coronary syndrome within 6 months prior to randomization
+* Any life-threatening illness, medical condition, or organ system dysfunction that, in the investigator's opinion, could compromise the subject's safety or put the study outcomes at undue risk
+* Use of Coumadin for anticoagulation (other anticoagulants permitted)
+* Lactating or pregnant
+* Concurrent administration of medications or foods that are strong inhibitors or inducers of CYP3A (see Appendix D) . The concomitant use of drugs or foods that are strong or moderate inhibitors or inducers of CYP3A are not allowed beginning 1 week prior to the first dose of duvelisib.
+* Patients with ongoing use of prophylactic antibiotics are eligible as long as there is no evidence of active infection and the antibiotic is not included on the list of prohibited medications
+* Unable to swallow capsules or malabsorption syndrome, disease significantly affecting gastrointestinal function, or resection of the stomach or small bowel, symptomatic inflammatory bowel disease or ulcerative colitis, or partial or complete bowel obstruction resulting in malabsorption or chronic diarrhea
+* Active abuse of alcohol
+* History of chronic liver disease or veno-occlusive disease/sinusoidal obstruction syndrome
+* History or concurrent condition of interstitial lung disease of any severity and/or severely impaired lung function
+* Known hypersensitivity to duvelisib and/or its excipients
+* History of tuberculosis treatment within the 2 years prior to initiation of therapy",,,
