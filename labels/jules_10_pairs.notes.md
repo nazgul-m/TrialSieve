@@ -1,5 +1,9 @@
 # Label sheet: how to fill it
 
+AI labels for these 10 pairs are in `jules_10_pairs_ai.csv`: made by Claude (Opus 5.5) on Nov 29 at
+Jules's request, not by hand, and every row says so in its `labeled_by` column. Report them apart from
+the hand labels.
+
 Fastest: `python -m trialsieve label --sheet labels/jules_10_pairs.csv` and open http://127.0.0.1:8010 (keys 1-4, select
 words in the note to quote them; every label is saved to the CSV as you go). Or open
 `jules_10_pairs.csv` in any spreadsheet. For every row, read the patient note below and fill:
