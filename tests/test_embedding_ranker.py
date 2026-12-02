@@ -1,5 +1,8 @@
+import pytest
 
-import numpy as np
+# numpy comes with the optional ranker packages (pyproject: ranker); without
+# them these tests skip and the rest of the suite still runs.
+np = pytest.importorskip("numpy")
 
 from app.ranker import EmbeddingRanker
 from app.search import Candidate

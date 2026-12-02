@@ -7,6 +7,9 @@ dependencies = []  # the screening code uses only the Python standard library
 
 [project.optional-dependencies]
 dev = ["pytest==8.3.4"]
+# The demo app's embedding ranker (app/ranker.py). Without it the app keeps the
+# nearest-first order and says so. Checked on Python 3.12 with torch 2.15.0.
+ranker = ["sentence-transformers==6.3.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
