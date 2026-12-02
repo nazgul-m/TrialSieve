@@ -2,7 +2,7 @@
 
     note + condition + ZIP
         -> search.search_near          trials recruiting now, inside the radius
-        -> ranker.rank                 keep the best top_k (workstream 1's slot)
+        -> ranker.rank                 keep the best top_k (Nazgul's embedding ranker)
         -> trialsieve.screen_patient   hard rules, then rule-by-rule judging
         -> Result                      three groups, quotes, worksheet
 
@@ -49,6 +49,7 @@ class Result:
     model_errors: int = 0  # calls that failed after retries; their rules show as unknown
     judge_name: str = ""
     ranker_name: str = ""
+    ranker_note: str = ""  # why the ranker fell back to nearest-first, if it did
     seconds: float = 0.0
 
     def counts(self) -> dict[str, int]:
@@ -100,5 +101,6 @@ def screen(note: str, condition: str, zip_code: str | None = None, radius_miles:
         model_errors=sum(1 for t in getattr(judge, "traces", []) if t.error),
         judge_name=judge.name,
         ranker_name=ranker.name,
+        ranker_note=getattr(ranker, "reason", ""),
         seconds=time.perf_counter() - started,
     )

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import base64
 import html
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -23,6 +24,7 @@ from trialsieve.gemini import configured, make_judge
 from trialsieve.schema import Group
 
 from .pipeline import screen
+from .ranker import default_ranker
 
 HOST, PORT = "127.0.0.1", 8000
 
@@ -184,7 +186,8 @@ def results(result) -> str:
         notes.append("The mock judge answers <b>unknown</b> to every rule, so nothing can reach "
                      "<b>likely eligible</b> yet. Code rules for age, sex and recruiting status are real.")
     if result.ranker_name == "nearest-first":
-        notes.append("Trials are ordered by distance, not by fit, until workstream 1's ranker is plugged in.")
+        why = f" ({html.escape(result.ranker_note)})" if result.ranker_note else ""
+        notes.append(f"Trials are ordered by distance, not by fit{why}.")
     if result.model_errors:
         notes.append(f"<b>{result.model_errors}</b> model calls failed (network or quota), so those trials "
                      f"show every rule as unknown. Try again in a minute.")
@@ -241,7 +244,8 @@ class Handler(BaseHTTPRequestHandler):
             result = screen(values.get("note", ""), values.get("condition", ""),
                             zip_code=values.get("zip", ""),
                             radius_miles=float(values.get("radius") or 50),
-                            top_k=top_k, judge=make_judge())
+                            top_k=top_k, judge=make_judge(),
+                            ranker=getattr(self.server, "ranker", None))
         except ValueError as problem:
             self._send(page(f"<div class=err>{html.escape(str(problem))}</div>" + form(values)))
             return
@@ -257,6 +261,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def main(host: str = HOST, port: int = PORT) -> None:
     server = ThreadingHTTPServer((host, port), Handler)
+    started = time.perf_counter()
+    server.ranker = default_ranker()  # one ranker for every request; its model loads here
+    reason = getattr(server.ranker, "reason", "")
+    print(f"Ranker: {server.ranker.name}" + (f"  ({reason}; see README)" if reason else
+          f"  (model loaded in {time.perf_counter() - started:.0f}s)"), flush=True)
     print(f"TrialSieve running at http://{host}:{port}  (ctrl-c to stop)")
     judge = make_judge()
     print(f"Judge: {judge.name}" + ("" if configured() else

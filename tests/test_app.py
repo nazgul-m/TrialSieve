@@ -118,3 +118,27 @@ def test_pass_through_ranker_respects_top_k():
 
 def test_candidate_describes_where_the_patient_would_go():
     assert candidate("NCT1", 2.4).where() == "Site (Brooklyn, New York) - 2 miles"
+
+
+# --- which ranker the app uses ---------------------------------------------
+
+def test_app_keeps_distance_order_when_the_ranker_is_not_installed(monkeypatch):
+    import app.ranker as ranker
+
+    monkeypatch.setattr(ranker.importlib.util, "find_spec", lambda name: None)
+    chosen = ranker.default_ranker()
+    assert chosen.name == "nearest-first"
+    assert "not installed" in chosen.reason
+
+
+def test_app_keeps_distance_order_when_the_model_cannot_load(monkeypatch):
+    import app.ranker as ranker
+
+    def offline(self):
+        raise OSError("no network for the first model download")
+
+    monkeypatch.setattr(ranker.importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setattr(ranker.EmbeddingRanker, "model", property(offline))
+    chosen = ranker.default_ranker()
+    assert chosen.name == "nearest-first"
+    assert "did not load" in chosen.reason

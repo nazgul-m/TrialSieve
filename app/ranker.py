@@ -1,6 +1,23 @@
+"""The ranking step: pick the trials worth a model call, best fit first.
 
+`EmbeddingRanker` (Nazgul, workstream 1) is the same MiniLM setup as the eval in
+`src/embedding_baseline.py`: the same four trial fields, normalized embeddings,
+cosine similarity to the pasted note. It beat keyword search on the 75 TREC 2021
+dev patients (NDCG@10 0.59 vs 0.24).
+
+The app calls `default_ranker()` once at start, so the model loads before the
+first patient, not during it. When sentence-transformers is not installed (it is
+optional: pyproject's "ranker" list) or the model cannot load, the app falls back
+to `NearestFirst`, which keeps the search order (closest site first), and says so.
+
+Why top_k matters: every trial that survives ranking costs one model call, and
+live cancer trials run 10 to 150 rules each (42 on average for the demo patient's
+top 15). top_k is the dial for cost and time; the whole candidate list would blow
+both.
+"""
 from __future__ import annotations
 
+import importlib.util
 from typing import Protocol
 
 from .search import Candidate
@@ -22,6 +39,9 @@ class NearestFirst:
 
     name = "nearest-first"
 
+    def __init__(self, reason: str = ""):
+        self.reason = reason  # why the app is not using the embedding ranker, if it tried
+
     def rank(
         self,
         note: str,
@@ -29,7 +49,8 @@ class NearestFirst:
         top_k: int = 20,
     ) -> list[Candidate]:
         return candidates[:top_k]
-        
+
+
 class EmbeddingRanker:
     """Rank candidate trials by semantic similarity to the patient note."""
 
@@ -97,3 +118,15 @@ class EmbeddingRanker:
         )
 
         return [candidate for candidate, _ in ranked[:top_k]]
+
+
+def default_ranker() -> Ranker:
+    """The embedding ranker with its model loaded, or `NearestFirst` with the reason why not."""
+    if importlib.util.find_spec("sentence_transformers") is None:
+        return NearestFirst("the embedding ranker is not installed")
+    ranker = EmbeddingRanker()
+    try:
+        ranker.model  # load now: a few seconds once, instead of on the first patient
+    except Exception as problem:  # noqa: BLE001 - e.g. offline before the first model download
+        return NearestFirst(f"the embedding model did not load: {problem}")
+    return ranker
