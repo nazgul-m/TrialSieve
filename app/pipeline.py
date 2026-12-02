@@ -1,7 +1,7 @@
 """One screen, end to end: a pasted note in, three groups out.
 
     note + condition + ZIP
-        -> search.search_near          trials recruiting now, inside the radius
+        -> search.search_near          up to 200 trials recruiting now, inside the radius
         -> ranker.rank                 keep the best top_k (Nazgul's embedding ranker)
         -> trialsieve.screen_patient   hard rules, then rule-by-rule judging
         -> Result                      three groups, quotes, worksheet
@@ -64,8 +64,12 @@ class Result:
 
 def screen(note: str, condition: str, zip_code: str | None = None, radius_miles: float = 50.0,
            top_k: int = 20, judge=None, ranker: Ranker | None = None,
-           statuses: tuple[str, ...] = OPEN_NOW) -> Result:
-    """Screen one pasted note. Raises ValueError on input the app cannot use."""
+           statuses: tuple[str, ...] = OPEN_NOW, search_limit: int = 200) -> Result:
+    """Screen one pasted note. Raises ValueError on input the app cannot use.
+
+    `search_limit` is how many nearby trials the ranker chooses from (one API page);
+    `top_k` is how many it keeps, so it is the dial for model calls and cost.
+    """
     note = (note or "").strip()
     condition = (condition or "").strip()
     if not note:
@@ -83,7 +87,8 @@ def screen(note: str, condition: str, zip_code: str | None = None, radius_miles:
     started = time.perf_counter()
 
     candidates: list[Candidate] = search_near(
-        condition, place.lat, place.lon, radius_miles=radius_miles, statuses=statuses)
+        condition, place.lat, place.lon, radius_miles=radius_miles, limit=search_limit,
+        statuses=statuses)
     kept = ranker.rank(note, candidates, top_k=top_k)
 
     run = screen_patient(note, [c.trial for c in kept], judge,

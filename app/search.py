@@ -66,8 +66,10 @@ def search_near(condition: str, lat: float, lon: float, radius_miles: float = 50
                 limit: int = 60, statuses: tuple[str, ...] = OPEN_NOW) -> list[Candidate]:
     """Trials matching `condition`, recruiting, with a site inside the radius.
 
-    Sorted by distance. `limit` caps how many trials come back, because every
-    extra trial is a model call later on.
+    Sorted by distance. `limit` caps how many come back. The app asks for 200 (one
+    API page) and lets the ranker's top_k decide which ones cost a model call. With
+    60, a Brooklyn breast-cancer search inside 50 miles kept only trials within 3
+    miles, so the ranker never saw one further out.
     """
     found: list[Candidate] = []
     token = None
