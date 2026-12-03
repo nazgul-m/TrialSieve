@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\n  \"condition\": \"breast cancer\",\n  \"zip\": \"11215\",\n  \"city\": \"Brooklyn\",\n  \"state\": \"NY\"\n}",
+            "thoughtSignature": "EqMBCqABAVjVB3tOAf/3K/jWSeFGVg8s2jXVYyDvaKRsVvBqgNsOKVTnR+cwYUkVpawSyMjd4gkARewMlq65hZITN4BkmUaGg5oVHN2zDKqXxvE+kZyhdFwPvXa5KDonoNIBxKGTGMsjezGPgtvwKNP0pD7GBfsQd0PHfWC5ckw7FSlvuq1UXEHoWwfUIcP1RBj4XP10Khtqa+otkk6Lc0dvqfkfCg=="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 302,
+    "candidatesTokenCount": 40,
+    "totalTokenCount": 342,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 302
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "zuUQa72xC_2niLMP3Z_fgAE"
+}
