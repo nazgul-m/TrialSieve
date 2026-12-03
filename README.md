@@ -45,7 +45,7 @@ cd trialsieve
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt          # the tests' packages, checked by hash
 .venv/bin/python -m pip install -r requirements-ranker.txt   # optional: adds the ranker (torch, about 1 GB)
-.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 121 tests, 127 with the ranker
+.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 137 tests, 143 with the ranker
 ```
 
 The screening code and the app need nothing beyond the standard library. Without the ranker's
@@ -90,18 +90,26 @@ the Wi-Fi or the model fails.
 
 ```bash
 .venv/bin/python -m trialsieve trec-download --year 2021   # TrialGPT's TREC files, 47 MB, into data/trec_2021
+.venv/bin/python -m trialsieve trec-download --year 2022   # the held-out patients; their labels stay locked
 
-# Code rules alone on each dev patient's top 20 trials from the ranker: about 12 seconds
-.venv/bin/python -m trialsieve trec-screen --judge mock --ranking data/shared/embedding_top20_2021.csv \
-    --top 20 --patients all --out results/screen_mock_top20
+# The whole pipeline (code rules, the ranker's top 20, the judge, three groups) on dev patients,
+# with the missed-patients funnel. Mock: free. Gemini: about 5.5 cents a patient, free on reruns.
+.venv/bin/python -m trialsieve evaluate --split dev --judge mock
+.venv/bin/python -m trialsieve evaluate --split dev --judge gemini --max-patients 20 --max-usd 1.50
 
-# The Gemini judge on the first 10 dev patients: about 56 cents, free on reruns (data/model_cache)
-.venv/bin/python -m trialsieve trec-screen --judge gemini --ranking data/shared/embedding_top20_2021.csv \
-    --top 20 --patients all --max-patients 10 --out results/screen_gemini
+# Rule by rule against physicians: TrialGPT's 1,014 labeled criteria (SIGIR patients), about 19 cents
+.venv/bin/python -m trialsieve agree --source trialgpt --judge gemini --max-usd 0.40
+
+# Unknown when the fact is missing: 20 dev notes with one fact deleted
+.venv/bin/python -m trialsieve missing-fact --judge gemini
 
 # Rule by rule against our hand labels, once the sheets are filled in
 .venv/bin/python -m trialsieve agree --labels labels/*_10_pairs.csv --judge gemini
 ```
+
+The held-out test, `evaluate --split test --held-out-reason "..."`, runs once: the run is
+recorded in `results/held_out_ledger.jsonl`, and a second run is refused unless it is given a
+written reason.
 
 Each run writes its metrics with 95% intervals (bootstrap by patient), and for Gemini every
 model call with its trace, tokens, cost and time (the app logs its calls to
@@ -112,7 +120,7 @@ in [README_DATA_EVALS.md](README_DATA_EVALS.md); more commands are in
 
 ## Results so far
 
-All on TREC 2021 development patients, except the last row. Details and the commands that made
+All on TREC 2021 development patients, except the live run and the physicians' labels. Details and the commands that made
 each number are in the folder named.
 
 | Date | What we ran | Result | Where |
@@ -124,6 +132,10 @@ each number are in the folder named.
 | Nov 28 | Gemini, prompt v2, patients 1-10 / 11-20 (11-20 held back while writing v2) | Eligible trials we exclude: 30.0% / 38.3%. Excluded trials caught: 81.1% / 82.0%. Excluded shown as likely eligible: 4.2% / 1.1%. About 5 cents and 10 seconds per patient | `results/2026-11-28` |
 | Dec 2 | Cost per patient, from the Nov 28 call logs | Prompt v2: median 5.0 / 4.3 cents, 95th percentile 7.4 / 6.2 cents (target under 40) | `results/2026-11-28` |
 | Dec 2 | Live end to end, one made-up patient | 200 trials found, 10 ranked and judged: 0 likely eligible, 7 need information, 3 excluded; 14 seconds, 5.2 cents | `results/2026-12-02` |
+| Dec 3 | Whole pipeline, Gemini, prompt v2, patients 1-20 | Eligible trials we exclude 33.8% (95% CI 26.1% to 41.5%). Excluded shown as likely eligible 2.8%. 19 of 20 patients see at least one eligible trial. 5.4 cents per patient | `results/2026-12-03/evals` |
+| Dec 3 | Where eligible trials are lost, patients 1-20 (1,520 expert-eligible pairs) | 1.1% dropped by code rules, 58.2% ranked below 100, 31.8% ranked 21 to 100, 3.0% excluded by the judge, 3.8% need information, 2.2% likely eligible | `results/2026-12-03/evals` |
+| Dec 3 | Rule by rule against physicians (TrialGPT's labels, 1,014 criteria) | 55.4% agree (50.7% to 59.7%), against 92.1% for GPT-4 on the same rows. Most gaps are exclusions the note never mentions: physicians call them not excluded, we leave them unknown. We rule a patient out where physicians don't on 1.3% of criteria | `results/2026-12-03/evals` |
+| Dec 3 | Unknown when the fact is missing | 89.1% on the physicians' unknowns; 15 of 20 notes with one fact deleted (target 85%) | `results/2026-12-03/evals` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
 from the cached model answers, at no cost).
@@ -131,15 +143,20 @@ from the cached model answers, at no cost).
 Against the plan's targets: ranking and "excluded shown as likely eligible" meet them on dev
 data; cost (target under 40 cents) and time (under 2 minutes) do too. The judge still excludes
 about a third of the trials the experts call eligible (target under 10%), which hides trials
-from the coordinator. Rule-level agreement with our own labels (target 90%) is not measured
-yet. The held-out 2022 test runs once, on Dec 9.
+from the coordinator. Against physicians, the judge rarely rules a patient out wrongly but
+often says unknown where they decide, mostly on exclusions the note never mentions; it says
+unknown for 15 of 20 deleted facts (target 85%). Ranking is where most eligible trials are
+lost: only the top 20 of each patient's list are judged. The held-out 2022 test runs once, on
+Dec 9.
 
 ## What works today, and what does not yet
 
 - Works: the app end to end on live trials, reading the condition and place from the note; a
   replay of the demo patient with no network or key; the judge with prompt v2; the TREC 2021
   evals for code rules, the judge and ranking; a log of every model call with its cost and
-  time, and a cost report; pinned packages; 127 offline tests, run by GitHub on every push.
+  time, and a cost report; one command that scores the whole pipeline with the missed-patients
+  funnel, agreement with physicians and the missing-fact test, with a guard that lets the
+  held-out test run only once; pinned packages; 143 offline tests, run by GitHub on every push.
 - Not yet: the hand labels for the 30 review pairs (none in the repo yet); the held-out 2022
   run.
 - `labels/jules_10_pairs_ai.csv` holds labels made by an AI model (Claude) for Jules's 10
@@ -149,7 +166,7 @@ yet. The held-out 2022 test runs once, on Dec 9.
 
 | Workstream | Owner | Where |
 |---|---|---|
-| Data, evals and ranking | Nazgul | `src/`, `data/shared/`, `EmbeddingRanker` in `app/ranker.py`, `README_DATA_EVALS.md` |
+| Data, evals and ranking | Nazgul | `src/`, `data/shared/`, `EmbeddingRanker` in `app/ranker.py`, `trialsieve/evaluate.py`, `physician_agreement.py`, `missing_fact.py`, `heldout.py`, `README_DATA_EVALS.md` |
 | Rule-by-rule judging | Jules | `trialsieve/`, `results/` |
 | Demo app, live search, distance filter | Apoorva | `app/` |
 | Logging, cost, tests (LLMOps) | Apoorva | `trialsieve/calllog.py`, `trialsieve/cost_report.py`, `.github/workflows/tests.yml`, `requirements*.txt` |
