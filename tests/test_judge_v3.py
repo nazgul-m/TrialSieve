@@ -7,6 +7,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 from trialsieve.criteria import is_negative_rule, is_routine_check, split_trial
 from trialsieve.judge import LLMJudge
 from trialsieve.quotes import check_consistency, enforce_quotes
@@ -219,3 +221,43 @@ def test_check_step_shares_the_real_client_and_keeps_its_cache_keys(tmp_path, mo
     assert client._pause_until == 42.0
     check("a check prompt")  # the second time it comes from the shared disk cache
     assert len(sent) == 1 and len(list(tmp_path.glob("*.json"))) == 1
+
+
+def test_v3_under_the_evals_budget_wrapper_and_call_log(tmp_path):
+    # The evals wrap the client in costs.MeteredClient; the app sets the screen's trace id
+    # on the client after the judge is made. Both steps must go through one budget and one
+    # log, under that trace id, each with its own answer schema and step label.
+    from trialsieve import calllog
+    from trialsieve.costs import MeteredClient
+    from trialsieve.gemini import GeminiClient
+
+    trial = Trial("NCT00000001", "Example", ["Breast cancer"], criteria_text=(
+        "Inclusion Criteria:\n\n* HER2-positive breast cancer\n\nExclusion Criteria:\n\n* Prior trastuzumab\n"))
+    note = "A 58-year-old woman with HER2-positive breast cancer. She received trastuzumab in 2023."
+    first = {"verdicts": [
+        {"rule_id": "inc-1", "label": "met", "quote": "HER2-positive breast cancer", "reason": "Stated."},
+        {"rule_id": "exc-1", "label": "met", "quote": "She received trastuzumab in 2023", "reason": "Stated."}]}
+    check = {"verdicts": [{"rule_id": "exc-1", "reason": "She received trastuzumab.", "label": "met",
+                           "quote": "She received trastuzumab in 2023"}]}
+    bodies = []
+
+    def transport(url, headers, body, timeout):
+        bodies.append(json.loads(body))
+        text = json.dumps(check if len(bodies) == 2 else first)
+        reply = {"candidates": [{"content": {"parts": [{"text": text}]}, "finishReason": "STOP"}],
+                 "usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 100}}
+        return 200, json.dumps(reply).encode(), {}
+
+    log = calllog.CallLog()
+    client = GeminiClient(api_key="test-key", cache_dir=tmp_path, transport=transport, call_log=log,
+                          prompt_version="judge_v3")
+    metered = MeteredClient(client, max_usd=1.0)
+    judge = LLMJudge(metered, model=client.model, prompt_version="judge_v3")
+    client.trace_id = "screen-1"  # set after the judge is made, as app/pipeline.py does
+    screen = screen_trial(note, trial, judge)
+    assert screen.group == Group.EXCLUDED and screen.why == ["Prior trastuzumab"]
+    assert [list(b["generationConfig"]["responseJsonSchema"]["properties"]["verdicts"]["items"]["properties"])[1]
+            for b in bodies] == ["label", "reason"]  # v2's answer format, then the check's
+    assert [(r["trace_id"], r["step"], r["prompt_version"]) for r in log.records] == [
+        ("screen-1", "judge", "judge_v3"), ("screen-1", "check", "judge_v3_check")]
+    assert metered.real_calls == 2 and metered.spent == pytest.approx(sum(r["cost_usd"] for r in log.records))
