@@ -9,7 +9,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import ctgov, trec
+from . import calllog, ctgov, trec
 from .criteria import split_trial
 from .gemini import DEFAULT_CACHE, GeminiClient, ModelError, make_judge
 from .hard_rules import run_hard_rules
@@ -57,24 +57,24 @@ def _judge(a: argparse.Namespace, patient_id: str):
         if _MODEL_JUDGE is None:  # one judge per run, so its traces cover every call
             try:
                 _MODEL_JUDGE = make_judge("gemini", prompt_version=a.prompt,
-                                          cache_dir=None if a.no_cache else DEFAULT_CACHE)
+                                          cache_dir=None if a.no_cache else DEFAULT_CACHE,
+                                          call_log=calllog.CallLog())
             except ModelError as e:
                 sys.exit(str(e))
+        # One trace per patient screen, so the call log can group calls by screen
+        _MODEL_JUDGE.client.trace_id, _MODEL_JUDGE.client.patient_id = calllog.new_id(), patient_id
         return _MODEL_JUDGE
     return MockJudge()
 
 
 def _write_traces(out: Path, judge) -> None:
-    """Every model call of the run, one JSON line each (workstream 4 adds cost on top)."""
-    traces = getattr(judge, "traces", None)
-    if not traces:
+    """Every model call of the run, one JSON line each, in the call-log format (calllog.py)."""
+    log = getattr(getattr(judge, "client", None), "call_log", None)
+    if not log or not log.records:
         return
-    _write(out / "model_calls.jsonl", "".join(json.dumps(t.to_dict()) + "\n" for t in traces))
-    fresh = [t for t in traces if not t.cached]
-    print(f"model calls: {len(traces)} ({len(traces) - len(fresh)} from cache), "
-          f"failed {sum(1 for t in traces if t.error)}, with parse problems {sum(1 for t in traces if t.parse_problems)}, "
-          f"tokens in {sum(t.input_tokens or 0 for t in fresh)}, out {sum(t.output_tokens or 0 for t in fresh)}, "
-          f"thinking {sum(t.thinking_tokens or 0 for t in fresh)}")
+    _write(out / "model_calls.jsonl", "".join(json.dumps(r) + "\n" for r in log.records))
+    problems = sum(1 for t in getattr(judge, "traces", []) if t.parse_problems)
+    print(f"{calllog.summary_line(log.records)}; answers with parse problems {problems}")
 
 
 def cmd_screen(a: argparse.Namespace) -> None:

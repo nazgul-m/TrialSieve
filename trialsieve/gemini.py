@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from . import calllog
+
 DEFAULT_MODEL = "gemini-3.5-flash-lite"  # newest stable Flash-Lite (checked Nov 26, 2026)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CACHE = REPO_ROOT / "data" / "model_cache"
@@ -61,7 +63,14 @@ RETRY_STATUS = {408, 429, 500, 502, 503, 504}
 
 
 class ModelError(RuntimeError):
-    """The model call failed for good (after retries) or the answer was blocked."""
+    """The model call failed for good (after retries) or the answer was blocked.
+
+    `code` is what the call log records: "http_429", "http_402", "network", "blocked", ...
+    """
+
+    def __init__(self, message: str, code: str | None = None):
+        super().__init__(message)
+        self.code = code
 
 
 @dataclass
@@ -116,7 +125,11 @@ def _urllib_transport(url: str, headers: dict, body: bytes, timeout: float) -> t
 
 
 class GeminiClient:
-    """Callable as `client(prompt) -> Reply`; safe to share between threads."""
+    """Callable as `client(prompt) -> Reply`; safe to share between threads.
+
+    With a `call_log` (see `calllog.py`), every call appends one record: tokens, cost,
+    latency, cache hit, outcome. The caller sets `trace_id` once per patient screen.
+    """
 
     def __init__(self, model: str | None = None, api_key: str | None = None,
                  vertex_project: str | None = None, vertex_location: str | None = None,
@@ -124,7 +137,9 @@ class GeminiClient:
                  max_attempts: int = 4, thinking_level: str | None = "minimal",
                  schema: dict | None = VERDICTS_SCHEMA, max_output_tokens: int = 8192,
                  transport: Transport | None = None, sleep: Callable[[float], None] = time.sleep,
-                 token_command: list[str] | None = None):
+                 token_command: list[str] | None = None, call_log: calllog.CallLog | None = None,
+                 trace_id: str | None = None, prompt_version: str = "", step: str = "judge",
+                 patient_id: str | None = None):
         load_dotenv()
         self.model = model or os.environ.get("TRIALSIEVE_MODEL") or DEFAULT_MODEL
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -132,7 +147,7 @@ class GeminiClient:
         self.vertex_location = vertex_location or os.environ.get("TRIALSIEVE_VERTEX_LOCATION") or "global"
         if not self.api_key and not self.vertex_project:
             raise ModelError("No model access: set GEMINI_API_KEY (or run `python -m trialsieve set-key`), "
-                             "or TRIALSIEVE_VERTEX_PROJECT for Vertex AI.")
+                             "or TRIALSIEVE_VERTEX_PROJECT for Vertex AI.", code="no_access")
         self.backend = "api-key" if self.api_key else "vertex"
         self.cache_dir = Path(cache_dir) if cache_dir else None
         self.timeout = timeout
@@ -147,6 +162,11 @@ class GeminiClient:
         self._pause_until = 0.0  # set by a 429 so every thread backs off together
         self._token: tuple[str, float] | None = None
         self._dropped: set[str] = set()  # optional config fields the API rejected once
+        self.call_log = call_log
+        self.trace_id = trace_id  # one per patient screen; the caller sets it
+        self.prompt_version = prompt_version
+        self.step = step
+        self.patient_id = patient_id
 
     # ---- request -------------------------------------------------------------------
     def url(self) -> str:
@@ -179,20 +199,47 @@ class GeminiClient:
                 return self._token[0]
             out = subprocess.run(self.token_command, capture_output=True, text=True, timeout=60)
             if out.returncode != 0 or not out.stdout.strip():
-                raise ModelError("Could not get a Google Cloud token from gcloud: " + out.stderr.strip()[:200])
+                raise ModelError("Could not get a Google Cloud token from gcloud: " + out.stderr.strip()[:200],
+                                 code="auth")
             self._token = (out.stdout.strip(), time.time() + 45 * 60)
             return self._token[0]
 
     # ---- call ----------------------------------------------------------------------
     def __call__(self, prompt: str) -> Reply:
-        body = self.body(prompt)
-        key = self._cache_key(body)
-        hit = self._cache_get(key)
-        if hit is not None:
-            return hit
-        reply = self._post(prompt, body)
-        self._cache_put(key, reply)
+        ts, started = calllog.utc_now(), time.perf_counter()
+        try:
+            body = self.body(prompt)
+            key = self._cache_key(body)
+            reply = self._cache_get(key)
+            if reply is None:
+                reply = self._post(prompt, body)
+                self._cache_put(key, reply)
+        except Exception as e:
+            self._log(ts, started, error=e)
+            raise
+        self._log(ts, started, reply=reply)
         return reply
+
+    def _log(self, ts: str, started: float, reply: Reply | None = None, error: Exception | None = None) -> None:
+        """The logging hook: one record per call in the call log, if there is one."""
+        if self.call_log is None:
+            return
+        common = dict(trace_id=self.trace_id, prompt_version=self.prompt_version, step=self.step, ts=ts,
+                      patient_id=self.patient_id, latency_ms=round((time.perf_counter() - started) * 1000))
+        if error is not None:
+            code = getattr(error, "code", None) or ("bad_response" if isinstance(error, (ValueError, KeyError))
+                                                     else type(error).__name__)
+            rec = calllog.record(model=self.model, outcome="error", error_code=code, error=str(error), **common)
+        else:
+            finish = (reply.finish_reason or "").upper()
+            complete = finish in ("", "STOP")
+            rec = calllog.record(model=reply.model or self.model, cache_hit=reply.cached,
+                                 input_tokens=reply.input_tokens, output_tokens=reply.output_tokens,
+                                 thinking_tokens=reply.thinking_tokens,
+                                 attempts=0 if reply.cached else reply.attempts,
+                                 outcome="ok" if complete else "incomplete",
+                                 error_code=None if complete else f"finish_{finish.lower()}", **common)
+        self.call_log.write(rec)
 
     def _post(self, prompt: str, body: dict) -> Reply:
         notes: list[str] = []
@@ -229,7 +276,7 @@ class GeminiClient:
             notes.append(f"attempt {attempt}: {last[:120]}; waited {delay:.0f}s")
             if attempt < self.max_attempts:
                 self.sleep(delay if status != 429 else 0)
-        raise ModelError(last or "model call failed")
+        raise ModelError(last or "model call failed", code=f"http_{status}" if status else "network")
 
     def _drop_unsupported(self, message: str) -> str | None:
         """Retry once without an optional field this model or API version does not accept."""
@@ -248,7 +295,7 @@ class GeminiClient:
         cands = data.get("candidates") or []
         if not cands:
             block = (data.get("promptFeedback") or {}).get("blockReason", "no candidates")
-            raise ModelError(f"no answer from the model ({block})")
+            raise ModelError(f"no answer from the model ({block})", code="blocked")
         cand = cands[0]
         parts = (cand.get("content") or {}).get("parts") or []
         text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
@@ -339,5 +386,5 @@ def make_judge(prefer: str = "auto", prompt_version: str = "judge_v2", **client_
 
     if prefer == "mock" or (prefer == "auto" and not configured()):
         return MockJudge()
-    client = GeminiClient(**client_kwargs)
+    client = GeminiClient(prompt_version=prompt_version, **client_kwargs)
     return LLMJudge(client, model=client.model, prompt_version=prompt_version)
