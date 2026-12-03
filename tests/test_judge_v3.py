@@ -3,13 +3,16 @@
 The fixtures hold the real notes, rules and recorded model answers (tests/fixtures/
 judge_regressions.json; TREC 2021 notes are public, the demo note is made up). No network.
 """
+import hashlib
 import json
 from pathlib import Path
 
+from trialsieve.criteria import is_negative_rule, split_trial
 from trialsieve.judge import LLMJudge
 from trialsieve.quotes import check_consistency, enforce_quotes
 from trialsieve.schema import Group, Kind, Label, Rule, Verdict
-from trialsieve.screen import Policy, decide
+from trialsieve.screen import Policy, decide, screen_trial
+from trialsieve.trial import Trial
 
 FX = json.loads((Path(__file__).parent / "fixtures" / "judge_regressions.json").read_text())
 
@@ -25,6 +28,11 @@ def _replay(case, prompt_version="judge_v2"):
     verdicts, problems = judge.parse(json.dumps(case["answer"]), rules)
     assert problems == []
     return rules, verdicts
+
+
+def _trial(case):
+    return Trial(case["nct_id"], case["title"], case["conditions"],
+                 inclusion_text=case["inclusion_text"], exclusion_text=case["exclusion_text"])
 
 
 def test_reason_that_contradicts_its_label_cannot_decide():
@@ -67,3 +75,60 @@ def test_hedged_quote_cannot_exclude_and_keeps_the_trial_out_of_likely_eligible(
     group, why, to_check = decide(rules, out, Policy())
     assert group == Group.NEEDS_INFO and why == []
     assert to_check[0] == "CT scan showing abscess"  # the doubted rule is listed first
+
+
+def test_two_step_check_overrules_an_undated_history_and_logs_both_calls():
+    # Patient trec-202119: "Hearth infarction or cardiac surgery in last 3 months" was met from
+    # "history of CAD and prior MI" (v2). The v3 check sees only that rule and says unknown.
+    case = FX["mi_time_window_two_step"]
+    trial = _trial(case)
+    prompts = []
+
+    def client(prompt):
+        prompts.append(prompt)
+        return json.dumps(case["check_answer"] if "Rules to judge:" in prompt else case["first_answer"])
+
+    judge = LLMJudge(client, model="recorded", prompt_version="judge_v3")
+    screen = screen_trial(case["note"], trial, judge)
+    assert len(prompts) == 2
+    check_rules = prompts[1].split("Rules to judge:")[1].split("Patient note:")[0]
+    assert "exc-5 (EXCLUSION)" in check_rules and "exc-4" not in check_rules  # only the excluding rule
+    v = screen.verdict_for("exc-5")
+    assert v.label == Label.UNKNOWN and v.original_label == Label.MET and "[first reading: met]" in v.reason
+    assert screen.group == Group.NEEDS_INFO and screen.to_check[0].startswith("Hearth infarction")
+    assert [t.step for t in judge.traces] == ["judge", "check"]
+    assert [t.prompt_version for t in judge.traces] == ["judge_v2", "judge_v3_check"]
+    # With v2 alone the same first answer excludes the trial.
+    v2 = LLMJudge(lambda p: json.dumps(case["first_answer"]), model="recorded", prompt_version="judge_v2")
+    assert screen_trial(case["note"], trial, v2).group == Group.EXCLUDED
+
+
+def test_negative_rules_are_marked_for_v3_only_and_the_v2_prompt_is_unchanged():
+    case = FX["astrocytoma_v2_prompt"]
+    trial = _trial(case)
+    rules = split_trial(trial).rules
+    by_text = {r.text: r for r in rules}
+    assert is_negative_rule(by_text["No brain stem tumors"].text)
+    assert not is_negative_rule("Non-small cell lung cancer") and not is_negative_rule("Nodal stage N0-N1")
+    check = LLMJudge(lambda p: "{}", prompt_version="judge_v3_check").build_prompt(case["note"], trial, rules)
+    assert "(INCLUSION) [negative]: No brain stem tumors" in check
+    # The v2 prompt must stay byte for byte the same, or every cached v2 answer is lost
+    # (about $1 to redo dev patients 1-20). This hash matches the cached answer.
+    v2 = LLMJudge(lambda p: "{}", prompt_version="judge_v2").build_prompt(case["note"], trial, rules)
+    assert "[negative]" not in v2
+    assert hashlib.sha256(v2.encode()).hexdigest() == (
+        "1380f8630207438b7ecab23f0627f1527f3637c6029514b33b3d80545caa25fe")
+
+
+def test_v3_check_has_its_own_answer_schema_without_touching_the_shared_client():
+    class Client:
+        schema = {"default": True}
+
+        def __call__(self, prompt):
+            return "{}"
+
+    shared = Client()
+    judge = LLMJudge(shared, prompt_version="judge_v3")
+    assert judge.client is shared and shared.schema == {"default": True}
+    order = list(judge.checker.client.schema["properties"]["verdicts"]["items"]["properties"])
+    assert order == ["rule_id", "reason", "label", "quote"]  # reason first, then the label

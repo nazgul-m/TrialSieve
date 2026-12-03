@@ -4,21 +4,46 @@
 function you pass in (`client`). `gemini.GeminiClient` is the real one (Gemini
 API key or Vertex AI), and `gemini.make_judge()` picks it whenever model access
 is set up, so tests keep running with fake clients and no network.
+
+Each prompt owns its answer format. `prompts/<name>.txt` is the prompt;
+`prompts/<name>.schema.json`, when present, replaces the client's default
+answer schema (the v3 check uses it so the model writes its reason before its
+label). Prompts listed in `NEGATIVE_TAGS` mark rules written in the negative
+("No brain stem tumors") in the rule list.
+
+`judge_v3` is two steps (`TWO_STEP`): prompt v2 judges every rule, then a check
+prompt looks again, with only those rules in view, at each verdict that would
+exclude the patient. The trial is excluded only when both readings say so.
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable, Protocol
 
-from .schema import Kind, Label, Rule, Verdict
+from .criteria import is_negative_rule
+from .quotes import quote_in_note
+from .schema import Effect, Kind, Label, Rule, Verdict, effect
 from .trial import Trial
 
 PROMPT_DIR = Path(__file__).parent / "prompts"
+
+# Prompts whose rule list marks negative rules. v1 and v2 stay byte for byte as they were,
+# so their cached answers still match.
+NEGATIVE_TAGS = {"judge_v3_check"}
+
+# Two-step versions: (prompt that judges every rule, prompt that re-checks exclusions).
+TWO_STEP = {"judge_v3": ("judge_v2", "judge_v3_check")}
+
+
+def load_answer_schema(prompt_version: str) -> dict | None:
+    path = PROMPT_DIR / f"{prompt_version}.schema.json"
+    return json.loads(path.read_text()) if path.exists() else None
 
 
 class Judge(Protocol):
@@ -110,6 +135,7 @@ class Trace:
     thinking_tokens: int | None = None
     cached: bool = False
     error: str | None = None
+    step: str = "judge"  # "judge" (every rule) or "check" (second look at exclusions)
 
     def to_dict(self) -> dict:
         from dataclasses import asdict
@@ -133,21 +159,44 @@ class LLMJudge:
     counts (`gemini.Reply`). A call that fails after the client's retries does not
     stop the screen: every rule of that trial comes back unknown, and the trace
     keeps the error so the page and the logs can say so.
+
+    For a two-step version (`TWO_STEP`), a second call per trial re-judges the rules
+    the first call marked as excluding the patient (only those whose quote is in the
+    note: the others become unknown anyway). The second reading replaces the first
+    for those rules. Trials with nothing excluding cost one call, as before.
     """
 
-    def __init__(self, client: Callable[[str], object], model: str = "unset", prompt_version: str = "judge_v1"):
-        self.client = client
+    def __init__(self, client: Callable[[str], object], model: str = "unset", prompt_version: str = "judge_v1",
+                 _step: str = "judge"):
         self.model = model
         self.prompt_version = prompt_version
-        self.template = (PROMPT_DIR / f"{prompt_version}.txt").read_text()
+        first, check = TWO_STEP.get(prompt_version, (prompt_version, None))
+        self.prompt_name = first  # the prompt file this judge fills in
+        self.template = (PROMPT_DIR / f"{first}.txt").read_text()
+        self.schema = load_answer_schema(first)
+        given = client
+        if self.schema is not None and hasattr(client, "schema"):
+            # A copy, so a client shared with another judge keeps its own schema.
+            client = copy.copy(client)
+            client.schema = self.schema
+        self.client = client
+        self.step = _step
         self.traces: list[Trace] = []
         self.name = f"model:{model}"
+        self.checker: LLMJudge | None = None
+        if check:
+            self.checker = LLMJudge(given, model, check, _step="check")
+            self.checker.traces = self.traces  # one log for both steps
+            self.checker.name = f"model:{model}, checked"
 
     def build_prompt(self, note: str, trial: Trial, rules: list[Rule]) -> str:
         lines = []
+        mark_negative = self.prompt_name in NEGATIVE_TAGS
         for r in rules:
             tag = "INCLUSION" if r.kind == Kind.INCLUSION else "EXCLUSION"
             extra = " [alternatives: one is enough]" if r.group == "any" else ""
+            if mark_negative and is_negative_rule(r.text):
+                extra += " [negative]"
             lines.append(f"- {r.id} ({tag}){extra}: {r.display()}")
         return (
             self.template.replace("{{TITLE}}", trial.title or trial.nct_id)
@@ -191,6 +240,27 @@ class LLMJudge:
         return out, problems
 
     def judge(self, note: str, trial: Trial, rules: list[Rule]) -> list[Verdict]:
+        verdicts = self._call(note, trial, rules)
+        if self.checker is None or not verdicts:
+            return verdicts
+        kinds = {r.id: r for r in rules}
+        to_check = [kinds[v.rule_id] for v in verdicts
+                    if effect(kinds[v.rule_id].kind, v.label) == Effect.FAILS and quote_in_note(v.quote, note)]
+        if not to_check:
+            return verdicts
+        second = {v.rule_id: v for v in self.checker._call(note, trial, to_check)}
+        out = []
+        for v in verdicts:
+            c = second.get(v.rule_id)
+            if c is not None and effect(kinds[v.rule_id].kind, c.label) != Effect.FAILS:
+                # The second reading does not confirm the exclusion: keep the doubt visible, so
+                # the rule is checked first and the trial never shows as likely eligible.
+                c = replace(c, original_label=v.label,
+                            reason=f"{c.reason} [first reading: {v.label.value.replace('_', ' ')}]".strip())
+            out.append(c if c is not None else v)
+        return out
+
+    def _call(self, note: str, trial: Trial, rules: list[Rule]) -> list[Verdict]:
         if not rules:
             return []
         prompt = self.build_prompt(note, trial, rules)
@@ -210,11 +280,11 @@ class LLMJudge:
             verdicts, problems = self.parse(text, rules)
             problems += list(getattr(answer, "notes", []) or [])
         self.traces.append(Trace(
-            uuid.uuid4().hex[:12], trial.nct_id, self.prompt_version, self.model, len(prompt), len(text),
+            uuid.uuid4().hex[:12], trial.nct_id, self.prompt_name, self.model, len(prompt), len(text),
             round(seconds, 3), problems, rules=len(rules),
             input_tokens=getattr(answer, "input_tokens", None), output_tokens=getattr(answer, "output_tokens", None),
             thinking_tokens=getattr(answer, "thinking_tokens", None), cached=bool(getattr(answer, "cached", False)),
-            error=error))
+            error=error, step=self.step))
         return verdicts
 
 

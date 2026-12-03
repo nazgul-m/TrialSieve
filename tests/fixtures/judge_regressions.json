@@ -148,5 +148,131 @@
     }
    ]
   }
+ },
+ "mi_time_window_two_step": {
+  "source": "TREC 2021 patient trec-202119, NCT04642963, recorded answers of prompt v2 and the v3 check (expert label: eligible)",
+  "note": "65 yo man with history of CAD and prior MI, HLD, HTN, ventricular tachycardia, and syncope was admitted earlier today evaluation of syncope and ventricular arrhythmias. He was recently discharged after a negative work-up for syncope which included the implantation of a cardiac monitoring device. It was interrogated at the OSH and per report the monitor read from yesterday: 40 seconds of VT and then bradycardia with a rate of 39 shortly thereafter corresponding with his symptoms. Overnight, the patient went into monomorphic VT on telemetry. The patient was found to be unresponsive. CPR was initiated, unclear if the patient had a pulse. Within one minute the patient returned to sinus rhythm. The patient does not report any symptoms prior to this episode. Currently, the patient feels presyncope and nausea, but denies chest pain. Patient is to be transferred to the CCU for catheterization and EPS.",
+  "nct_id": "NCT04642963",
+  "title": "Stereotactic Management of Arrhythmia - Radiosurgery in Treatment of Ventricular Tachycardia",
+  "conditions": [
+   "Ventricular Tachycardia"
+  ],
+  "inclusion_text": "inclusion criteria: \n\n Patients with structural heart disease and implantable cardioverter defibrillator (ICD) \n\n Clinically significant arrhythmia with at least 3 VT episodes per month despite adequate pharmacological treatment. \n\n At least one episode of monomorphic VT registered in electrophysiological examination. \n\n Recurrent VT despite at least one prior catheter ablation and adequate pharmacotherapy OR contraindications to catheter ablation and/or pharmacotherapy (i.e., patient with medically contraindicated catheter ablation is obliged to undergo only pharmacotherapy prior to study enrollment). \n\n Patient must be able to understand and be willing to sign a written informed consent document. \n\n ",
+  "exclusion_text": ": \n\n Heart failure requiring inotropic treatment or mechanical assistance \n\n Arrhythmia due to cardiac channelopathy \n\n Reversible source of arrhythmia \n\n NYHA (New York Heart Association) stage IV hearth failure \n\n Hearth infarction or cardiac surgery in last 3 months \n\n Life expectancy <6 months \n\n Polymorphic VT \n\n Pregnancy \n\n Prior radiotherapy to the thoracic region (relative contraindication) \n\n Failure to induce VT during electrophysiological examination",
+  "first_answer": {
+   "verdicts": [
+    {
+     "rule_id": "inc-1",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note mentions a history of ventricular tachycardia and CAD, but does not explicitly state structural heart disease or an implantable cardioverter defibrillator (ICD)."
+    },
+    {
+     "rule_id": "inc-2",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not specify the number of VT episodes per month or adequate pharmacological treatment."
+    },
+    {
+     "rule_id": "inc-3",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The patient went into monomorphic VT on telemetry, but it is unknown if this was registered in an electrophysiological examination."
+    },
+    {
+     "rule_id": "inc-4",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note mentions ventricular tachycardia, but lacks details on prior catheter ablation or pharmacotherapy history."
+    },
+    {
+     "rule_id": "inc-5",
+     "label": "not_applicable",
+     "quote": "",
+     "reason": "Consent and willingness are assessed at enrollment by the coordinator."
+    },
+    {
+     "rule_id": "exc-1",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not mention heart failure requiring inotropic treatment or mechanical assistance."
+    },
+    {
+     "rule_id": "exc-2",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not mention whether the arrhythmia is due to cardiac channelopathy."
+    },
+    {
+     "rule_id": "exc-3",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not state if there is a reversible source of arrhythmia."
+    },
+    {
+     "rule_id": "exc-4",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not mention NYHA stage IV heart failure."
+    },
+    {
+     "rule_id": "exc-5",
+     "label": "met",
+     "quote": "history of CAD and prior MI",
+     "reason": "The patient note records a prior myocardial infarction (MI)."
+    },
+    {
+     "rule_id": "exc-6",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not state the patient's life expectancy."
+    },
+    {
+     "rule_id": "exc-7",
+     "label": "not_met",
+     "quote": "Overnight, the patient went into monomorphic VT on telemetry.",
+     "reason": "The note describes monomorphic VT rather than polymorphic VT."
+    },
+    {
+     "rule_id": "exc-8",
+     "label": "not_applicable",
+     "quote": "65 yo man",
+     "reason": "The patient is male and pregnancy is not applicable."
+    },
+    {
+     "rule_id": "exc-9",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not mention prior radiotherapy to the thoracic region."
+    },
+    {
+     "rule_id": "exc-10",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note states the patient is to be transferred for EPS, so the outcome of an electrophysiological examination is not yet reported."
+    }
+   ]
+  },
+  "check_answer": {
+   "verdicts": [
+    {
+     "rule_id": "exc-5",
+     "reason": "The note mentions a prior MI and CAD history, but does not state the date or timeframe of the heart attack.",
+     "label": "unknown",
+     "quote": ""
+    }
+   ]
+  }
+ },
+ "astrocytoma_v2_prompt": {
+  "source": "TREC 2021 patient trec-20211, NCT00003537: rules written in the negative, and the v2 prompt whose cached answers must keep matching",
+  "note": "Patient is a 45-year-old man with a history of anaplastic astrocytoma of the spine complicated by severe lower extremity weakness and urinary retention s/p Foley catheter, high-dose steroids, hypertension, and chronic pain. The tumor is located in the T-L spine, unresectable anaplastic astrocytoma s/p radiation. Complicated by progressive lower extremity weakness and urinary retention. Patient initially presented with RLE weakness where his right knee gave out with difficulty walking and right anterior thigh numbness. MRI showed a spinal cord conus mass which was biopsied and found to be anaplastic astrocytoma. Therapy included field radiation t10-l1 followed by 11 cycles of temozolomide 7 days on and 7 days off. This was followed by CPT-11 Weekly x4 with Avastin Q2 weeks/ 2 weeks rest and repeat cycle.",
+  "nct_id": "NCT00003537",
+  "title": "Antineoplaston Therapy in Treating Adult Patients With Anaplastic Astrocytoma",
+  "conditions": [
+   "Adult Brain Tumor"
+  ],
+  "inclusion_text": "DISEASE CHARACTERISTICS: \n\n Histologically or cytologically confirmed diagnosis of anaplastic astrocytoma \n\n Tumor subtotally resected or biopsied prior to therapy \n\n Evidence of residual tumor by MRI scan performed within two weeks prior to study entry \n\n No brain stem tumors \n\n PATIENT CHARACTERISTICS: \n\n Age: \n\n 18 and over \n\n Performance status: \n\n Karnofsky 60-100% \n\n Life expectancy: \n\n More than 2 months \n\n Hematopoietic: \n\n WBC at least 1,500/mm^3 \n\n Platelet count at least 50,000/mm^3 \n\n Hemoglobin at least 10 g/dL \n\n Hepatic: \n\n Bilirubin no greater than 2.5 mg/dL \n\n SGOT and SGPT no greater than 5 times upper limit of normal \n\n No hepatic failure \n\n Renal: \n\n Creatinine no greater than 2.5 mg/dL \n\n No renal failure \n\n Cardiovascular: \n\n No prior congestive heart failure \n\n No coronary artery disease \n\n No myocardial infarction within the past year \n\n No angina requiring medication \n\n No uncontrolled hypertension \n\n Pulmonary: \n\n No moderate to severe chronic obstructive pulmonary disease \n\n Other: \n\n Not pregnant or nursing \n\n Fertile patients must use effective contraception during and for 4 weeks after study participation \n\n No active infection \n\n No other concurrent serious disease \n\n No other prior malignancy except carcinoma in situ of the cervix or superficial nonmelanoma skin cancer \n\n PRIOR CONCURRENT THERAPY: \n\n Biologic therapy: \n\n No prior immunotherapy \n\n No concurrent immunomodulating agents \n\n Chemotherapy: \n\n No prior myelosuppressive chemotherapy \n\n Endocrine therapy: \n\n Concurrent corticosteroids for cerebral edema allowed \n\n Radiotherapy: \n\n No prior myelosuppressive radiotherapy \n\n No concurrent radiotherapy \n\n Surgery: \n\n See Disease Characteristics \n\n Recovered from any prior surgery \n\n Other: \n\n No prior cytodifferentiating agents \n\n No prior antineoplaston therapy \n\n No other concurrent antineoplastic agents",
+  "exclusion_text": ""
  }
 }
