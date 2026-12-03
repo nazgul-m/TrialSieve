@@ -69,6 +69,10 @@ How a call works (`gemini.py`, `judge.py`):
 - One call per trial, all of its rules at once; JSON out, enforced by a response schema
   (`responseJsonSchema`) and parsed again by `LLMJudge`, which turns anything malformed into
   unknown. Thinking is set to `minimal` to keep cost and time down.
+- A trial with more than 80 rules (`judge.MAX_RULES_PER_CALL`) is judged in parts of at most
+  80, with the same prompt, and the verdicts are merged; the check step of prompt v3 reads the
+  merged verdicts. One answer for all 147 rules of NCT04802759 was cut off at the 8,192-token
+  output limit. Trials with 80 rules or fewer send the same single request as before.
 - Retries with backoff on rate limits and server errors (all threads pause on a 429); a call
   that still fails marks that trial's rules unknown and records the error, so one bad call
   never sinks a screen.
