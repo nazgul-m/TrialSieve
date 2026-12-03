@@ -9,6 +9,9 @@ model's verdicts. The 2022 test patients were not touched.
 
 35,810 expert-judged pairs (75 patients, 26,150 trials; 5,569 eligible, 6,018 excluded,
 24,223 not relevant). 95% intervals from a bootstrap over patients.
+The 22 other judged pairs (12 trials ClinicalTrials.gov did not return) are left out
+here. Later runs (`evaluate`, Dec 3) read those trials from TrialGPT 2.0 and count all
+35,832 pairs, 5,570 of them eligible; the same 67 eligible pairs are dropped.
 
 | What | Result |
 |---|---|

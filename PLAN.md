@@ -43,7 +43,7 @@ The 75 dev patients until Dec 9, then the 50 test patients once; 95% bootstrap i
 
 - **NDCG@10, 10% above keyword search:** paired on the same patients. Unjudged trials count as not relevant, so we also report judged trials only.
 - **Excluded trials shown as likely eligible, under 5%:** share of expert-excluded pairs we put there.
-- **Rule verdicts match our labels, 90%:** per rule on the 30 pairs (about 600 rules), after two of us label the same 5 pairs to measure our own agreement.
+- **Rule verdicts match our labels, 90%:** per rule on the 30 pairs (450 rules in the label sheets), after two of us label the same 5 pairs to measure our own agreement.
 - **"Unknown" when the fact is missing, 85%:** labeled unknowns, plus 20 notes with one fact deleted.
 - **Quotes word for word (100%), under $0.40 and 2 minutes per patient:** code checks every quote and logs failures before the fallback hides them; cost and time come from the logs.
 
