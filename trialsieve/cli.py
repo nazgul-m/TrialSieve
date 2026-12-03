@@ -97,20 +97,44 @@ def cmd_screen(a: argparse.Namespace) -> None:
 
 
 def cmd_download(a: argparse.Namespace) -> None:
-    print(trec.download(a.year, a.data_dir))
+    out = trec.download(a.year, a.data_dir)
+    checks = trec.check_files(a.year, out)
+    print(out)
+    for name, state in checks.items():
+        print(f"  {name}: {state}")
 
 
-def _trial_for(nct: str, snap: dict, api: dict):
-    """The 2021 text the TREC experts judged, with today's age and sex fields.
+def cmd_trec_rank(a: argparse.Namespace) -> None:
+    """Rank every patient's judged candidates with keyword search and/or the app's embeddings.
 
-    About half the judged trials are missing from TrialGPT's file; for those the
-    live ClinicalTrials.gov record is the only text we have (it may have changed).
+    Uses no labels (qrels are never read), so it may run on the held-out 2022 patients.
     """
-    if nct in snap:
-        return snap[nct].with_structured_fields(api[nct]) if nct in api else snap[nct]
-    if nct in api:
-        return api[nct]
-    raise SystemExit(f"{nct}: not in the TREC files or on ClinicalTrials.gov")
+    from . import rankers
+
+    trec_dir = Path(a.trec_dir or f"{a.data_dir}/trec_{a.year}")
+    notes = trec.load_queries(trec_dir)
+    candidates = trec.load_candidates(trec_dir)
+    records = trec.load_trial_records(trec_dir)
+    missing = sorted({n for ns in candidates.values() for n in ns} - set(records))
+    if missing:
+        sys.exit(f"{len(missing)} candidate trials have no TrialGPT 2.0 record, e.g. {missing[:3]}")
+    out = Path(a.out_dir)
+    if a.ranker in ("bm25", "both"):
+        ranking = {pid: rankers.bm25_ranking(notes[pid], [records[n] for n in ns]) for pid, ns in candidates.items()}
+        rankers.write_ranking(out / f"trec{a.year}_bm25.csv", ranking)
+        print(f"wrote {out / f'trec{a.year}_bm25.csv'}: {len(ranking)} patients")
+    if a.ranker in ("embeddings", "both"):
+        ranking = rankers.embedding_rankings(notes, candidates, records, progress=False)
+        rankers.write_ranking(out / f"trec{a.year}_embeddings.csv", ranking)
+        print(f"wrote {out / f'trec{a.year}_embeddings.csv'}: {len(ranking)} patients")
+
+
+def _trial_for(nct: str, snap: dict, api: dict, records: dict | None = None):
+    """The 2021 text the TREC experts judged, with today's age and sex fields (trec.trial_for)."""
+    try:
+        return trec.trial_for(nct, snap, api, records)
+    except KeyError as e:
+        raise SystemExit(str(e.args[0])) from None
 
 
 def _structured(trec_dir: str, cache: str, ids: set[str]) -> dict:
@@ -163,13 +187,7 @@ def cmd_trec_screen(a: argparse.Namespace) -> None:
     if a.ranking:
         # The product's path: the ranker's top K trials per patient (e.g. Nazgul's
         # data/shared/embedding_top20_2021.csv), not every judged trial.
-        import csv
-
-        ranked: dict[str, list[tuple[int, str]]] = {}
-        with open(a.ranking, newline="") as f:
-            for row in csv.DictReader(f):
-                ranked.setdefault(row["patient_id"], []).append((int(row["rank"]), row["trial_id"]))
-        per_patient = {pid: [n for _, n in sorted(rows)[:a.top]] for pid, rows in ranked.items()}
+        per_patient = {pid: ids[:a.top] for pid, ids in trec.load_ranking(a.ranking).items()}
     else:
         data = json.loads((Path(a.trec_dir) / "retrieved_trials.json").read_text())
         per_patient = {inst["patient_id"]: [t["NCTID"] for lab in ("2", "1", "0") for t in inst.get(lab, [])]
@@ -367,13 +385,26 @@ def cmd_check_model(a: argparse.Namespace) -> None:
 
 
 def cmd_agree(a: argparse.Namespace) -> None:
-    """Score a judge against filled label sheets: rule by rule, plus where they disagree."""
+    """Score a judge against filled label sheets or physicians' labels: rule by rule, plus where they disagree."""
     import csv
 
     from .metrics import rule_agreement
     from .quotes import enforce_quotes
     from .schema import Label
 
+    if a.source == "trialgpt":
+        from . import physician_agreement
+
+        if a.labels:
+            sys.exit("--source trialgpt uses TrialGPT's physician labels; leave out --labels")
+        a.out = a.out if a.out != "results/agree" else "results/agree_trialgpt"
+        try:
+            physician_agreement.run(a)
+        except ModelError as e:
+            sys.exit(str(e))
+        return
+    if not a.labels:
+        sys.exit("--labels FILE ... is needed (or --source trialgpt)")
     gold: dict[tuple[str, str, str], Label] = {}
     sheet_rows: dict[tuple[str, str, str], dict] = {}
     pairs: list[tuple[str, str]] = []
@@ -455,6 +486,27 @@ def cmd_cost_report(a: argparse.Namespace) -> None:
         _write(a.json, json.dumps(data, indent=1))
 
 
+def cmd_evaluate(a: argparse.Namespace) -> None:
+    """Score the whole pipeline on TREC dev or (once) test; see trialsieve/evaluate.py."""
+    from . import evaluate
+    from .heldout import HeldOutRefused
+
+    try:
+        evaluate.run(a)
+    except (evaluate.EvalError, HeldOutRefused, trec.HeldOutError, ModelError) as e:
+        sys.exit(str(e))
+
+
+def cmd_missing_fact(a: argparse.Namespace) -> None:
+    """Delete the sentence that proves a met rule, judge that rule again: is it unknown? (missing_fact.py)"""
+    from . import missing_fact
+
+    try:
+        missing_fact.run(a)
+    except (ModelError, RuntimeError) as e:
+        sys.exit(str(e))
+
+
 def cmd_label(a: argparse.Namespace) -> None:
     from .label_tool import serve
 
@@ -485,10 +537,18 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--worksheet")
     s.set_defaults(fn=cmd_screen)
 
-    s = sub.add_parser("trec-download", help="download TrialGPT's TREC files")
-    s.add_argument("--year", type=int, default=2021)
+    s = sub.add_parser("trec-download", help="download TrialGPT's TREC files (2021 dev, 2022 held-out test)")
+    s.add_argument("--year", type=int, choices=[2021, 2022], default=2021)
     s.add_argument("--data-dir", default="data")
     s.set_defaults(fn=cmd_download)
+
+    s = sub.add_parser("trec-rank", help="rank every judged candidate per patient (keyword search, embeddings); no labels")
+    s.add_argument("--year", type=int, choices=[2021, 2022], default=2021)
+    s.add_argument("--ranker", choices=["bm25", "embeddings", "both"], default="both")
+    s.add_argument("--data-dir", default="data")
+    s.add_argument("--trec-dir", help="default: <data-dir>/trec_<year>")
+    s.add_argument("--out-dir", default="data/shared/rankings")
+    s.set_defaults(fn=cmd_trec_rank)
 
     s = sub.add_parser("trec-hard-rules", help="score the code rules on every judged TREC pair")
     s.add_argument("--trec-dir", default="data/trec_2021")
@@ -514,6 +574,35 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--full-json", help="folder for the full JSON of every trial screen (large)")
     s.set_defaults(fn=cmd_trec_screen)
 
+    s = sub.add_parser("evaluate", help="score the pipeline on TREC: ranking, three groups, missed patients, cost",
+                       description="Runs hard rules, the ranker's top K, the judge and the three groups on TREC "
+                                   "patients and scores them against the experts' labels, with 95%% intervals "
+                                   "by patient. --split test is the held-out set: it runs once.")
+    s.add_argument("--split", choices=["dev", "test"], required=True,
+                   help="dev: TREC 2021, 75 patients. test: TREC 2022, 50 patients, held out")
+    s.add_argument("--judge", choices=["mock", "gemini"], default="mock")
+    s.add_argument("--prompt", default="judge_v2", help="prompt version in trialsieve/prompts (gemini)")
+    s.add_argument("--top", type=int, default=20, help="trials per patient that go to the judge (the app's top_k)")
+    s.add_argument("--order", choices=["rules-first", "rank-first"], default="rules-first",
+                   help="rules-first: hard rules drop trials before ranking; rank-first: as app/pipeline.py today")
+    s.add_argument("--rank-cutoff", type=int, default=100, help="the funnel's ranking stage: top N after ranking")
+    s.add_argument("--patients", default="all", help='comma-separated IDs, or "all" (in the TREC order)')
+    s.add_argument("--max-patients", type=int, help="only the first N of --patients")
+    s.add_argument("--ranking", help="ranker CSV (default data/shared/rankings/trec<year>_embeddings.csv)")
+    s.add_argument("--keyword-ranking", help="baseline CSV (default data/shared/rankings/trec<year>_bm25.csv)")
+    s.add_argument("--trec-dir", help="default data/trec_<year>")
+    s.add_argument("--cache", default="data/ctgov_cache")
+    s.add_argument("--offline", action="store_true", help="never call ClinicalTrials.gov; use the cache and TrialGPT 2.0")
+    s.add_argument("--cache-only", action="store_true",
+                   help="gemini: answer only from data/model_cache and never call the API (free; no key needed)")
+    s.add_argument("--max-usd", type=float, help="gemini: stop calling the model once this run has spent this much")
+    s.add_argument("--no-cache", action="store_true", help="gemini: always call the model, even for a seen prompt")
+    s.add_argument("--boot", type=int, default=1000, help="bootstrap resamples for the 95%% intervals")
+    s.add_argument("--out", help="results folder (default results/evals/<split>_<judge>_<order>_top<K>)")
+    s.add_argument("--held-out-reason", help="--split test only: why the held-out set runs now (recorded)")
+    s.add_argument("--rerun-reason", help="--split test only: why it runs again after a recorded run (recorded)")
+    s.set_defaults(fn=cmd_evaluate)
+
     s = sub.add_parser("split-report", help="splitter stats on all TREC trials plus a hand-check sheet")
     s.add_argument("--trec-dir", default="data/trec_2021")
     s.add_argument("--sample", type=int, default=10)
@@ -537,11 +626,19 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--model", help="model ID (default: TRIALSIEVE_MODEL or the built-in default)")
     s.set_defaults(fn=cmd_check_model)
 
-    s = sub.add_parser("agree", help="score a judge against filled label sheets, rule by rule")
-    s.add_argument("--labels", nargs="+", required=True, help="filled label sheets (CSV)")
+    s = sub.add_parser("agree", help="score a judge rule by rule: against our label sheets or physicians' labels")
+    s.add_argument("--source", choices=["labels", "trialgpt"], default="labels",
+                   help="labels: our filled sheets (--labels); trialgpt: TrialGPT's physician annotations")
+    s.add_argument("--labels", nargs="+", help="filled label sheets (CSV), for --source labels")
+    s.add_argument("--annotations", default="data/shared/trialgpt_criterion_annotations.jsonl",
+                   help="--source trialgpt: the rows (downloaded from Hugging Face if missing)")
+    s.add_argument("--max-pairs", type=int, help="--source trialgpt: only the first N patient-trial pairs")
     s.add_argument("--judge", choices=["mock", "gemini"], default="gemini")
     s.add_argument("--prompt", default="judge_v2")
     s.add_argument("--no-cache", action="store_true")
+    s.add_argument("--cache-only", action="store_true", help="--source trialgpt: model cache only, no API call")
+    s.add_argument("--max-usd", type=float, help="--source trialgpt: stop calling the model at this spend")
+    s.add_argument("--boot", type=int, default=1000)
     s.add_argument("--trec-dir", default="data/trec_2021")
     s.add_argument("--cache", default="data/ctgov_cache")
     s.add_argument("--out", default="results/agree")
@@ -553,13 +650,29 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--json", help="also write the numbers to this JSON file")
     s.set_defaults(fn=cmd_cost_report)
 
+    s = sub.add_parser("missing-fact", help="20 dev cases with one fact deleted: does the judge say unknown?")
+    s.add_argument("--build", action="store_true",
+                   help="(re)make the cases from the judge's cached dev answers (no model call)")
+    s.add_argument("--cases", default="data/shared/missing_fact_cases.jsonl")
+    s.add_argument("--judge", choices=["mock", "gemini"], default="gemini")
+    s.add_argument("--prompt", default="judge_v2")
+    s.add_argument("--cache-only", action="store_true", help="model cache only, no API call")
+    s.add_argument("--max-usd", type=float, help="stop calling the model at this spend")
+    s.add_argument("--boot", type=int, default=1000)
+    s.add_argument("--out", default="results/missing_fact")
+    s.set_defaults(fn=cmd_missing_fact)
+
     s = sub.add_parser("label", help="hand-label a sheet in the browser (saves to the CSV as you go)")
     s.add_argument("--sheet", required=True, help="e.g. labels/jules_10_pairs.csv")
     s.add_argument("--port", type=int, default=8010)
     s.set_defaults(fn=cmd_label)
 
     a = p.parse_args(argv)
-    a.fn(a)
+    a.argv = list(sys.argv[1:] if argv is None else argv)
+    try:
+        a.fn(a)
+    except trec.HeldOutError as e:  # any command pointed at the held-out labels
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":
