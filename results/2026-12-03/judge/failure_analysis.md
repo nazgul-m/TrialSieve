@@ -121,20 +121,21 @@ field; we leave it and count it.
 Two come from over-reading an inclusion rule, and two from an exclusion the note arguably
 answers but that stayed open. None of them is the judge being too strict.
 
-## What we fix first
+## What we changed, and what it fixed
 
-In order of eligible trials lost, leaving out the lenient labels, which no judge fix should
-"repair":
+Details and numbers are in `README.md`. In short:
 
-1. Over-reading, time windows, missing facts and lab substitutes (14 pairs): one rule in
-   prompt v3, "every qualifier in the rule must be in the note", with the patterns above
-   spelled out (timing, severity, certainty, counts, advice versus action, a different
-   test), and an "or" rule is not met only when every option fails.
-2. Lists of alternatives (3 pairs): v3 tells the model to read the original text for
-   "one of the following" headings and to answer "not applicable" for an option when the
-   patient meets another, "unknown" when it cannot tell.
-3. Negation (2 pairs, plus the demo): the model writes its reason before its label; rules
-   written in the negative are marked as such in the prompt; and code turns a decisive
-   verdict into unknown when its reason says the opposite, or when its own quote negates the
-   rule's key word ("non-obstructing" for "obstructing").
-4. The hard-rule error is a wrong record; we leave the code rule as it is.
+1. Over-reading, time windows, missing facts and lab substitutes (14 pairs): prompt v3 keeps
+   v2 for every rule and adds a second look at each rule that would exclude the patient, with
+   a prompt that asks for every qualifier of the rule in the note. On these patients it fixed
+   7 of the 14 (and on patients 21-75, which nobody looked at, it cut eligible trials excluded
+   from 22.9% to 15.6%).
+2. Lists of alternatives (3 pairs): the check prompt reads the original text for "one of the
+   following" headings. It fixed none of the 3; the splitter cannot see these lists in the
+   flattened TREC text, and the model does not reliably find them either.
+3. Negation (2 pairs, plus the demo): the check writes its reason before its label and marks
+   rules written in the negative; code turns a verdict into unknown when its reason says the
+   opposite or its quote negates the rule's key word, and sends it to the second look. Fixed
+   1 of the 2, and the demo's "No stage IV" now excludes ShortStop-HER2 for the right reason.
+4. A hedged quote ("likely abscess") can no longer exclude: that moved 1 lenient label.
+5. The hard-rule error is a wrong record; we left the code rule as it is.

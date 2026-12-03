@@ -1,0 +1,113 @@
+{
+ "pairs": 200,
+ "patients": 10,
+ "rates": {
+  "missed_eligible": {
+   "a": [
+    18,
+    70,
+    0.2571
+   ],
+   "b": [
+    15,
+    70,
+    0.2143
+   ],
+   "a_ci95": [
+    0.1667,
+    0.3594
+   ],
+   "b_ci95": [
+    0.1111,
+    0.3134
+   ],
+   "difference": -0.0429,
+   "difference_ci95": [
+    -0.0851,
+    0.0
+   ]
+  },
+  "eligible_shown_likely": {
+   "a": [
+    19,
+    70,
+    0.2714
+   ],
+   "b": [
+    19,
+    70,
+    0.2714
+   ],
+   "a_ci95": [
+    0.1724,
+    0.3731
+   ],
+   "b_ci95": [
+    0.1724,
+    0.3731
+   ],
+   "difference": 0.0,
+   "difference_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "excluded_caught": {
+   "a": [
+    64,
+    95,
+    0.6737
+   ],
+   "b": [
+    62,
+    95,
+    0.6526
+   ],
+   "a_ci95": [
+    0.5075,
+    0.8315
+   ],
+   "b_ci95": [
+    0.513,
+    0.7921
+   ],
+   "difference": -0.0211,
+   "difference_ci95": [
+    -0.0882,
+    0.0704
+   ]
+  },
+  "excluded_shown_likely": {
+   "a": [
+    4,
+    95,
+    0.0421
+   ],
+   "b": [
+    4,
+    95,
+    0.0421
+   ],
+   "a_ci95": [
+    0.0,
+    0.1205
+   ],
+   "b_ci95": [
+    0.0,
+    0.1205
+   ],
+   "difference": 0.0,
+   "difference_ci95": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "moves": {
+  "label 0: excluded -> needs_info": 2,
+  "label 1: excluded -> needs_info": 7,
+  "label 1: needs_info -> excluded": 5,
+  "label 2: excluded -> needs_info": 4,
+  "label 2: needs_info -> excluded": 1
+ }
+}

@@ -1,0 +1,484 @@
+{
+ "patients": 55,
+ "pairs": 1100,
+ "pairs_by_label": {
+  "2": 423,
+  "1": 390,
+  "0": 287
+ },
+ "confusion": {
+  "2": {
+   "likely_eligible": 105,
+   "needs_info": 221,
+   "excluded": 97
+  },
+  "1": {
+   "likely_eligible": 19,
+   "needs_info": 76,
+   "excluded": 295
+  },
+  "0": {
+   "needs_info": 74,
+   "excluded": 206,
+   "likely_eligible": 7
+  }
+ },
+ "rates": {
+  "missed_eligible": {
+   "count": 97,
+   "of": 423,
+   "rate": 0.2293144208037825,
+   "ci95": [
+    0.1802,
+    0.2901
+   ]
+  },
+  "code_dropped_eligible": {
+   "count": 4,
+   "of": 423,
+   "rate": 0.009456264775413711,
+   "ci95": [
+    0.0022,
+    0.019
+   ]
+  },
+  "excluded_shown_likely": {
+   "count": 19,
+   "of": 390,
+   "rate": 0.04871794871794872,
+   "ci95": [
+    0.0255,
+    0.0749
+   ]
+  },
+  "excluded_caught": {
+   "count": 295,
+   "of": 390,
+   "rate": 0.7564102564102564,
+   "ci95": [
+    0.686,
+    0.8198
+   ]
+  },
+  "code_caught_excluded": {
+   "count": 104,
+   "of": 390,
+   "rate": 0.26666666666666666,
+   "ci95": [
+    0.1728,
+    0.3668
+   ]
+  },
+  "not_relevant_excluded": {
+   "count": 206,
+   "of": 287,
+   "rate": 0.7177700348432056,
+   "ci95": [
+    0.6525,
+    0.78
+   ]
+  }
+ },
+ "auroc_excluding": {
+  "value": 0.7750075771352367,
+  "ci95": [
+   0.7321,
+   0.8155
+  ]
+ },
+ "per_patient": {
+  "trec-202121": {
+   "trials": 20,
+   "summary": "3 likely eligible, 10 need information, 7 excluded (84 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 19,
+   "verdict_problems": 0
+  },
+  "trec-202122": {
+   "trials": 20,
+   "summary": "5 likely eligible, 6 need information, 9 excluded (79 inclusion rules in total)",
+   "model_calls": 16,
+   "quote_failures": 12,
+   "verdict_problems": 0
+  },
+  "trec-202123": {
+   "trials": 20,
+   "summary": "1 likely eligible, 2 need information, 17 excluded (154 inclusion rules in total)",
+   "model_calls": 18,
+   "quote_failures": 19,
+   "verdict_problems": 0
+  },
+  "trec-202124": {
+   "trials": 20,
+   "summary": "6 likely eligible, 7 need information, 7 excluded (148 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 68,
+   "verdict_problems": 0
+  },
+  "trec-202125": {
+   "trials": 20,
+   "summary": "0 likely eligible, 6 need information, 14 excluded (416 inclusion rules in total)",
+   "model_calls": 18,
+   "quote_failures": 36,
+   "verdict_problems": 0
+  },
+  "trec-202126": {
+   "trials": 20,
+   "summary": "5 likely eligible, 7 need information, 8 excluded (100 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 28,
+   "verdict_problems": 0
+  },
+  "trec-202127": {
+   "trials": 20,
+   "summary": "1 likely eligible, 3 need information, 16 excluded (174 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 9,
+   "verdict_problems": 0
+  },
+  "trec-202128": {
+   "trials": 20,
+   "summary": "0 likely eligible, 11 need information, 9 excluded (154 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 49,
+   "verdict_problems": 0
+  },
+  "trec-202129": {
+   "trials": 20,
+   "summary": "3 likely eligible, 3 need information, 14 excluded (113 inclusion rules in total)",
+   "model_calls": 16,
+   "quote_failures": 20,
+   "verdict_problems": 0
+  },
+  "trec-202130": {
+   "trials": 20,
+   "summary": "4 likely eligible, 5 need information, 11 excluded (101 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 43,
+   "verdict_problems": 1
+  },
+  "trec-202131": {
+   "trials": 20,
+   "summary": "2 likely eligible, 9 need information, 9 excluded (117 inclusion rules in total)",
+   "model_calls": 17,
+   "quote_failures": 16,
+   "verdict_problems": 0
+  },
+  "trec-202132": {
+   "trials": 20,
+   "summary": "3 likely eligible, 6 need information, 11 excluded (83 inclusion rules in total)",
+   "model_calls": 16,
+   "quote_failures": 3,
+   "verdict_problems": 0
+  },
+  "trec-202133": {
+   "trials": 20,
+   "summary": "1 likely eligible, 10 need information, 9 excluded (135 inclusion rules in total)",
+   "model_calls": 15,
+   "quote_failures": 4,
+   "verdict_problems": 0
+  },
+  "trec-202134": {
+   "trials": 20,
+   "summary": "0 likely eligible, 8 need information, 12 excluded (155 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 9,
+   "verdict_problems": 1
+  },
+  "trec-202135": {
+   "trials": 20,
+   "summary": "2 likely eligible, 6 need information, 12 excluded (153 inclusion rules in total)",
+   "model_calls": 10,
+   "quote_failures": 10,
+   "verdict_problems": 0
+  },
+  "trec-202136": {
+   "trials": 20,
+   "summary": "5 likely eligible, 3 need information, 12 excluded (151 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 53,
+   "verdict_problems": 2
+  },
+  "trec-202137": {
+   "trials": 20,
+   "summary": "1 likely eligible, 12 need information, 7 excluded (156 inclusion rules in total)",
+   "model_calls": 18,
+   "quote_failures": 37,
+   "verdict_problems": 0
+  },
+  "trec-202138": {
+   "trials": 20,
+   "summary": "2 likely eligible, 11 need information, 7 excluded (129 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 30,
+   "verdict_problems": 0
+  },
+  "trec-202139": {
+   "trials": 20,
+   "summary": "6 likely eligible, 11 need information, 3 excluded (74 inclusion rules in total)",
+   "model_calls": 18,
+   "quote_failures": 9,
+   "verdict_problems": 0
+  },
+  "trec-202140": {
+   "trials": 20,
+   "summary": "2 likely eligible, 6 need information, 12 excluded (104 inclusion rules in total)",
+   "model_calls": 18,
+   "quote_failures": 29,
+   "verdict_problems": 0
+  },
+  "trec-202141": {
+   "trials": 20,
+   "summary": "3 likely eligible, 9 need information, 8 excluded (144 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 10,
+   "verdict_problems": 0
+  },
+  "trec-202142": {
+   "trials": 20,
+   "summary": "0 likely eligible, 4 need information, 16 excluded (136 inclusion rules in total)",
+   "model_calls": 18,
+   "quote_failures": 18,
+   "verdict_problems": 0
+  },
+  "trec-202143": {
+   "trials": 20,
+   "summary": "5 likely eligible, 10 need information, 5 excluded (89 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 29,
+   "verdict_problems": 0
+  },
+  "trec-202144": {
+   "trials": 20,
+   "summary": "3 likely eligible, 4 need information, 13 excluded (113 inclusion rules in total)",
+   "model_calls": 16,
+   "quote_failures": 7,
+   "verdict_problems": 0
+  },
+  "trec-202145": {
+   "trials": 20,
+   "summary": "2 likely eligible, 11 need information, 7 excluded (139 inclusion rules in total)",
+   "model_calls": 15,
+   "quote_failures": 20,
+   "verdict_problems": 0
+  },
+  "trec-202146": {
+   "trials": 20,
+   "summary": "2 likely eligible, 13 need information, 5 excluded (162 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 28,
+   "verdict_problems": 0
+  },
+  "trec-202147": {
+   "trials": 20,
+   "summary": "0 likely eligible, 10 need information, 10 excluded (122 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 85,
+   "verdict_problems": 0
+  },
+  "trec-202148": {
+   "trials": 20,
+   "summary": "5 likely eligible, 12 need information, 3 excluded (112 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 16,
+   "verdict_problems": 0
+  },
+  "trec-202149": {
+   "trials": 20,
+   "summary": "2 likely eligible, 7 need information, 11 excluded (119 inclusion rules in total)",
+   "model_calls": 15,
+   "quote_failures": 12,
+   "verdict_problems": 0
+  },
+  "trec-202150": {
+   "trials": 20,
+   "summary": "1 likely eligible, 5 need information, 14 excluded (84 inclusion rules in total)",
+   "model_calls": 11,
+   "quote_failures": 4,
+   "verdict_problems": 0
+  },
+  "trec-202151": {
+   "trials": 20,
+   "summary": "2 likely eligible, 3 need information, 15 excluded (107 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 32,
+   "verdict_problems": 0
+  },
+  "trec-202152": {
+   "trials": 20,
+   "summary": "2 likely eligible, 9 need information, 9 excluded (110 inclusion rules in total)",
+   "model_calls": 16,
+   "quote_failures": 22,
+   "verdict_problems": 0
+  },
+  "trec-202153": {
+   "trials": 20,
+   "summary": "0 likely eligible, 3 need information, 17 excluded (129 inclusion rules in total)",
+   "model_calls": 11,
+   "quote_failures": 0,
+   "verdict_problems": 0
+  },
+  "trec-202154": {
+   "trials": 20,
+   "summary": "2 likely eligible, 3 need information, 15 excluded (148 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 39,
+   "verdict_problems": 0
+  },
+  "trec-202155": {
+   "trials": 20,
+   "summary": "3 likely eligible, 14 need information, 3 excluded (118 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 18,
+   "verdict_problems": 0
+  },
+  "trec-202156": {
+   "trials": 20,
+   "summary": "3 likely eligible, 6 need information, 11 excluded (117 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 30,
+   "verdict_problems": 0
+  },
+  "trec-202157": {
+   "trials": 20,
+   "summary": "6 likely eligible, 10 need information, 4 excluded (94 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 44,
+   "verdict_problems": 1
+  },
+  "trec-202158": {
+   "trials": 20,
+   "summary": "4 likely eligible, 2 need information, 14 excluded (75 inclusion rules in total)",
+   "model_calls": 12,
+   "quote_failures": 12,
+   "verdict_problems": 0
+  },
+  "trec-202159": {
+   "trials": 20,
+   "summary": "0 likely eligible, 4 need information, 16 excluded (128 inclusion rules in total)",
+   "model_calls": 14,
+   "quote_failures": 7,
+   "verdict_problems": 0
+  },
+  "trec-202160": {
+   "trials": 20,
+   "summary": "2 likely eligible, 13 need information, 5 excluded (146 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 64,
+   "verdict_problems": 0
+  },
+  "trec-202161": {
+   "trials": 20,
+   "summary": "0 likely eligible, 3 need information, 17 excluded (262 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 22,
+   "verdict_problems": 0
+  },
+  "trec-202162": {
+   "trials": 20,
+   "summary": "2 likely eligible, 6 need information, 12 excluded (131 inclusion rules in total)",
+   "model_calls": 18,
+   "quote_failures": 28,
+   "verdict_problems": 0
+  },
+  "trec-202163": {
+   "trials": 20,
+   "summary": "2 likely eligible, 9 need information, 9 excluded (92 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 26,
+   "verdict_problems": 0
+  },
+  "trec-202164": {
+   "trials": 20,
+   "summary": "1 likely eligible, 1 need information, 18 excluded (163 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 14,
+   "verdict_problems": 0
+  },
+  "trec-202165": {
+   "trials": 20,
+   "summary": "1 likely eligible, 2 need information, 17 excluded (123 inclusion rules in total)",
+   "model_calls": 15,
+   "quote_failures": 62,
+   "verdict_problems": 0
+  },
+  "trec-202166": {
+   "trials": 20,
+   "summary": "0 likely eligible, 1 need information, 19 excluded (104 inclusion rules in total)",
+   "model_calls": 8,
+   "quote_failures": 12,
+   "verdict_problems": 0
+  },
+  "trec-202167": {
+   "trials": 20,
+   "summary": "7 likely eligible, 6 need information, 7 excluded (90 inclusion rules in total)",
+   "model_calls": 15,
+   "quote_failures": 7,
+   "verdict_problems": 0
+  },
+  "trec-202168": {
+   "trials": 20,
+   "summary": "2 likely eligible, 1 need information, 17 excluded (123 inclusion rules in total)",
+   "model_calls": 17,
+   "quote_failures": 42,
+   "verdict_problems": 0
+  },
+  "trec-202169": {
+   "trials": 20,
+   "summary": "2 likely eligible, 7 need information, 11 excluded (117 inclusion rules in total)",
+   "model_calls": 10,
+   "quote_failures": 5,
+   "verdict_problems": 0
+  },
+  "trec-202170": {
+   "trials": 20,
+   "summary": "0 likely eligible, 8 need information, 12 excluded (139 inclusion rules in total)",
+   "model_calls": 17,
+   "quote_failures": 28,
+   "verdict_problems": 0
+  },
+  "trec-202171": {
+   "trials": 20,
+   "summary": "7 likely eligible, 10 need information, 3 excluded (106 inclusion rules in total)",
+   "model_calls": 19,
+   "quote_failures": 30,
+   "verdict_problems": 0
+  },
+  "trec-202172": {
+   "trials": 20,
+   "summary": "2 likely eligible, 3 need information, 15 excluded (137 inclusion rules in total)",
+   "model_calls": 6,
+   "quote_failures": 20,
+   "verdict_problems": 0
+  },
+  "trec-202173": {
+   "trials": 20,
+   "summary": "2 likely eligible, 6 need information, 12 excluded (87 inclusion rules in total)",
+   "model_calls": 18,
+   "quote_failures": 24,
+   "verdict_problems": 0
+  },
+  "trec-202174": {
+   "trials": 20,
+   "summary": "3 likely eligible, 7 need information, 10 excluded (95 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 28,
+   "verdict_problems": 0
+  },
+  "trec-202175": {
+   "trials": 20,
+   "summary": "1 likely eligible, 7 need information, 12 excluded (149 inclusion rules in total)",
+   "model_calls": 20,
+   "quote_failures": 40,
+   "verdict_problems": 0
+  }
+ },
+ "run": {
+  "judge": "gemini",
+  "prompt": "judge_v2",
+  "ranking": "data/shared/embedding_top20_2021.csv",
+  "top": 20,
+  "patients": 55,
+  "likely": "strict"
+ }
+}
