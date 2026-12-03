@@ -269,11 +269,11 @@ trial so the worksheet can say where the patient would go.
 | `geo.py` | 199 | ZIP and city lookup with cache, haversine distance |
 | `search.py` | 125 | Live search, every page up to 1,000 trials, nearest site, distance filter |
 | `ranker.py` | 208 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 3) with the embedding cache, the nearest-first fallback |
-| `pipeline.py` | 267 | One screen end to end, with its time, model calls, cost, ranks and each trial's cost |
-| `serve.py` | 643 | The web page and its picker, replay mode, the command line |
-| `panel.py` | 477 | `python -m app --panel`: every example patient, the table, the summary, the spending guard |
+| `pipeline.py` | 268 | One screen end to end, with its time, model calls, cost, ranks and each trial's cost |
+| `serve.py` | 644 | The web page and its picker, replay mode, the command line |
+| `panel.py` | 487 | `python -m app --panel`: every example patient, the table, the summary, the spending guard |
 | `replay.py` | 210 | Saving and loading recorded screens |
 | `prompts/extract_v1.txt` | | The note-reading prompt |
 | `recordings/` | | The example patients' recorded screens and ClinicalTrials.gov answers; the Dec 2 recording |
-| `../trialsieve/calllog.py` | 159 | The call-log format, the price table, the writer |
-| `../trialsieve/cost_report.py` | 271 | `python -m trialsieve cost-report` |
+| `../trialsieve/calllog.py` | 187 | The call-log format, the price table, the writer |
+| `../trialsieve/cost_report.py` | 285 | `python -m trialsieve cost-report` |
