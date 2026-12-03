@@ -14,7 +14,12 @@ prints one row per patient, records each screen for `python -m app --replay`
 (`model_calls.jsonl`) to results/<date>/demo-panel/ unless told otherwise.
 
 The README's numbers sit between two marker lines; a later run replaces only what is
-between them, so notes written above or below survive.
+between them, so notes written above or below survive. A run of some patients only
+(`--only`) updates their rows in the folder's summary and keeps the others, when the
+earlier run used the same top_k and radius.
+
+A screen with a failed or refused model call is flagged and is not recorded for the
+replay: its trials would show rules as unknown that the model never judged.
 
 Time and cost are real only for answers the model had not given before: the first run of
 a new note pays for every call; a rerun takes its answers from data/model_cache and says
@@ -133,8 +138,15 @@ def screen_example(example: Example, settings: Settings, ranker, call_log: calll
     rec = replaying.record(example.note, inputs, ex, judge, ranker, call_log, trace,
                            out=replaying.recording_path(example.id, folder) if folder else None,
                            ctgov_out=replaying.ctgov_path(example.id, folder) if folder else None,
-                           example_id=example.id, title=example.title)
-    return row_for(example, rec, read_seconds)
+                           example_id=example.id, title=example.title, save_if=complete)
+    row = row_for(example, rec, read_seconds)
+    row["recorded"] = bool(folder) and complete(rec.result)
+    return row
+
+
+def complete(result) -> bool:
+    """No model call failed or was refused, so every rule the screen shows was judged."""
+    return result.model_errors == 0
 
 
 def row_for(example: Example, rec: replaying.Recording, read_seconds: float = 0.0) -> dict:
@@ -146,7 +158,8 @@ def row_for(example: Example, rec: replaying.Recording, read_seconds: float = 0.
     for rank, nct in enumerate(r.ranked, start=1):
         cost = r.per_trial.get(nct, {})
         trials.append({"rank": rank, "nct_id": nct, "group": group.get(nct, ""), "rules": cost.get("rules", 0),
-                       "calls": cost.get("calls", 0), "cost_usd": cost.get("cost_usd", 0.0),
+                       "calls": cost.get("calls", 0), "cached_calls": cost.get("cached", 0),
+                       "failed_calls": cost.get("errors", 0), "cost_usd": cost.get("cost_usd", 0.0),
                        "list_cost_usd": cost.get("list_cost_usd", 0.0), "call_seconds": cost.get("seconds", 0.0)})
     return {
         "id": example.id, "title": example.title, "condition": r.condition, "place": r.place.label(),
@@ -160,6 +173,8 @@ def row_for(example: Example, rec: replaying.Recording, read_seconds: float = 0.
         "model_calls": r.model_calls, "cache_hits": r.cache_hits, "model_errors": r.model_errors,
         "cost_usd": round(r.cost_usd, 4), "list_cost_usd": round(r.list_cost_usd, 4),
         "reading_list_cost_usd": round(calllog.totals(reading_calls)["list_cost_usd"], 6),
+        "reading_cached": any(c.get("cache_hit") for c in reading_calls),
+        "incomplete_calls": sum(1 for c in r.calls if c.get("outcome") == "incomplete"),
         "judge": r.judge_name, "ranker": r.ranker_name, "recorded_at": rec.recorded_at, "trace_id": r.trace_id,
         "trials": trials,
     }
@@ -167,8 +182,11 @@ def row_for(example: Example, rec: replaying.Recording, read_seconds: float = 0.
 
 # ---- the whole panel ---------------------------------------------------------------------
 def run(examples: list[Example], settings: Settings, ranker, out_dir: Path | None,
-        call_log: calllog.CallLog | None = None, echo=print) -> dict:
-    """Screen each example in turn and write the summary; stops early if the budget runs out."""
+        call_log: calllog.CallLog | None = None, echo=print, merge: bool = False) -> dict:
+    """Screen each example in turn and write the summary; stops early if the budget runs out.
+
+    merge: keep the rows of patients not screened now from the folder's earlier summary
+    (same top_k and radius), as `--only` does."""
     if call_log is None:
         call_log = calllog.CallLog(Path(out_dir) / "model_calls.jsonl" if out_dir else None)
     rows, problems = [], []
@@ -192,13 +210,42 @@ def run(examples: list[Example], settings: Settings, ranker, out_dir: Path | Non
              f"{row['likely_eligible']} likely eligible, {row['needs_info']} need information, "
              f"{row['excluded']} excluded; {row['seconds']:.0f} s, ${row['cost_usd']:.3f}"
              + (f" (${row['list_cost_usd']:.3f} without the cache)" if row["cache_hits"] else ""))
+        if row["model_errors"]:
+            echo(f"  {example.id}: {row['model_errors']} model calls failed or were refused, so this screen is "
+                 f"incomplete" + (" and was not recorded for the replay" if settings.record_dir else ""))
         if any(c.get("error_code") == "http_402" for c in call_log.for_trace(row["trace_id"])):
             settings.budget.stopped = settings.budget.stopped or "HTTP 402: the prepaid model credit is used up"
+    if merge and out_dir:
+        rows, earlier = merged_rows(rows, Path(out_dir) / "summary.json", settings, echo)
+        if earlier:
+            started = earlier
     summary = summarize(rows, settings, ranker, started, problems)
     summary["log"] = str(call_log.path) if call_log.path else None
+    summary["updated_at"] = calllog.utc_now()
     if out_dir:
         write(summary, Path(out_dir))
     return summary
+
+
+def merged_rows(rows: list[dict], path: Path, settings: Settings, echo) -> tuple[list[dict], str]:
+    """These rows, plus the earlier summary's rows for the other patients (in the examples' order)."""
+    try:
+        old = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return rows, ""
+    same = (old.get("settings", {}).get("top_k") == settings.top_k
+            and old.get("settings", {}).get("radius_miles") == settings.radius_miles)
+    if not same:
+        echo(f"  {path} has other settings (top_k, radius): it is replaced, not updated")
+        return rows, ""
+    from .examples import load as load_examples
+
+    order = {e.id: i for i, e in enumerate(load_examples())}
+    now = {r["id"] for r in rows}
+    kept = [r for r in old.get("patients", []) if r["id"] not in now]
+    for r in rows:
+        r["rescreened_at"] = r.get("recorded_at")
+    return sorted(kept + rows, key=lambda r: order.get(r["id"], len(order))), old.get("made_at", "")
 
 
 def _sum(rows: list[dict], key: str) -> float:
@@ -209,8 +256,10 @@ def by_top_k(rows: list[dict], top_k: int) -> list[dict]:
     """What a smaller top_k would have kept and cost, from this run's ranks and per-trial costs.
 
     Time is estimated: each patient's judging time scaled by the share of its call time the
-    first k trials took (calls run 4 at a time, so this keeps the run's own overlap)."""
+    first k trials took (calls run 4 at a time, so this keeps the run's own overlap). Answers
+    from the cache take no time, so with any of them the time is not estimated (None)."""
     out = []
+    timed = not any(t.get("cached_calls") for r in rows for t in r["trials"])
     for k in [s for s in TOP_K_STEPS if s < top_k] + [top_k]:
         kept = [t for r in rows for t in r["trials"] if t["rank"] <= k]
         costs, times = [], []
@@ -226,8 +275,8 @@ def by_top_k(rows: list[dict], top_k: int) -> list[dict]:
                     "excluded": sum(1 for t in kept if t["group"] == "excluded"),
                     "list_cost_usd_per_patient": round(sum(costs) / n, 4),
                     "most_list_cost_usd": round(max(costs, default=0.0), 4),
-                    "seconds_per_patient": round(sum(times) / n, 1),
-                    "most_seconds": round(max(times, default=0.0), 1)})
+                    "seconds_per_patient": round(sum(times) / n, 1) if timed else None,
+                    "most_seconds": round(max(times, default=0.0), 1) if timed else None})
     return out
 
 
@@ -309,9 +358,11 @@ def markdown(summary: dict) -> str:
         "",
         f"Time is the screen as the page times it: search, code rules, ranking and judging. On average "
         f"the search took {ta['search']:.1f} s, ranking {ta['rank']:.1f} s ({ta['embedded']:.0f} trials embedded, "
-        f"{ta['from_cache']:.0f} from the embedding cache) and judging {ta['judge']:.1f} s. Reading the note "
-        f"before the screen took {avg['read_seconds']:.1f} s more. Cents are what the model calls cost, "
-        f"reading the note included"
+        f"{ta['from_cache']:.0f} from the embedding cache) and judging {ta['judge']:.1f} s. "
+        + ("The notes' readings came from the model cache. "
+           if all(p.get("reading_cached") for p in summary["patients"]) else
+           f"Reading the note before the screen took {avg['read_seconds']:.1f} s more. ")
+        + f"Cents are what the model calls cost, reading the note included"
         + (f"; {cached:.0f} of the {t['model_calls']:.0f} calls came from the model cache, so this run cost "
            f"${t['cost_usd']:.3f} against ${t['list_cost_usd']:.3f} without the cache." if cached else
            f"; every call was new, so time and cost are a first run's: ${t['cost_usd']:.3f} in all."),
@@ -333,13 +384,28 @@ def markdown(summary: dict) -> str:
         "|---|---|---|---|---|---|---|---|",
     ]
     for row in summary["by_top_k"]:
+        secs = (f"{row['seconds_per_patient']:.0f} s | {row['most_seconds']:.0f} s"
+                if row["seconds_per_patient"] is not None else "n/a (answers from the cache) | n/a")
         lines.append(f"| {row['k']} | {row['likely_eligible']} | {row['needs_info']} | {row['excluded']} | "
                      f"{row['list_cost_usd_per_patient'] * 100:.1f} cents | {row['most_list_cost_usd'] * 100:.1f} cents | "
-                     f"{row['seconds_per_patient']:.0f} s | {row['most_seconds']:.0f} s |")
+                     f"{secs} |")
     b = summary["budget"]
     lines += ["", f"Real model calls in this run: ${b['spent_usd']:.3f}"
               + (f" of a ${b['max_usd']:.2f} limit" if b["max_usd"] else "")
               + (f"; stopped: {b['stopped']}" if b["stopped"] else "") + "."]
+    failed = [p for p in summary["patients"] if p["model_errors"]]
+    if failed:
+        lines += ["", "Incomplete screens (model calls failed or refused; their rules show as unknown, and "
+                  "they were not recorded for the replay): " + "; ".join(
+                      f"{p['title']}, {p['model_errors']} calls" for p in failed) + "."]
+    cut = [p for p in summary["patients"] if p.get("incomplete_calls")]
+    if cut:
+        lines += ["", "Answers cut off at the model's output limit (that trial's rules stay unknown): " + "; ".join(
+            f"{p['title']}, {p['incomplete_calls']}" for p in cut) + "."]
+    again = [p for p in summary["patients"] if p.get("rescreened_at")]
+    if again:
+        lines += ["", "Screened again later with `--only`: " + "; ".join(
+            f"{p['title']} ({replaying.eastern(p['rescreened_at'])})" for p in again) + "."]
     if summary["problems"]:
         lines += ["", "Not screened: " + "; ".join(summary["problems"])]
     lines += ["", "Every number is in `summary.json`; every model call is in `model_calls.jsonl` "
@@ -372,13 +438,13 @@ def default_out() -> Path:
 
 
 def main(examples: list[Example], judge_pref: str, top_k: int, out_dir: Path | None, max_usd: float | None,
-         record: bool = True, no_cache: bool = False) -> dict:
+         record: bool = True, no_cache: bool = False, merge: bool = False) -> dict:
     from .ranker import default_ranker
 
     ranker = default_ranker()
     settings = Settings(judge_pref=judge_pref, top_k=top_k, record_dir=replaying.RECORDINGS if record else None,
                         no_cache=no_cache, budget=Budget(max_usd))
-    summary = run(examples, settings, ranker, out_dir)
+    summary = run(examples, settings, ranker, out_dir, merge=merge)
     print()
     print(text_table(summary))
     if summary["log"] and Path(summary["log"]).exists():
@@ -388,7 +454,8 @@ def main(examples: list[Example], judge_pref: str, top_k: int, out_dir: Path | N
     if out_dir:
         print(f"Wrote {Path(out_dir) / 'summary.json'} and README.md; model calls in {summary['log']}")
     if record:
-        print(f"Recorded {len(summary['patients'])} screens in {replaying.RECORDINGS} for --replay")
+        done = [p for p in summary["patients"] if p.get("recorded")]
+        print(f"Recorded {len(done)} screens in {replaying.RECORDINGS} for --replay")
     if summary["budget"]["stopped"]:
         print(f"Stopped early: {summary['budget']['stopped']}")
     return summary

@@ -173,7 +173,7 @@ def per_trial_costs(traces) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for t in traces:
         row = out.setdefault(t.nct_id, {"calls": 0, "rules": 0, "cost_usd": 0.0, "list_cost_usd": 0.0,
-                                        "seconds": 0.0, "errors": 0})
+                                        "seconds": 0.0, "errors": 0, "cached": 0})
         price = 0.0 if t.error else cost_usd(t.input_tokens, t.output_tokens, t.thinking_tokens, model=t.model)
         row["calls"] += 1
         if t.step != "check":  # the check step re-reads some of the same rules
@@ -182,6 +182,7 @@ def per_trial_costs(traces) -> dict[str, dict]:
         row["cost_usd"] = round(row["cost_usd"] + (0.0 if t.cached else price), 6)
         row["seconds"] = round(row["seconds"] + t.seconds, 3)
         row["errors"] += 1 if t.error else 0
+        row["cached"] += 1 if t.cached else 0
     return out
 
 

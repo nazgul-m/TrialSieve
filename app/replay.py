@@ -178,9 +178,9 @@ def _code_version() -> str:
 
 def record(note: str, inputs: dict, extraction: Extracted, judge, ranker, call_log: calllog.CallLog,
            trace_id: str, out: Path | None = None, ctgov_out: Path | None = None, example_id: str = "",
-           title: str = "") -> Recording:
+           title: str = "", save_if=None) -> Recording:
     """Run one live screen; save it for replay (`out`) and its ClinicalTrials.gov answers
-    (`ctgov_out`), each when given. Both are gzipped JSON."""
+    (`ctgov_out`), each when given and when `save_if(result)` allows. Both are gzipped JSON."""
     from .pipeline import screen
 
     with keep_ctgov_answers() as answers:
@@ -189,6 +189,8 @@ def record(note: str, inputs: dict, extraction: Extracted, judge, ranker, call_l
     rec = Recording(note=note, inputs=inputs, extraction=extraction, result=result,
                     recorded_at=result.started_at, code_version=_code_version(), example_id=example_id,
                     title=title)
+    if save_if is not None and not save_if(result):
+        return rec
     if out is not None:
         _write_json_gz(Path(out), rec.to_dict())
     if ctgov_out is not None:

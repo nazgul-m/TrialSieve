@@ -601,7 +601,7 @@ def main(argv: list[str] | None = None) -> None:
         if not 1 <= a.top_k <= MAX_TOP_K:
             sys.exit(f"--top-k must be between 1 and {MAX_TOP_K}")
         panel.main(chosen, a.judge, a.top_k, Path(a.out) if a.out else panel.default_out(), a.max_usd,
-                   record=not a.no_record, no_cache=a.no_cache)
+                   record=not a.no_record, no_cache=a.no_cache, merge=len(chosen) < len(EXAMPLES))
         return
     if a.replay is not None:
         try:

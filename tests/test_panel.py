@@ -139,7 +139,7 @@ def test_with_a_model_each_trial_keeps_its_rank_and_cost_and_the_budget_stops_th
     per_call = calllog.token_cost("gemini-3.5-flash-lite", 1000, 400)  # $0.0013
     # room for the note's reading and two trials; the third call would pass the limit
     budget = panel.Budget(max_usd=3.5 * per_call, reserve_usd=per_call, transport=gemini_reply())
-    settings = panel.Settings(judge_pref="gemini", top_k=5, record_dir=None, budget=budget,
+    settings = panel.Settings(judge_pref="gemini", top_k=5, record_dir=tmp_path / "rec", budget=budget,
                               cache_dir=tmp_path / "model_cache")  # never the real cache
     log = calllog.CallLog(tmp_path / "calls.jsonl")
     summary = panel.run(EXAMPLES, settings, NearestFirst(), tmp_path / "out", call_log=log, echo=quiet)
@@ -156,6 +156,10 @@ def test_with_a_model_each_trial_keeps_its_rank_and_cost_and_the_budget_stops_th
     codes = [json.loads(line)["error_code"] for line in (tmp_path / "calls.jsonl").read_text().splitlines()]
     assert codes.count("budget") == 3 and codes.count(None) == 3
     assert len(list((tmp_path / "model_cache").glob("*.json"))) == 3  # answers cached where told, nowhere else
+    # a screen with refused calls is flagged, and is not recorded for the replay
+    assert first["recorded"] is False and not (tmp_path / "rec").exists()
+    readme = (tmp_path / "out" / "README.md").read_text()
+    assert f"Incomplete screens (model calls failed or refused" in readme and f"{EXAMPLES[0].title}, 3 calls" in readme
 
 
 def test_an_http_402_stops_every_later_call():
@@ -199,3 +203,29 @@ def test_a_smaller_top_k_is_worked_out_from_the_ranks():
 def test_the_command_refuses_what_it_cannot_do(args, message, no_network, no_key):
     with pytest.raises(SystemExit, match=message):
         app_main(args + ["--judge", "mock"])
+
+
+def test_screening_one_patient_again_updates_its_row_and_keeps_the_others(offline, tmp_path):
+    """`--only`: fix a note, screen that patient again; the folder's summary keeps the other patients."""
+    out = tmp_path / "out"
+    panel.run(EXAMPLES, panel.Settings(judge_pref="mock", top_k=4, record_dir=None), NearestFirst(), out, echo=quiet)
+    first = json.loads((out / "summary.json").read_text())
+    again = panel.run(EXAMPLES[1:], panel.Settings(judge_pref="mock", top_k=4, record_dir=None), NearestFirst(), out,
+                      echo=quiet, merge=True)
+    assert [p["id"] for p in again["patients"]] == [e.id for e in EXAMPLES]
+    assert again["patients"][0] == first["patients"][0]  # untouched
+    assert again["patients"][1]["rescreened_at"] and again["patients"][1]["trace_id"] != first["patients"][1]["trace_id"]
+    assert again["totals"]["judged"] == 8 and again["made_at"] == first["made_at"]
+    assert f"Screened again later with `--only`: {EXAMPLES[1].title}" in (out / "README.md").read_text()
+    # another top_k: the folder's summary is replaced, not mixed
+    other = panel.run(EXAMPLES[1:], panel.Settings(judge_pref="mock", top_k=3, record_dir=None), NearestFirst(), out,
+                      echo=quiet, merge=True)
+    assert [p["id"] for p in other["patients"]] == [EXAMPLES[1].id]
+
+
+def test_no_time_is_estimated_from_answers_that_came_from_the_cache():
+    rows = [{"trials": [{"rank": 1, "group": "needs_info", "list_cost_usd": 0.01, "call_seconds": 0.0,
+                         "cached_calls": 1}],
+             "timings": {"search": 1.0, "rank": 1.0, "judge": 0.1}}]
+    (row,) = panel.by_top_k(rows, 1)
+    assert row["seconds_per_patient"] is None and row["list_cost_usd_per_patient"] == pytest.approx(0.01)
