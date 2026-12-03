@@ -40,6 +40,9 @@ from pathlib import Path
 # Dec 2, 2026. This is the only price table; change prices here.
 PRICES: dict[str, tuple[float, float]] = {
     "gemini-3.5-flash-lite": (0.30, 2.50),
+    # The next model up, for the check step's comparison (results/2026-12-03/judge): this price
+    # holds until Dec 31, 2026, then 1.50 and 7.50.
+    "gemini-3.8-flash": (0.75, 3.75),
     "gemini-3.1-flash-lite": (0.25, 1.50),
     "gemini-2.5-flash-lite": (0.10, 0.40),
 }

@@ -108,11 +108,13 @@ class MeteredClient:
                 "cache_only": self.cache_only}
 
 
-def make_metered_judge(prompt_version: str = "judge_v2", cache_only: bool = False, max_usd: float | None = None,
+def make_metered_judge(prompt_version: str | None = None, cache_only: bool = False, max_usd: float | None = None,
                        no_cache: bool = False):
     """The Gemini judge the CLI uses, wrapped for the evals. With cache_only no key is needed."""
     from .gemini import DEFAULT_CACHE, GeminiClient
-    from .judge import LLMJudge
+    from .judge import DEFAULT_PROMPT, LLMJudge
+
+    prompt_version = prompt_version or DEFAULT_PROMPT
 
     def refuse(*_args, **_kwargs):
         raise ModelError("network call attempted in --cache-only mode")

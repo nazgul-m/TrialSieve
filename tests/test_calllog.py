@@ -10,6 +10,7 @@ from trialsieve.gemini import GeminiClient, ModelError, make_judge
 from trialsieve.schema import Label
 from trialsieve.screen import screen_patient
 from trialsieve.trial import Trial
+from trialsieve.judge import DEFAULT_PROMPT
 
 PRICE_IN, PRICE_OUT = calllog.PRICES["gemini-3.5-flash-lite"]
 TRIAL = Trial("NCT00000001", "Example", ["Breast cancer"], criteria_text=(
@@ -117,7 +118,7 @@ def test_one_screen_shares_one_trace_and_a_failure_still_marks_rules_unknown():
     trials = [TRIAL, Trial("NCT00000002", "Second", ["Breast cancer"], criteria_text=TRIAL.criteria_text)]
     run = screen_patient(NOTE, trials, judge, workers=1)
     assert [r["trace_id"] for r in log.records] == ["patient-screen"] * 2
-    assert {r["prompt_version"] for r in log.records} == {"judge_v2"}
+    assert {r["prompt_version"] for r in log.records} == {DEFAULT_PROMPT}
     assert sorted(r["outcome"] for r in log.records) == ["error", "ok"]
     failed = [s for s in run.screens if s.nct_id == "NCT00000002"][0]
     assert {v.label for v in failed.verdicts if v.source.startswith("model")} == {Label.UNKNOWN}

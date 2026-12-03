@@ -21,6 +21,7 @@ from app.replay import load_ctgov
 from app.serve import EXAMPLE, make_server
 from trialsieve import calllog
 from trialsieve.gemini import make_judge
+from trialsieve.judge import DEFAULT_PROMPT
 
 RECORDED = load_ctgov()
 
@@ -152,7 +153,7 @@ def test_a_screen_with_a_model_shows_its_calls_time_and_cost(recorded_web, tmp_p
                     top_k="5", trace="")
     calls = [json.loads(line) for line in path.read_text().splitlines()]
     assert calls and len({c["trace_id"] for c in calls}) == 1
-    assert {(c["step"], c["prompt_version"], c["outcome"]) for c in calls} == {("judge", "judge_v2", "ok")}
+    assert {(c["step"], c["prompt_version"], c["outcome"]) for c in calls} == {("judge", DEFAULT_PROMPT, "ok")}
     cost = len(calls) * calllog.token_cost("gemini-3.5-flash-lite", 1000, 200)
     t = tiles(page)
     assert int(t["model calls"]) == len(calls)

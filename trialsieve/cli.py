@@ -13,7 +13,7 @@ from . import calllog, ctgov, trec
 from .criteria import split_trial
 from .gemini import DEFAULT_CACHE, GeminiClient, ModelError, make_judge
 from .hard_rules import run_hard_rules
-from .judge import MockJudge, RecordedJudge
+from .judge import DEFAULT_PROMPT, MockJudge, RecordedJudge
 from .metrics import PairResult, screening_metrics
 from .schema import Effect, Group, effect
 from .screen import LIKELY_SETTINGS, Policy, SplitCache, screen_patient
@@ -533,7 +533,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--live", action="store_true", help="also require an open recruiting status")
     s.add_argument("--judge", choices=["mock", "recorded", "gemini"], default="mock")
     s.add_argument("--labels", help="JSON lines of saved verdicts for --judge recorded")
-    s.add_argument("--prompt", default="judge_v2", help="prompt version in trialsieve/prompts")
+    s.add_argument("--prompt", default=DEFAULT_PROMPT, help="prompt version in trialsieve/prompts")
     s.add_argument("--no-cache", action="store_true", help="always call the model, even for a seen prompt")
     s.add_argument("--json")
     s.add_argument("--worksheet")
@@ -570,7 +570,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--ranking", help="CSV with patient_id,trial_id,rank: screen each patient's top --top trials")
     s.add_argument("--top", type=int, default=20)
     s.add_argument("--judge", choices=["mock", "recorded", "gemini"], default="mock")
-    s.add_argument("--prompt", default="judge_v2", help="prompt version in trialsieve/prompts")
+    s.add_argument("--prompt", default=DEFAULT_PROMPT, help="prompt version in trialsieve/prompts")
     s.add_argument("--no-cache", action="store_true", help="always call the model, even for a seen prompt")
     s.add_argument("--labels")
     s.add_argument("--boot", type=int, default=1000)
@@ -587,7 +587,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--split", choices=["dev", "test"], required=True,
                    help="dev: TREC 2021, 75 patients. test: TREC 2022, 50 patients, held out")
     s.add_argument("--judge", choices=["mock", "gemini"], default="mock")
-    s.add_argument("--prompt", default="judge_v2", help="prompt version in trialsieve/prompts (gemini)")
+    s.add_argument("--prompt", default=DEFAULT_PROMPT, help="prompt version in trialsieve/prompts (gemini)")
     s.add_argument("--top", type=int, default=20, help="trials per patient that go to the judge (the app's top_k)")
     s.add_argument("--order", choices=["rules-first", "rank-first"], default="rules-first",
                    help="rules-first: hard rules drop trials before ranking; rank-first: as app/pipeline.py today")
@@ -640,7 +640,7 @@ def main(argv: list[str] | None = None) -> None:
                    help="--source trialgpt: the rows (downloaded from Hugging Face if missing)")
     s.add_argument("--max-pairs", type=int, help="--source trialgpt: only the first N patient-trial pairs")
     s.add_argument("--judge", choices=["mock", "gemini"], default="gemini")
-    s.add_argument("--prompt", default="judge_v2")
+    s.add_argument("--prompt", default=DEFAULT_PROMPT)
     s.add_argument("--no-cache", action="store_true")
     s.add_argument("--cache-only", action="store_true", help="--source trialgpt: model cache only, no API call")
     s.add_argument("--max-usd", type=float, help="--source trialgpt: stop calling the model at this spend")
@@ -661,7 +661,7 @@ def main(argv: list[str] | None = None) -> None:
                    help="(re)make the cases from the judge's cached dev answers (no model call)")
     s.add_argument("--cases", default="data/shared/missing_fact_cases.jsonl")
     s.add_argument("--judge", choices=["mock", "gemini"], default="gemini")
-    s.add_argument("--prompt", default="judge_v2")
+    s.add_argument("--prompt", default=DEFAULT_PROMPT)
     s.add_argument("--cache-only", action="store_true", help="model cache only, no API call")
     s.add_argument("--max-usd", type=float, help="stop calling the model at this spend")
     s.add_argument("--boot", type=int, default=1000)

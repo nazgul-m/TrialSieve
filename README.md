@@ -26,8 +26,10 @@ pasted note
   -> ranker        MiniLM embeddings keep the best N of the rest       app/ranker.py
   -> splitter      eligibility text into one rule per criterion        trialsieve/criteria.py
   -> judge         Gemini Flash-Lite, one call per trial: every rule
-                   met / not met / unknown, with a quote                trialsieve/judge.py, gemini.py
-  -> quote check   a quote not found word for word becomes unknown     trialsieve/quotes.py
+                   met / not met / unknown, with a quote; a second
+                   call re-checks each rule that would exclude          trialsieve/judge.py, gemini.py
+  -> quote check   a quote not found word for word, or one that says
+                   the opposite of its verdict, becomes unknown         trialsieve/quotes.py
   -> three groups  page and worksheet                                  trialsieve/screen.py, app/serve.py
 ```
 
@@ -46,7 +48,7 @@ cd trialsieve
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt          # the tests' packages, checked by hash
 .venv/bin/python -m pip install -r requirements-ranker.txt   # optional: adds the ranker (torch, about 1 GB)
-.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 137 tests, 143 with the ranker
+.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 150 tests, 156 with the ranker
 ```
 
 The screening code and the app need nothing beyond the standard library. Without the ranker's
@@ -135,16 +137,19 @@ each number are in the folder named.
 | Dec 2 | Live end to end, one made-up patient | 200 trials found, 10 ranked and judged: 0 likely eligible, 7 need information, 3 excluded; 14 seconds, 5.2 cents | `results/2026-12-02` |
 | Dec 3 | Whole pipeline, Gemini, prompt v2, patients 1-20 | Eligible trials we exclude 33.8% (95% CI 26.1% to 41.5%). Excluded shown as likely eligible 2.8%. 19 of 20 patients see at least one eligible trial. 5.4 cents per patient | `results/2026-12-03/evals` |
 | Dec 3 | Where eligible trials are lost, patients 1-20 (1,520 expert-eligible pairs) | 1.1% dropped by code rules, 58.2% ranked below 100, 31.8% ranked 21 to 100, 3.0% excluded by the judge, 3.8% need information, 2.2% likely eligible | `results/2026-12-03/evals` |
-| Dec 3 | Rule by rule against physicians (TrialGPT's labels, 1,014 criteria) | 55.4% agree (50.7% to 59.7%), against 92.1% for GPT-4 on the same rows. Most gaps are exclusions the note never mentions: physicians call them not excluded, we leave them unknown. We rule a patient out where physicians don't on 1.3% of criteria | `results/2026-12-03/evals` |
+| Dec 3 | Rule by rule against physicians (TrialGPT's labels, 1,014 criteria) | 55.4% agree (50.7% to 59.7%), against 92.1% for GPT-4 on the same rows. Most gaps are exclusions the note never mentions: physicians call them not excluded, we leave them unknown. We rule a patient out where physicians don't on 1.3% of criteria (0.5% with prompt v3) | `results/2026-12-03/evals` |
+| Dec 3 | Why the judge excludes eligible trials, patients 1-20 (causes sorted by an AI model) | Of 44: 24 look like lenient TREC labels; 20 are judge errors, mostly over-reading and time windows | `results/2026-12-03/judge` |
+| Dec 3 | Prompt v3 (v2, then a second look at each rule that would exclude), patients 21-75, run once | Eligible trials we exclude 15.6% against 22.9% with v2 (paired -7.3 points, 95% CI -10.1 to -5.1). Excluded caught 70.8% against 75.6%. Shown as likely eligible 4.9% with both. 5.0 cents per patient | `results/2026-12-03/judge` |
 | Dec 3 | Unknown when the fact is missing | 89.1% on the physicians' unknowns; 15 of 20 notes with one fact deleted (target 85%) | `results/2026-12-03/evals` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
 from the cached model answers, at no cost).
 
 Against the plan's targets: ranking and "excluded shown as likely eligible" meet them on dev
-data; cost (target under 40 cents) and time (under 2 minutes) do too. The judge still excludes
-about a third of the trials the experts call eligible (target under 10%), which hides trials
-from the coordinator. Against physicians, the judge rarely rules a patient out wrongly but
+data; cost (target under 40 cents) and time (under 2 minutes) do too. With prompt v3, now the
+default, the judge excludes 16% of the trials the experts call eligible on the 55 dev patients
+nobody had looked at (v2: 23%; target under 10%), which hides trials from the coordinator. On
+patients 1-20, 24 of the 35 that remain look like lenient TREC labels. Against physicians, the judge rarely rules a patient out wrongly but
 often says unknown where they decide, mostly on exclusions the note never mentions; it says
 unknown for 15 of 20 deleted facts (target 85%). Ranking is where most eligible trials are
 lost: only the top 20 of each patient's list are judged. The held-out 2022 test runs once, on
@@ -153,7 +158,7 @@ Dec 9.
 ## What works today, and what does not yet
 
 - Works: the app end to end on live trials, reading the condition and place from the note; a
-  replay of the demo patient with no network or key; the judge with prompt v2; the TREC 2021
+  replay of the demo patient with no network or key; the judge with prompt v3 (v2 still runs with `--prompt judge_v2`); the TREC 2021
   evals for code rules, the judge and ranking; a log of every model call with its cost and
   time, and a cost report; one command that scores the whole pipeline with the missed-patients
   funnel, agreement with physicians and the missing-fact test, with a guard that lets the

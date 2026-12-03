@@ -42,6 +42,14 @@ NEGATIVE_TAGS = {"judge_v3_check"}
 # Two-step versions: (prompt that judges every rule, prompt that re-checks exclusions).
 TWO_STEP = {"judge_v3": ("judge_v2", "judge_v3_check")}
 
+# The prompt the app and every eval use unless told otherwise. v3 replaced v2 on Dec 3: on the
+# 55 dev patients nobody had looked at (21-75) it wrongly excluded 15.6% of expert-eligible
+# trials against v2's 22.9% (paired -7.3 points, 95% CI -10.1 to -5.1), kept "excluded shown as
+# likely eligible" at 4.9%, caught fewer expert-excluded trials (70.8% against 75.6%), and
+# costs 0.8 cents more per patient (results/2026-12-03/judge). Hiding a trial the patient could
+# join is the costlier mistake for a coordinator, so v3 wins.
+DEFAULT_PROMPT = "judge_v3"
+
 
 def load_answer_schema(prompt_version: str) -> dict | None:
     path = PROMPT_DIR / f"{prompt_version}.schema.json"

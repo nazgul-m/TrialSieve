@@ -13,7 +13,7 @@ that answers unknown, so everything still runs offline.
 | `schema.py` | The output format every part shares: `Rule`, `Verdict`, `TrialScreen` (JSON in and out). |
 | `criteria.py` | Splits eligibility text into rules, once, no model. Live API format and the TREC files. |
 | `patient.py`, `hard_rules.py` | Age and sex from the note (with the exact words), checked against the trial's own age and sex fields. |
-| `judge.py`, `prompts/judge_v2.txt` (default), `prompts/judge_v3_check.txt` | The judge interface: `MockJudge`, `RecordedJudge` (hand labels or cached answers), `LLMJudge` (prompt + strict JSON parsing; you pass the model call in). `judge_v3` is v2 plus a second look at every rule that would exclude the patient. v1 is kept for comparison. |
+| `judge.py`, `prompts/judge_v2.txt`, `prompts/judge_v3_check.txt` | The judge interface: `MockJudge`, `RecordedJudge` (hand labels or cached answers), `LLMJudge` (prompt + strict JSON parsing; you pass the model call in). `judge_v3`, the default since Dec 3 (`judge.DEFAULT_PROMPT`), is v2 plus a second look at every rule that would exclude the patient. v1 and v2 are kept for comparison. |
 | `gemini.py` | The model call: Gemini API key or Vertex AI, JSON schema, retries, disk cache, token counts. `make_judge()` picks Gemini when set up, else the mock. |
 | `label_tool.py` | The hand-labeling page (`python -m trialsieve label`). |
 | `quotes.py` | Checks every quote word for word. A met / not met without a real quote becomes unknown, and the failure is logged first. So does one whose reason says the opposite, whose quote negates the rule, or that would exclude on a hedged quote ("likely"). |
@@ -122,7 +122,7 @@ Details: `results/2026-11-20/RESULTS.md`.
 |---|---|---|---|
 | Code rules only | 0% to 1.4% | 9.5% to 13.5% | 0% |
 | Prompt v1 | 45.7% / 51.7% | 82.1% / 92.1% | 3.2% / 0% |
-| Prompt v2 (default) | 30.0% / 38.3% | 81.1% / 82.0% | 4.2% / 1.1% |
+| Prompt v2 | 30.0% / 38.3% | 81.1% / 82.0% | 4.2% / 1.1% |
 
 Pairs are patients 1-10 / 11-20; v2 was written from 1-10, so 11-20 is the fair check. About
 5 cents and 10 seconds per patient. What is left, and why: `results/2026-11-28/README.md`.
@@ -132,7 +132,8 @@ Pairs are patients 1-10 / 11-20; v2 was written from 1-10, so 11-20 is the fair 
 Why v2 still excluded eligible trials, case by case: `results/2026-12-03/judge/failure_analysis.md`.
 About half were lenient TREC labels; the rest were the model deciding rules the note does
 not settle. `--prompt judge_v3` runs v2 on every rule, then re-judges each rule that would
-exclude the patient with a stricter check prompt, and excludes only when both agree.
+exclude the patient with a stricter check prompt, and excludes only when both agree. It is the
+default since Dec 3; `--prompt judge_v2` runs v2 alone.
 
 | Patients | Judge | Eligible trials we exclude | Excluded trials caught | Excluded shown as likely eligible |
 |---|---|---|---|---|
