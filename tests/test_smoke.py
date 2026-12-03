@@ -5,6 +5,7 @@ CI runs this file on its own as the smoke test; `python -m pytest -q tests/test_
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import threading
@@ -13,12 +14,13 @@ import urllib.request
 
 import pytest
 
-from app import geo, search
+from app import geo, search, serve
 from app.geo import miles_between
 from app.ranker import NearestFirst
 from app.replay import load_ctgov
 from app.serve import EXAMPLE, make_server
 from trialsieve import calllog
+from trialsieve.gemini import make_judge
 
 RECORDED = load_ctgov()
 
@@ -44,15 +46,22 @@ def recorded_web(monkeypatch, tmp_path, no_network, no_key):
     return asked
 
 
+@contextlib.contextmanager
+def running(server):
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 @pytest.fixture
 def app_server(recorded_web, tmp_path):
     log = calllog.CallLog(tmp_path / "logs" / "model_calls.jsonl")
-    server = make_server("127.0.0.1", 0, judge_pref="mock", ranker=NearestFirst(), call_log=log)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{server.server_address[1]}", log
-    server.shutdown()
-    server.server_close()
+    with running(make_server("127.0.0.1", 0, judge_pref="mock", ranker=NearestFirst(), call_log=log)) as base:
+        yield base, log
 
 
 def get(url: str) -> str:
@@ -124,3 +133,29 @@ def test_a_city_instead_of_a_zip_and_a_bad_place(app_server, monkeypatch):
     page = post(base + "/", note="45-year-old woman with breast cancer.", condition="breast cancer",
                 location="Brooklyn", radius="50", top_k="5", trace="")
     assert "Add the state" in page and "<div class=bar>" not in page
+
+
+def test_a_screen_with_a_model_shows_its_calls_time_and_cost(recorded_web, tmp_path, monkeypatch, no_network):
+    """The judge's calls (a fake Gemini here) reach the call log, the page and the worksheet."""
+    def gemini(url, headers, body, timeout):  # every trial: no verdicts, so every rule stays unknown
+        return 200, json.dumps({
+            "candidates": [{"content": {"parts": [{"text": '{"verdicts": []}'}]}, "finishReason": "STOP"}],
+            "usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 200},
+            "modelVersion": "gemini-3.5-flash-lite"}).encode(), {}
+
+    monkeypatch.setattr(serve, "make_judge", lambda pref: make_judge(
+        "gemini", api_key="test-key", transport=gemini, cache_dir=None))
+    path = tmp_path / "model_calls.jsonl"
+    server = make_server("127.0.0.1", 0, judge_pref="gemini", ranker=NearestFirst(), call_log=calllog.CallLog(path))
+    with running(server) as base:
+        page = post(base + "/", note=EXAMPLE, condition="breast cancer", location="11215", radius="50",
+                    top_k="5", trace="")
+    calls = [json.loads(line) for line in path.read_text().splitlines()]
+    assert calls and len({c["trace_id"] for c in calls}) == 1
+    assert {(c["step"], c["prompt_version"], c["outcome"]) for c in calls} == {("judge", "judge_v2", "ok")}
+    cost = len(calls) * calllog.token_cost("gemini-3.5-flash-lite", 1000, 200)
+    t = tiles(page)
+    assert int(t["model calls"]) == len(calls)
+    assert t["model cost"] == f"${cost:.3f}"
+    assert f"{len(calls)} model calls, ${cost:.3f}" in page  # the worksheet says it too
+    assert no_network == []
