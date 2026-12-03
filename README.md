@@ -97,11 +97,12 @@ the Wi-Fi or the model fails; details in [app/README.md](app/README.md).
 ## Run the evals
 
 ```bash
-.venv/bin/python -m trialsieve trec-download --year 2021   # TrialGPT's TREC files, 47 MB, into data/trec_2021
+.venv/bin/python -m trialsieve trec-download --year 2021   # TrialGPT's and TrialGPT 2.0's files, about 120 MB, into data/trec_2021
 .venv/bin/python -m trialsieve trec-download --year 2022   # the held-out patients; their labels stay locked
 
 # The whole pipeline (code rules, the ranker's top 20, the judge, three groups) on dev patients,
-# with the missed-patients funnel. Mock: free. Gemini: about 5.5 cents a patient, free on reruns.
+# with the missed-patients funnel. Mock: free. Gemini, prompt v3: about 5 to 6 cents a patient
+# (v2: 5.4 cents), free on reruns.
 .venv/bin/python -m trialsieve evaluate --split dev --judge mock
 .venv/bin/python -m trialsieve evaluate --split dev --judge gemini --max-patients 20 --max-usd 1.50
 
@@ -109,7 +110,7 @@ the Wi-Fi or the model fails; details in [app/README.md](app/README.md).
 # is 24 hours). Without --max-usd it only prints what it would send and the estimate.
 .venv/bin/python -m trialsieve evaluate --split dev --judge gemini --batch --max-usd 2
 
-# Rule by rule against physicians: TrialGPT's 1,014 labeled criteria (SIGIR patients), about 19 cents
+# Rule by rule against physicians: TrialGPT's 1,014 labeled criteria (SIGIR patients), about 20 cents
 .venv/bin/python -m trialsieve agree --source trialgpt --judge gemini --max-usd 0.40
 
 # Unknown when the fact is missing: 20 dev notes with one fact deleted
@@ -143,14 +144,14 @@ in [README_DATA_EVALS.md](README_DATA_EVALS.md); more commands are in
 
 ## Results so far
 
-All on TREC 2021 development patients, except the live run and the physicians' labels. Details and the commands that made
-each number are in the folder named.
+All on TREC 2021 development patients, except the two live runs and the physicians' labels.
+Details and the commands that made each number are in the folder named.
 
 | Date | What we ran | Result | Where |
 |---|---|---|---|
 | Nov 20 | Age and sex rules in code, every judged pair | Exclude 17.4% of expert-excluded pairs; wrongly drop 1.20% of eligible ones, mostly label errors (6 real misses, 0.11%) | `results/2026-11-20` |
 | Nov 20 | Splitter, 13,142 trials | 178,714 rules; 18 of 20 hand-checked trials split cleanly | `results/2026-11-20` |
-| Nov 21 | Ranking, 75 patients | NDCG@10 0.594 with embeddings, 0.241 with keyword search (gain 0.353, 95% CI 0.294 to 0.414) | `README_DATA_EVALS.md` |
+| Nov 21 | Ranking, 75 patients | NDCG@10 0.594 with embeddings, 0.241 with keyword search (gain 0.353, 95% CI 0.289 to 0.416) | `README_DATA_EVALS.md` |
 | Nov 26 | Code rules alone, each patient's top 20 (1,500 pairs) | Catch 21.8% of expert-excluded trials; wrongly exclude 0.9% of eligible ones | `results/2026-11-26` |
 | Nov 28 | Gemini, prompt v2, patients 1-10 / 11-20 (11-20 held back while writing v2) | Eligible trials we exclude: 30.0% / 38.3%. Excluded trials caught: 81.1% / 82.0%. Excluded shown as likely eligible: 4.2% / 1.1%. About 5 cents and 10 seconds per patient | `results/2026-11-28` |
 | Dec 2 | Cost per patient, from the Nov 28 call logs | Prompt v2: median 5.0 / 4.3 cents, 95th percentile 7.4 / 6.2 cents (target under 40) | `results/2026-11-28` |
@@ -160,34 +161,45 @@ each number are in the folder named.
 | Dec 3 | Where eligible trials are lost, patients 1-20 (1,520 expert-eligible pairs) | 1.1% dropped by code rules, 58.2% ranked below 100, 31.8% ranked 21 to 100, 3.0% excluded by the judge, 3.8% need information, 2.2% likely eligible | `results/2026-12-03/evals` |
 | Dec 3 | Rule by rule against physicians (TrialGPT's labels, 1,014 criteria) | 55.4% agree (50.7% to 59.7%), against 92.1% for GPT-4 on the same rows. Most gaps are exclusions the note never mentions: physicians call them not excluded, we leave them unknown. We rule a patient out where physicians don't on 1.3% of criteria. Prompt v3: 55.5% agree, 0.5% ruled out wrongly | `results/2026-12-03/evals` |
 | Dec 3 | Why the judge excludes eligible trials, patients 1-20 (causes sorted by an AI model) | Of 44: 24 look like lenient TREC labels; 20 are judge errors, mostly over-reading and time windows | `results/2026-12-03/judge` |
-| Dec 3 | Prompt v3 (v2, then a second look at each rule that would exclude), patients 21-75, run once | Eligible trials we exclude 15.6% against 22.9% with v2 (paired -7.3 points, 95% CI -10.1 to -5.1). Excluded caught 70.8% against 75.6%. Shown as likely eligible 4.9% with both. 5.0 cents per patient | `results/2026-12-03/judge` |
-| Dec 3 | Ranking: 21 alternatives to MiniLM, chosen on dev patients 1-20, checked on 21-75 | MPNet on all 75: NDCG@10 0.655 against 0.620 for MiniLM (+0.034, 95% CI +0.001 to +0.066); eligible trials in the top 20, 12.0% against 11.1% (+1.0 points, +0.2 to +1.9); the best keyword search scores 0.378. Now the app's and the evals' ranker: about 6 seconds a screen on a Mac's GPU, 15 on a laptop CPU | `results/2026-12-03/ranking` |
+| Dec 3 | Prompt v3 (v2, then a second look at each rule that would exclude), patients 21-75, run once | Eligible trials we exclude 15.6% against 22.9% with v2 (paired -7.3 points, 95% CI -10.1 to -5.1). Excluded caught 70.8% against 75.6%. Shown as likely eligible 4.9% with both (95% CI 2.5% to 7.5%). 5.0 cents per patient | `results/2026-12-03/judge` |
+| Dec 3 | Ranking: 21 alternatives to MiniLM, chosen on dev patients 1-20, checked on 21-75 | MPNet on all 75: NDCG@10 0.655 against 0.620 for MiniLM (+0.034, 95% CI +0.001 to +0.066); eligible trials in the top 20, 12.0% against 11.1% (+1.0 points, +0.2 to +1.9), and below rank 100, 52.1% against 53.2%; the best keyword search scores 0.378. Now the app's and the evals' ranker: about 6 seconds a screen on a Mac's GPU, 15 on a laptop CPU | `results/2026-12-03/ranking` |
 | Dec 3 | Unknown when the fact is missing | 89.1% on the physicians' unknowns; 15 of 20 notes with one fact deleted (target 85%) | `results/2026-12-03/evals` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
 from the cached model answers, at no cost).
 
-Against the plan's targets: ranking and "excluded shown as likely eligible" meet them on dev
-data; cost (target under 40 cents) and time (under 2 minutes) do too. With prompt v3, now the
-default, the judge excludes 16% of the trials the experts call eligible on the 55 dev patients
-nobody had looked at (v2: 23%; target under 10%), which hides trials from the coordinator. On
-patients 1-20, 24 of the 35 that remain look like lenient TREC labels. Against physicians, the judge rarely rules a patient out wrongly but
-often says unknown where they decide, mostly on exclusions the note never mentions; it says
-unknown for 15 of 20 deleted facts (target 85%). Ranking is where most eligible trials are
-lost: only the top 20 of each patient's list are judged. The held-out 2022 test runs once, on
-Dec 9.
+Against the plan's targets: ranking meets its target on dev data, and so do cost (under 40
+cents) and time (under 2 minutes). "Excluded shown as likely eligible" meets it on the point
+estimate only: 4.9% on the 55 dev patients nobody had looked at, but the 95% interval runs to
+7.5% (target under 5%). With prompt v3, now the default, the judge excludes 16% of the trials
+the experts call eligible on those 55 patients (v2: 23%; target under 10%), which hides
+trials from the coordinator. On patients 1-20, 23 of the 35 that remain look like lenient
+TREC labels. Against physicians, the judge rarely rules a patient out wrongly but often says
+unknown where they decide, mostly on exclusions the note never mentions; it says unknown for
+15 of 20 deleted facts (target 85%). Ranking is where most eligible trials are lost: with
+MPNet, 52.1% of them rank below 100, and only each patient's top 20 is judged in the evals
+(15 in the app). The held-out 2022 test runs once, on Dec 9.
 
 ## What works today, and what does not yet
 
-- Works: the app end to end on live trials, reading the condition and place from the note,
-  with eight made-up example patients in a picker and one command that screens them all; a
-  replay of all eight with no network or key; the judge with prompt v3 (v2 still runs with `--prompt judge_v2`); the TREC 2021
-  evals for code rules, the judge and ranking; a log of every model call with its cost and
-  time, and a cost report; one command that scores the whole pipeline with the missed-patients
-  funnel, agreement with physicians and the missing-fact test, with a guard that lets the
-  held-out test run only once; pinned packages; 177 offline tests, run by GitHub on every push.
-- Not yet: the hand labels for the 30 review pairs (none in the repo yet); the held-out 2022
-  run.
+- Works: the app end to end on live trials. It reads the condition and place from the note,
+  searches every recruiting trial within the radius (up to 1,000) and judges the best 15.
+  Eight made-up example patients with full notes are in a picker; `python -m app --panel`
+  screens all eight in one command (Dec 3: 13 trials likely eligible for 6 of the 8, 8.5
+  cents and 19 seconds per patient on average), and `--replay` shows all eight with no
+  network or key. The judge with prompt v3 (v2 still runs with `--prompt judge_v2`). The
+  TREC 2021 evals for code rules, the judge and ranking, and one command that scores the
+  whole pipeline with the missed-patients funnel, agreement with physicians and the
+  missing-fact test, with a guard that lets the held-out test run only once. Batch Mode for
+  those evals (`evaluate --batch`): every model call at half price, and a stopped run picks
+  up its job instead of paying twice. A log of every model call with its cost and time, and
+  a cost report. Pinned packages; 190 offline tests (202 with the ranker), run by GitHub on
+  every push.
+- Not yet: the fixes from the panel run, being worked on now (answers cut off at the output
+  limit on trials with very many rules, exclusion headings the splitter misses, "at least
+  one of" lists); an eval run in Batch Mode (so far only a small live check, on Dec 3); the
+  hand labels for the 30 review pairs (450 rules in three sheets, none labeled yet); the
+  held-out 2022 run, on Dec 9.
 - `labels/jules_10_pairs_ai.csv` holds labels made by an AI model (Claude) for Jules's 10
   pairs, marked in every row. They are kept apart and are not hand labels.
 
