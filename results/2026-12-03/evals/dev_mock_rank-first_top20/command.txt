@@ -1,0 +1,2 @@
+python -m trialsieve evaluate --split dev --judge mock --order rank-first --out results/2026-12-03/evals/dev_mock_rank-first_top20
+# commit 3beb84aa5d2d20393cc3a039e3dc7263dde75329, 2026-12-02 11:06 PM EST
