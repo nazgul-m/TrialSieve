@@ -96,4 +96,5 @@ likely eligible.
 Real calls for this folder: 155, all prompt v2, on Dec 2 (ET). 30 for the hard-rules-first
 top 20 of patients 1-20 (10:50 PM, $0.077), 105 for the physician criteria (10:56 PM,
 $0.186), 20 for the missing-fact cases (11:04 PM, $0.012). Total $0.275, from the logged
-tokens at $0.30 per million in and $2.50 out. Everything else came from the cache.
+tokens at $0.30 per million in and $2.50 out. Everything else came from the cache. The
+logs of those first runs, with `"cached": false` on each real call, are in `real_calls/`.
