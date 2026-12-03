@@ -101,6 +101,10 @@ def client_variant(client, **settings):
             over["model"] = settings["model"]
         return _Variant(base, over)
     over.update({k: v for k, v in settings.items() if hasattr(base, k)})
+    if "model" in over:
+        # What one model's API refused, or a rate-limit pause, says nothing about another
+        # model: keep those apart (a shared one sent v2's calls without their thinking setting).
+        over.update({k: v for k, v in (("_dropped", set()), ("_pause_until", 0.0)) if hasattr(base, k)})
     return _Variant(base, over) if over else client
 
 
@@ -243,11 +247,14 @@ class LLMJudge:
         self.checker: LLMJudge | None = None
         if check:
             # TRIALSIEVE_CHECK_MODEL runs only the check step on another model (a stronger one
-            # costs little there: few rules per call, and only for trials that would be excluded).
+            # costs little there: few rules per call, and only for trials that would be excluded);
+            # TRIALSIEVE_CHECK_THINKING sets its thinking level.
             check_model = os.environ.get("TRIALSIEVE_CHECK_MODEL") or model
             settings = {"step": "check", "prompt_version": check}
             if check_model != model:
                 settings["model"] = check_model
+            if os.environ.get("TRIALSIEVE_CHECK_THINKING"):  # e.g. "low" where "minimal" is refused
+                settings["thinking_level"] = os.environ["TRIALSIEVE_CHECK_THINKING"]
             self.checker = LLMJudge(client_variant(given, **settings), check_model, check, _step="check")
             self.checker.traces = self.traces  # one log for both steps
             self.checker.name = f"model:{check_model}, checked"

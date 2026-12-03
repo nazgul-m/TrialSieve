@@ -261,3 +261,25 @@ def test_v3_under_the_evals_budget_wrapper_and_call_log(tmp_path):
     assert [(r["trace_id"], r["step"], r["prompt_version"]) for r in log.records] == [
         ("screen-1", "judge", "judge_v3"), ("screen-1", "check", "judge_v3_check")]
     assert metered.real_calls == 2 and metered.spent == pytest.approx(sum(r["cost_usd"] for r in log.records))
+
+
+def test_another_check_model_keeps_its_own_refusals(tmp_path, monkeypatch):
+    # Gemini 3.8 Flash refuses thinking level "minimal" (HTTP 400). The client then drops the
+    # thinking setting; that must not leak into the Flash-Lite client of the first step.
+    from trialsieve.gemini import GeminiClient
+
+    def transport(url, headers, body, timeout):
+        if "gemini-3.8-flash" in url and "thinkingConfig" in json.loads(body)["generationConfig"]:
+            return 400, b'{"error": {"message": "Thinking level MINIMAL is not supported for this model."}}', {}
+        reply = {"candidates": [{"content": {"parts": [{"text": '{"verdicts": []}'}]}, "finishReason": "STOP"}],
+                 "usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 2}}
+        return 200, json.dumps(reply).encode(), {}
+
+    client = GeminiClient(api_key="test-key", cache_dir=tmp_path, transport=transport, sleep=lambda s: None)
+    monkeypatch.setenv("TRIALSIEVE_CHECK_MODEL", "gemini-3.8-flash")
+    judge = LLMJudge(client, model=client.model, prompt_version="judge_v3")
+    judge.checker.client("a check prompt")
+    assert "thinkingConfig" in client.body("x")["generationConfig"]  # the first step is untouched
+    monkeypatch.setenv("TRIALSIEVE_CHECK_THINKING", "low")
+    low = LLMJudge(client, model=client.model, prompt_version="judge_v3").checker.client
+    assert low.body("x")["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
