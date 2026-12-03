@@ -48,7 +48,7 @@ from pathlib import Path
 from . import batch, ctgov, heldout, trec
 from .costs import PRICES_PER_MILLION, make_metered_judge, trace_cost
 from .hard_rules import run_hard_rules
-from .judge import TWO_STEP, LLMJudge, MockJudge
+from .judge import TWO_STEP, LLMJudge, MockJudge, answer_problem
 from .metrics import (PairResult, category_shares, mean_with_ci, ndcg_at_k, paired_with_ci, rate_with_ci,
                       screening_metrics)
 from .schema import Effect, Group, Label, effect
@@ -285,7 +285,7 @@ def run(a) -> dict:
         batch_report = batch.fill_cache(
             lambda collector: _collect_pass(collector, wanted, notes, ranking, keyword, trials, a),
             max_usd=a.max_usd, log_path=out / "batch_calls.jsonl", two_step=a.prompt in TWO_STEP,
-            tag=a.split, command=command, collector_kw={"prompt_version": a.prompt})
+            tag=a.split, command=command, collector_kw={"prompt_version": a.prompt}, check=answer_problem)
         if batch_report.leftover and not a.standard_fallback:
             if a.split == "test":
                 raise EvalError(f"{len(batch_report.leftover)} requests still have no answer, so the held-out run "
@@ -556,7 +556,8 @@ def summary_markdown(m: dict) -> str:
     b = ct.get("batch")
     if b:
         lines += [
-            f"Batch Mode, before this pass: {b['answered']:,} answers in {len(b['jobs'])} jobs ({b['failed']} failed "
+            f"Batch Mode, before this pass: {b['answered']:,} answers in {len(b['jobs'])} "
+            f"job{'s' if len(b['jobs']) != 1 else ''} ({b['failed']} failed "
             f"requests, {b['unanswered']} left without an answer), spent ${b['spent_usd']:.4f} "
             f"(${b['standard_price_usd']:.4f} at the standard price; estimate ${b['estimate_usd']:.4f}), "
             f"{b['wait_minutes']:.0f} minutes of waiting. This pass made "

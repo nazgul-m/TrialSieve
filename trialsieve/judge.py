@@ -384,6 +384,23 @@ class LLMJudge:
         return verdicts
 
 
+def answer_problem(text: str) -> str | None:
+    """Why a judge answer holds no verdict at all, or None when it holds one.
+
+    The judge never asks about zero rules, so a real answer has at least one verdict with a
+    rule id (each of the 2,923 cached answers on Dec 3, 2026 did). `evaluate --batch` keeps
+    an answer that fails this out of the cache: Batch Mode sent back {"verdicts": [null]}
+    for inline requests on Dec 3 (batch.py).
+    """
+    data = _first_json(text)
+    items = data.get("verdicts") if isinstance(data, dict) else data if isinstance(data, list) else None
+    if not isinstance(items, list):
+        return "no JSON list of verdicts"
+    if not any(isinstance(it, dict) and it.get("rule_id") for it in items):
+        return "no verdict with a rule id"
+    return None
+
+
 def criteria_for_prompt(trial: Trial, limit: int = 12000) -> str:
     """The trial's own eligibility text, compacted, so the model can see lists and cohorts.
 

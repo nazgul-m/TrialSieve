@@ -142,6 +142,20 @@ def use(monkeypatch, google):
     return google
 
 
+def sent(google):
+    """The requests of each job sent, in order: [[{"key", "request"}, ...], ...]."""
+    jobs = []
+    for c in google.creates:
+        cfg = c["batch"]["inputConfig"]
+        assert set(cfg) == {"fileName"}  # always a JSONL file, never inline (see batch.py)
+        jobs.append([json.loads(x) for x in google.files[cfg["fileName"]].decode().splitlines()])
+    return jobs
+
+
+def prompt_of(row):
+    return row["request"]["contents"][0]["parts"][0]["text"]
+
+
 def evaluate(d, out, *extra, split="dev"):
     cli.main(["evaluate", "--split", split, "--trec-dir", str(d), "--ranking", str(d / "rank.csv"),
               "--keyword-ranking", str(d / "rank.csv"), "--cache", str(d / "no_cache"), "--offline",
@@ -156,8 +170,8 @@ def records(path):
 def test_batch_gives_the_standard_runs_results_caches_and_keys(env, make_split, monkeypatch):
     d = make_split(env / "split", prefix="trec-2021")
     # The standard run: one call at a time, through the fake model.
-    sent = []
-    monkeypatch.setattr(gemini, "_urllib_transport", standard_transport(sent))
+    standard = []
+    monkeypatch.setattr(gemini, "_urllib_transport", standard_transport(standard))
     std = evaluate(d, env / "std", "--max-usd", "1")
     std_cache = {p.name: p.read_bytes() for p in (env / "model_cache").glob("*.json")}
 
@@ -169,11 +183,9 @@ def test_batch_gives_the_standard_runs_results_caches_and_keys(env, make_split, 
     bat = evaluate(d, out, "--batch", "--max-usd", "1")
 
     # Two rounds: every v2 request first, then the v3 checks its answers call for.
-    assert [len(c["batch"]["inputConfig"]["requests"]["requests"]) for c in google.creates] == [6, 3]
-    sent_bodies = sorted(json.dumps(b, sort_keys=True) for b in sent)
-    batch_bodies = sorted(json.dumps(r["request"], sort_keys=True) for c in google.creates
-                          for r in c["batch"]["inputConfig"]["requests"]["requests"])
-    assert batch_bodies == sent_bodies  # exactly the requests the standard run sent
+    assert [len(job) for job in sent(google)] == [6, 3]
+    batch_bodies = sorted(json.dumps(r["request"], sort_keys=True) for job in sent(google) for r in job)
+    assert batch_bodies == sorted(json.dumps(b, sort_keys=True) for b in standard)  # the standard run's requests
     # The cache: the same keys and the same bytes (cut-off and blocked answers are not cached either way).
     bat_cache = {p.name: p.read_bytes() for p in (env / "batch_cache").glob("*.json")}
     assert bat_cache == std_cache and len(bat_cache) == 6
@@ -204,7 +216,7 @@ def test_batch_gives_the_standard_runs_results_caches_and_keys(env, make_split, 
     # Rerunning the same command asks again only for the 3 answers the cache does not keep, as a
     # standard rerun would call them again.
     evaluate(d, out, "--batch", "--max-usd", "1")
-    assert len(google.creates) == 3 and len(google.creates[2]["batch"]["inputConfig"]["requests"]["requests"]) == 3
+    assert [len(job) for job in sent(google)] == [6, 3, 3]
 
 
 def test_a_stopped_run_picks_up_its_job_instead_of_sending_it_again(env, make_split, monkeypatch):
@@ -234,11 +246,9 @@ def test_a_failed_request_is_sent_once_more_then_reported(env, make_split, monke
     always = lambda body: "Trial NCT00000011" in json.dumps(body) and "58-year-old" in json.dumps(body)  # noqa: E731
     google = use(monkeypatch, FakeGoogle(fail=always))
     m = evaluate(d, env / "r", "--batch", "--max-usd", "1")
-    sizes = [len(c["batch"]["inputConfig"]["requests"]["requests"]) for c in google.creates]
-    assert sizes == [6, 3]  # round 2: the 2 checks the answered v2 calls need, and the one retry
-    retried = [r for r in google.creates[1]["batch"]["inputConfig"]["requests"]["requests"]
-               if "Rules to judge:" not in r["request"]["contents"][0]["parts"][0]["text"]]
-    assert len(retried) == 1  # sent once more, not a third time
+    jobs = sent(google)
+    assert [len(job) for job in jobs] == [6, 3]  # round 2: the 2 checks the answered v2 calls need, and the one retry
+    assert len([r for r in jobs[1] if "Rules to judge:" not in prompt_of(r)]) == 1  # once more, not a third time
     b, ct = m["cost_and_time"]["batch"], m["cost_and_time"]
     assert b["failed"] == 2 and b["unanswered"] == 1
     assert ct["budget"]["real_calls"] == 0 and ct["budget"]["refused_calls"] == 1  # no standard call
@@ -248,10 +258,10 @@ def test_a_failed_request_is_sent_once_more_then_reported(env, make_split, monke
             and r["error_code"] == "batch_13"] == [("error", "batch_13", 1), ("error", "batch_13", 2)]
 
     # Allowed, the leftover is made as one standard call, within the budget.
-    sent = []
-    monkeypatch.setattr(gemini, "_urllib_transport", standard_transport(sent))
+    standard = []
+    monkeypatch.setattr(gemini, "_urllib_transport", standard_transport(standard))
     m = evaluate(d, env / "r2", "--batch", "--max-usd", "1", "--standard-fallback")
-    assert len(sent) >= 1 and m["cost_and_time"]["budget"]["real_calls"] == len(sent)
+    assert len(standard) >= 1 and m["cost_and_time"]["budget"]["real_calls"] == len(standard)
     assert m["cost_and_time"]["budget"]["refused_calls"] == 0
 
 
@@ -302,25 +312,47 @@ def test_the_held_out_run_is_recorded_only_by_the_scoring_pass(env, make_split, 
     assert events == []
 
 
-def test_requests_have_the_documented_shape_inline_and_as_a_file():
+def test_requests_go_as_a_jsonl_file_in_the_documented_shape():
     google = FakeGoogle()
     api = batch.BatchAPI("test-key", transport=google, sleep=lambda s: None)
     body = {"contents": [{"role": "user", "parts": [{"text": "Trial NCT00000011 Rules: x"}]}],
-            "generationConfig": {"responseMimeType": "application/json"}}
-    op, source, _ = api.create(MODEL, "trialsieve-test", [("k1", body), ("k2", body)])
-    req = google.creates[0]["batch"]
-    assert source == "inline" and req["displayName"] == "trialsieve-test"
-    assert req["inputConfig"]["requests"]["requests"][0] == {"request": body, "metadata": {"key": "k1"}}
-    assert google.calls[0] == ("POST", f"{gemini.API_BASE}/models/{MODEL}:batchGenerateContent")
+            "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": gemini.VERDICTS_SCHEMA}}
+    op, source, size = api.create(MODEL, "trialsieve-test", [("k1", body), ("k2", body)])
+    root = gemini.API_BASE.rsplit("/", 1)[0]
+    assert [c[1] for c in google.calls] == [f"{root}/upload/v1beta/files", f"{root}/upload/s1",
+                                            f"{gemini.API_BASE}/models/{MODEL}:batchGenerateContent"]
+    assert google.creates == [{"batch": {"displayName": "trialsieve-test", "inputConfig": {"fileName": "files/in1"}}}]
+    rows = [json.loads(x) for x in google.files["files/in1"].decode().splitlines()]
+    assert rows == [{"key": "k1", "request": body}, {"key": "k2", "request": body}]  # the body as is, schema and all
+    assert source == "files/in1" and size == len(google.files["files/in1"])
     assert op["name"] == "batches/job1" and batch.job_state(op) == "RUNNING"
-
-    op, source, _ = api.create(MODEL, "trialsieve-test-2", [("k3", body)], inline_limit=0)
-    assert source == "files/in1" and google.creates[1]["batch"]["inputConfig"] == {"fileName": "files/in1"}
-    assert [json.loads(x) for x in google.files["files/in1"].decode().splitlines()] == [{"key": "k3", "request": body}]
     done = api.get(op["name"])
-    assert batch.job_state(done) == "SUCCEEDED"
-    got = batch.job_results(done, ["k3"], api.download)
-    assert set(got) == {"k3"} and got["k3"]["response"]["candidates"]
+    assert batch.job_state(done) == "SUCCEEDED" and batch.job_output(done) == (None, "files/out-job1")
+    got = batch.job_results(done, ["k1", "k2"], api.download)
+    assert set(got) == {"k1", "k2"} and got["k1"]["response"]["candidates"]
+
+
+def test_an_answer_with_no_verdict_is_not_cached_and_goes_again(env, make_split, monkeypatch):
+    # Dec 3, 2026: inline batch requests came back as {"verdicts": [null]}. Should a file ever
+    # do the same, the answer is kept out of the cache and sent once more.
+    d = make_split(env / "split", prefix="trec-2021")
+    seen = set()
+
+    def first_time_broken(body):
+        key = json.dumps(body, sort_keys=True)
+        if key not in seen and "Rules to judge:" not in json.dumps(body):
+            seen.add(key)
+            return response('{"verdicts": [null]}', "x")
+        return answer(body)
+
+    google = use(monkeypatch, FakeGoogle(answer=first_time_broken))
+    m = evaluate(d, env / "r", "--batch", "--max-usd", "1")
+    assert [len(job) for job in sent(google)] == [6, 6, 3]  # the 6 again, then the checks their answers need
+    bad = [r for r in records(env / "r" / "batch_calls.jsonl") if r["error_code"] == "bad_answer"]
+    assert len(bad) == 6 and all(r["outcome"] == "incomplete" and r["cost_usd"] > 0 for r in bad)  # billed
+    for path in (env / "model_cache").glob("*.json"):
+        assert "null" not in json.loads(path.read_text())["text"]
+    assert m["cost_and_time"]["batch"]["unanswered"] == 0 and m["cost_and_time"]["budget"]["real_calls"] == 0
 
 
 def test_reading_jobs_accepts_each_shape_the_docs_show():

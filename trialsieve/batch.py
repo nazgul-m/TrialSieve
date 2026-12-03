@@ -12,10 +12,11 @@ It works in rounds:
    the answers already in the cache), output tokens from the cache's average answer for
    that step. A round whose estimate would take the run above --max-usd is not sent;
    without --max-usd the estimate is printed and nothing is sent.
-3. Submit. One batch job per model and round: inline when under 20 MB, else a JSONL file
-   sent through the Files API. The job's name goes in a small state file in
-   data/batch_jobs/, so running the same command again picks the job up instead of
-   paying for it twice.
+3. Submit. One batch job per model and round, as a JSONL file sent through the Files API
+   (never inline: on Dec 3, 2026 inline requests lost the nested answer schema and came
+   back as {"verdicts": [null]}, while the same requests in a file came back right). The
+   job's name goes in a small state file in data/batch_jobs/, so running the same command
+   again picks the job up instead of paying for it twice.
 4. Wait. Poll with backoff, printing the state, the counts and the minutes waited.
    Google's target is 24 hours and most jobs take minutes; a job not done in 48 hours
    expires. Ctrl-C stops the waiting, not the job.
@@ -50,10 +51,9 @@ from typing import Callable
 
 from . import calllog, gemini, heldout
 from .gemini import (API_BASE, DEFAULT_MODEL, REPO_ROOT, RETRY_STATUS, GeminiClient, ModelError, Reply,
-                     _error_message, _retry_delay, reply_from_response, write_cache)
+                     _error_message, _retry_delay, cacheable, reply_from_response, write_cache)
 
 STATE_DIR = REPO_ROOT / "data" / "batch_jobs"  # one small JSON per job sent; git ignores it
-INLINE_LIMIT = 18_000_000  # bytes; Google takes inline batches up to 20 MB (TRIALSIEVE_BATCH_INLINE_MAX overrides)
 MAX_TRIES = 2  # a request goes in at most two jobs per run: the first and one retry
 MAX_ROUNDS = 8  # collect passes per run, a hard stop
 MAX_WAIT_S = 48 * 3600 + 15 * 60  # Google expires a job after 48 hours
@@ -70,6 +70,10 @@ DEFAULT_CHECK_RATE = 0.5
 
 
 _sleep, _clock = time.sleep, time.time  # the waiting; tests swap them
+
+
+def _say(message: str) -> None:
+    print(message, flush=True)  # progress shows at once, even in a log file
 
 
 class BatchError(RuntimeError):
@@ -318,19 +322,18 @@ class BatchAPI:
     def download(self, file_name: str) -> bytes:
         return self._call("GET", f"{self.download_base}/{file_name}:download?alt=media", timeout=900)[1]
 
-    def create(self, model: str, display_name: str, requests: list[tuple[str, dict]],
-               inline_limit: int = INLINE_LIMIT) -> tuple[dict, str, int]:
-        """Send one batch job. Returns (the operation Google sent back, "inline" or the input
-        file's name, the bytes sent)."""
-        inline = {"batch": {"displayName": display_name, "inputConfig": {"requests": {"requests": [
-            {"request": body, "metadata": {"key": key}} for key, body in requests]}}}}
-        payload = json.dumps(inline).encode()
-        source, size = "inline", len(payload)
-        if size > inline_limit:
-            lines = "".join(json.dumps({"key": key, "request": body}) + "\n" for key, body in requests).encode()
-            source, size = self.upload(lines, display_name), len(lines)
-            payload = json.dumps({"batch": {"displayName": display_name,
-                                            "inputConfig": {"fileName": source}}}).encode()
+    def create(self, model: str, display_name: str, requests: list[tuple[str, dict]]) -> tuple[dict, str, int]:
+        """Send one batch job: the requests as a JSONL file ({"key", "request"} per line), then
+        the job. Returns (the operation Google sent back, the input file's name, its bytes).
+
+        Never inline: on Dec 3, 2026 inline requests lost the nested part of
+        responseJsonSchema (the answers came back as {"verdicts": [null]}, or as a flat list
+        of strings without the thinking setting), while the same requests in a file, and as
+        standard calls, came back right.
+        """
+        lines = "".join(json.dumps({"key": key, "request": body}) + "\n" for key, body in requests).encode()
+        source, size = self.upload(lines, display_name), len(lines)
+        payload = json.dumps({"batch": {"displayName": display_name, "inputConfig": {"fileName": source}}}).encode()
         url = f"{self.base}/models/{model}:batchGenerateContent"
         for attempt in range(1, 5):
             try:
@@ -433,7 +436,7 @@ class Job:
     keys: list[str]  # cache keys, in request order
     meta: dict  # key -> [step, prompt_version, patient_id], for the call log
     created_utc: str
-    source: str  # "inline" or the input file's name
+    source: str  # the input file's name ("found": picked up by its display name)
     estimate_usd: float
     command: str = ""
     status: str = "submitted"  # until every answer is written; then "collected"
@@ -489,6 +492,10 @@ def _utc(ts: str | None) -> float | None:
         return None
 
 
+def _n(count: int, word: str) -> str:
+    return f"{count:,} {word}{'s' if count != 1 else ''}"
+
+
 def _et_clock() -> str:
     """The time of day in New York, e.g. "12:07 PM EST"."""
     return heldout.now_et().split(" ", 1)[-1]
@@ -526,11 +533,13 @@ class BatchRun:
 
     def __init__(self, collect: Callable[[Collector], None], *, max_usd: float | None, log_path: str | Path,
                  two_step: bool = False, tag: str = "", command: str = "", api: BatchAPI | None = None,
+                 check: Callable[[str], str | None] | None = None,
                  collector_kw: dict | None = None, state_dir: str | Path | None = None,
-                 cache_dir: str | Path | None = None, inline_limit: int | None = None,
+                 cache_dir: str | Path | None = None,
                  sleep: Callable[[float], None] | None = None, clock: Callable[[], float] | None = None,
-                 say: Callable[[str], None] = print):
+                 say: Callable[[str], None] | None = None):
         self.collect = collect
+        self.check = check  # why a complete answer is unusable (judge.answer_problem), or None
         self.max_usd = max_usd
         self.log_path = Path(log_path)
         self.two_step = two_step
@@ -540,9 +549,7 @@ class BatchRun:
         self.state_dir = Path(state_dir or STATE_DIR)
         self.cache_dir = Path(cache_dir or gemini.DEFAULT_CACHE)
         self.collector_kw = {"cache_dir": self.cache_dir, **(collector_kw or {})}
-        self.inline_limit = inline_limit if inline_limit is not None else int(
-            os.environ.get("TRIALSIEVE_BATCH_INLINE_MAX") or INLINE_LIMIT)
-        self.sleep, self.clock, self.say = sleep or _sleep, clock or _clock, say
+        self.sleep, self.clock, self.say = sleep or _sleep, clock or _clock, say or _say
         self.report = Report(log=str(self.log_path))
         self.tries: Counter = Counter()
         self.traces: dict = {}  # patient -> trace id in the batch call log
@@ -602,12 +609,13 @@ class BatchRun:
         est = estimate(todo, seen, check_model)
         steps = Counter(p.step for p in todo)
         retries = sum(1 for p in todo if self.tries[p.key])
-        self.say(f"Batch round {round_no}: {est.requests:,} requests ("
+        self.say(f"Batch round {round_no}: {_n(est.requests, 'request')} ("
                  + ", ".join(f"{s} {n:,}" for s, n in sorted(steps.items()))
                  + (f"; {retries} of them retries" if retries else "")
                  + f"), about {est.input_tokens:,} tokens in and {est.output_tokens:,} out: about ${est.usd:.4f} "
                  f"in Batch Mode (${est.standard_usd:.4f} standard)."
-                 + (f" After it, about {est.checks:,} check calls, about ${est.checks_usd:.4f}." if est.checks else ""))
+                 + (f" After it, about {est.checks:,} check call{'s' if est.checks != 1 else ''}, about "
+                    f"${est.checks_usd:.4f}." if est.checks else ""))
         budget = "" if self.max_usd is None else f"; --max-usd {self.max_usd:.2f}"
         self.say(f"  Spent so far in this run ${r.spent_usd:.4f}{budget}.")
         if self.max_usd is None:
@@ -643,7 +651,7 @@ class BatchRun:
         if found:
             source, size = "found", 0
         else:
-            op, source, size = api.create(model, display, [(p.key, p.body) for p in group], self.inline_limit)
+            op, source, size = api.create(model, display, [(p.key, p.body) for p in group])
         name = op.get("name") or (op.get("metadata") or {}).get("name")
         if not name:
             raise BatchError(f"Google sent no job name: {json.dumps(op)[:300]}")
@@ -656,8 +664,8 @@ class BatchRun:
             self.say(f"  {name} is already at Google with these requests (sent by a run that stopped); "
                      f"picking it up ({path}).")
         else:
-            how = f"inline, {size / 1e6:.1f} MB" if source == "inline" else f"file {source}, {size / 1e6:.1f} MB"
-            self.say(f"  Sent {name} at {_et_clock()}: {len(keys):,} requests, {how}. If this stops, run the "
+            mb = f"{size / 1e6:.1f} MB" if size >= 100_000 else f"{size / 1e3:.0f} KB"
+            self.say(f"  Sent {name} at {_et_clock()}: {_n(len(keys), 'request')} in {source} ({mb}). If this stops, run the "
                      f"same command again to pick it up ({path}).")
         return job
 
@@ -735,16 +743,22 @@ class BatchRun:
                                                    error=str(e), **common))
                 answered += 1
                 continue
-            complete = write_cache(self.cache_dir, key, reply)
-            if not complete:  # cut off: not cached, as with a standard call; the scoring pass gets it as is
-                r.held[key] = reply
-            finish = (reply.finish_reason or "").lower()
-            rec = calllog.record(model=reply.model or job.model, input_tokens=reply.input_tokens,
-                                 output_tokens=reply.output_tokens, thinking_tokens=reply.thinking_tokens,
-                                 outcome="ok" if complete else "incomplete",
-                                 error_code=None if complete else f"finish_{finish}", **common)
+            tokens = dict(model=reply.model or job.model, input_tokens=reply.input_tokens,
+                          output_tokens=reply.output_tokens, thinking_tokens=reply.thinking_tokens)
+            problem = self.check(reply.text) if self.check and cacheable(reply) else None
+            if problem:  # billed, but no answer: never cached; sent once more like a failure
+                rec = calllog.record(outcome="incomplete", error_code="bad_answer", error=problem, **tokens, **common)
+                failed += 1
+                again += attempt < MAX_TRIES
+            else:
+                complete = write_cache(self.cache_dir, key, reply)
+                if not complete:  # cut off: not cached, as with a standard call; the scoring pass gets it as is
+                    r.held[key] = reply
+                finish = (reply.finish_reason or "").lower()
+                rec = calllog.record(outcome="ok" if complete else "incomplete",
+                                     error_code=None if complete else f"finish_{finish}", **tokens, **common)
+                answered += 1
             self.call_log.write(rec)
-            answered += 1
             spent += rec["cost_usd"] or 0.0
             standard += calllog.list_cost(rec) or 0.0
         job.status, job.answered, job.failed, job.spent_usd = "collected", answered, failed, round(spent, 6)
