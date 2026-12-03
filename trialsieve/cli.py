@@ -384,13 +384,26 @@ def cmd_check_model(a: argparse.Namespace) -> None:
 
 
 def cmd_agree(a: argparse.Namespace) -> None:
-    """Score a judge against filled label sheets: rule by rule, plus where they disagree."""
+    """Score a judge against filled label sheets or physicians' labels: rule by rule, plus where they disagree."""
     import csv
 
     from .metrics import rule_agreement
     from .quotes import enforce_quotes
     from .schema import Label
 
+    if a.source == "trialgpt":
+        from . import physician_agreement
+
+        if a.labels:
+            sys.exit("--source trialgpt uses TrialGPT's physician labels; leave out --labels")
+        a.out = a.out if a.out != "results/agree" else "results/agree_trialgpt"
+        try:
+            physician_agreement.run(a)
+        except ModelError as e:
+            sys.exit(str(e))
+        return
+    if not a.labels:
+        sys.exit("--labels FILE ... is needed (or --source trialgpt)")
     gold: dict[tuple[str, str, str], Label] = {}
     sheet_rows: dict[tuple[str, str, str], dict] = {}
     pairs: list[tuple[str, str]] = []
@@ -590,11 +603,19 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--model", help="model ID (default: TRIALSIEVE_MODEL or the built-in default)")
     s.set_defaults(fn=cmd_check_model)
 
-    s = sub.add_parser("agree", help="score a judge against filled label sheets, rule by rule")
-    s.add_argument("--labels", nargs="+", required=True, help="filled label sheets (CSV)")
+    s = sub.add_parser("agree", help="score a judge rule by rule: against our label sheets or physicians' labels")
+    s.add_argument("--source", choices=["labels", "trialgpt"], default="labels",
+                   help="labels: our filled sheets (--labels); trialgpt: TrialGPT's physician annotations")
+    s.add_argument("--labels", nargs="+", help="filled label sheets (CSV), for --source labels")
+    s.add_argument("--annotations", default="data/shared/trialgpt_criterion_annotations.jsonl",
+                   help="--source trialgpt: the rows (downloaded from Hugging Face if missing)")
+    s.add_argument("--max-pairs", type=int, help="--source trialgpt: only the first N patient-trial pairs")
     s.add_argument("--judge", choices=["mock", "gemini"], default="gemini")
     s.add_argument("--prompt", default="judge_v2")
     s.add_argument("--no-cache", action="store_true")
+    s.add_argument("--cache-only", action="store_true", help="--source trialgpt: model cache only, no API call")
+    s.add_argument("--max-usd", type=float, help="--source trialgpt: stop calling the model at this spend")
+    s.add_argument("--boot", type=int, default=1000)
     s.add_argument("--trec-dir", default="data/trec_2021")
     s.add_argument("--cache", default="data/ctgov_cache")
     s.add_argument("--out", default="results/agree")
