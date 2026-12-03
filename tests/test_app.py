@@ -178,3 +178,79 @@ def test_app_ranks_with_mpnet_when_its_model_loads(monkeypatch):
     chosen = ranker.default_ranker()
     assert isinstance(chosen, ranker.MPNetRanker) and chosen.name == "embeddings-mpnet"
     assert evaluate.DEFAULT_RANKING.format(year=2021) == f"data/shared/rankings/trec2021_{chosen.TAG}.csv"
+
+
+# --- reading every page of the search ------------------------------------------
+
+def paged_answers(total: int, far_every: int = 0):
+    """A fake ClinicalTrials.gov: `total` trials in pages of 200, nearest last; every `far_every`-th is
+    200 miles away. Returns (fetch, asked)."""
+    asked: list[dict] = []
+
+    def fetch(url: str, *args, **kwargs) -> dict:
+        import urllib.parse
+
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        asked.append(query)
+        start = int(query.get("pageToken") or 0)
+        rows = []
+        for n in range(start, min(start + int(query["pageSize"]), total)):
+            far = far_every and n % far_every == 0
+            lat = 40.6669 + (3.0 if far else 0.0001 * (total - n))  # within about 10 miles
+            rows.append({"protocolSection": {
+                "identificationModule": {"nctId": f"NCT{n:08d}"},
+                "contactsLocationsModule": {"locations": [{"facility": "Site", "geoPoint": {"lat": lat, "lon": -73.9828}}]}}})
+        answer = {"studies": rows}
+        if start + int(query["pageSize"]) < total:
+            answer["nextPageToken"] = str(start + int(query["pageSize"]))
+        if query.get("countTotal") == "true":
+            answer["totalCount"] = total
+        return answer
+
+    return fetch, asked
+
+
+def test_the_search_reads_every_page_not_only_the_first_200(monkeypatch):
+    """Dec 3: 272 breast cancer trials were recruiting within 50 miles of Brooklyn; one page held 200."""
+    import app.search as search
+
+    fetch, asked = paged_answers(450, far_every=10)
+    monkeypatch.setattr(search, "_get", fetch)
+    found = search.search_near("breast cancer", 40.6669, -73.9828, radius_miles=50)
+    assert len(found) == 405  # 45 of the 450 are 200 miles away: dropped in code
+    assert (found.total, found.pages, found.capped) == (450, 3, False)
+    assert [q.get("pageToken") for q in asked] == [None, "200", "400"]
+    assert [q.get("countTotal") for q in asked] == ["true", None, None]  # the total is asked for once
+    assert all(q["pageSize"] == "200" and q["filter.overallStatus"] == "RECRUITING" for q in asked)
+    assert [c.miles for c in found] == sorted(c.miles for c in found)
+
+
+def test_the_cap_stops_the_search_and_says_trials_were_left(monkeypatch):
+    import app.search as search
+
+    fetch, asked = paged_answers(1500)
+    monkeypatch.setattr(search, "_get", fetch)
+    found = search.search_near("cancer", 40.6669, -73.9828, radius_miles=50, limit=300)
+    assert (len(found), found.total, found.pages, found.capped) == (300, 1500, 2, True)
+    assert len(asked) == 2  # no third page once the cap is reached
+    found = search.search_near("cancer", 40.6669, -73.9828, radius_miles=50)  # the app's cap, 1,000
+    assert (len(found), found.pages, found.capped) == (search.SEARCH_CAP, 5, True)
+
+
+def test_a_screen_says_how_the_search_went_and_in_which_order_it_judged(monkeypatch):
+    import app.pipeline as pipeline
+    from app.search import Found
+
+    trials = [Trial(nct_id=f"NCT0000000{i}", title="A trial", status="RECRUITING", sex="ALL") for i in range(1, 4)]
+    found = Found([Candidate(t, "Site", "Brooklyn", "NY", float(i)) for i, t in enumerate(trials)],
+                  total=1234, pages=5, capped=True)
+    monkeypatch.setattr(pipeline, "find_place", lambda text: Place("11215", "Brooklyn", "NY", 40.67, -73.98))
+    monkeypatch.setattr(pipeline, "search_near", lambda *a, **k: found)
+    result = pipeline.screen("A 45-year-old woman with breast cancer.", "breast cancer", "11215", top_k=2,
+                             ranker=NearestFirst())
+    assert (result.search_total, result.search_pages, result.search_capped) == (1234, 5, True)
+    assert result.ranked == ["NCT00000001", "NCT00000002"] and result.rank_of()["NCT00000002"] == 2
+    assert set(result.timings) >= {"search", "rank", "judge"}
+    assert "The search stopped at 3 of the 1234 trials it matched." in result.stats_line()
+    again = pipeline.Result.from_dict(result.to_dict())
+    assert (again.ranked, again.search_total, again.timings) == (result.ranked, 1234, result.timings)

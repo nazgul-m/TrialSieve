@@ -128,3 +128,51 @@ def test_the_evals_mpnet_ranking_is_the_apps_order(tmp_path, make_split):
         app = MPNetRanker(model=TextHashModel()).rank(
             notes[pid], [Candidate(records[n], "", "", "", 0.0) for n in ncts], top_k=len(ncts))
         assert [n for n, _ in got[pid]] == [c.trial.nct_id for c in app]
+
+
+# --- trial embeddings kept on disk (the app's ranker since the search reads every page) --------
+
+class CountingModel(TextHashModel):
+    def __init__(self):
+        self.calls: list[list[str]] = []
+
+    def encode(self, texts, **kwargs):
+        self.calls.append(list(texts))
+        return super().encode(texts, **kwargs)
+
+
+def test_each_trial_is_embedded_once_until_it_changes(tmp_path):
+    note = "Patient with lung cancer"
+    found = [candidate("NCT001", "Breast cancer trial"), candidate("NCT002", "Lung cancer trial"),
+             candidate("NCT003", "Colon cancer trial")]
+    model = CountingModel()
+    first = EmbeddingRanker(model=model, cache_dir=tmp_path).rank(note, found)
+    assert len(model.calls[0]) == 3  # the trials, then the note
+    assert len(list((tmp_path / EmbeddingRanker.MODEL_NAME.replace("/", "--")).glob("*.npy"))) == 3
+
+    model.calls.clear()
+    again = EmbeddingRanker(model=model, cache_dir=tmp_path)  # a new start: only the disk is shared
+    assert again.rank(note, found) == first
+    assert model.calls == [[note]] and again.last["from_cache"] == 3 and again.last["embedded"] == 0
+
+    found[1].trial.last_update = "2026-12-01"  # updated on ClinicalTrials.gov: embedded again
+    model.calls.clear()
+    assert again.rank(note, found) == first
+    assert model.calls[0] == [EmbeddingRanker.trial_text(found[1])]
+    assert (again.last["embedded"], again.last["from_cache"]) == (1, 2)
+
+
+def test_without_a_cache_folder_nothing_is_written(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    ranker = EmbeddingRanker(model=CountingModel())
+    ranker.rank("Lung cancer", [candidate("NCT001", "Lung cancer trial")])
+    assert list(tmp_path.iterdir()) == [] and ranker.last["embedded"] == 1
+
+
+def test_the_app_ranker_keeps_its_embeddings_in_data(monkeypatch):
+    import app.ranker as ranker
+
+    monkeypatch.setattr(ranker.importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setattr(ranker.MPNetRanker, "model", property(lambda self: object()))  # no download
+    assert ranker.default_ranker().cache_dir == ranker.EMBED_CACHE
+    assert ranker.EMBED_CACHE.parts[-2:] == ("data", "embedding_cache")

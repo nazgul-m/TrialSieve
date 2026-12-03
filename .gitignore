@@ -14,5 +14,7 @@ data/zip_cache.json
 data/model_cache/
 # Gemini Batch Mode jobs sent by evaluate --batch (a rerun picks them up from here)
 data/batch_jobs/
+# The app ranker's trial embeddings (app/ranker.py), remade when missing
+data/embedding_cache/
 # The app's per-call log of model calls (python -m trialsieve cost-report reads it)
 logs/

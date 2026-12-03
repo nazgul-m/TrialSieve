@@ -2,7 +2,8 @@
 
 The screen a coordinator uses: paste a de-identified patient summary, check the condition
 and place read from it, and get trials recruiting near that patient in three groups, with
-the quote behind every rule. Every model call is logged with its cost and time.
+the quote behind every rule. Every model call is logged with its cost and time. Eight
+made-up example patients, with full referral notes, are one click away in a picker.
 
 ## Set up from a clean clone
 
@@ -41,12 +42,43 @@ top of each remakes it exactly from `pyproject.toml`.
 ```bash
 .venv/bin/python -m app                  # then open http://127.0.0.1:8000
 .venv/bin/python -m app --judge mock     # no model calls, even with a key
-.venv/bin/python -m app --replay         # the recorded demo patient: no network, no key
+.venv/bin/python -m app --replay         # the eight recorded example patients: no network, no key
+.venv/bin/python -m app --panel          # screen all eight live, print a table, record each one
 ```
 
 On start the server loads the ranker's model (MPNet: about 4 seconds on an M5 Pro with
 torch's import, 438 MB to download the first time) and prints which ranker and judge it
 uses and where it logs model calls.
+
+## The example patients
+
+`examples.json` holds eight made-up patients, each a full referral or consult note of 386 to
+472 words, the way a coordinator receives one: age and sex, diagnosis and date, stage and
+markers, treatment by line with dates and response, current status, recent labs and tests
+with dates, other conditions, medicines, allergies, the usual pertinent negatives (hepatitis
+and HIV tests before chemotherapy, pregnancy status, brain MRI in metastatic cancer),
+smoking, and the city, state and ZIP code.
+
+| Picker title | Searched for (as Gemini read it) | Recruiting trials within 50 miles, Dec 3 |
+|---|---|---|
+| Breast cancer, HER2-positive, Brooklyn NY | breast cancer | 272 |
+| Lung cancer, EGFR-mutant, after osimertinib, Los Angeles CA | non-small cell lung cancer | 205 |
+| Colorectal cancer, metastatic, KRAS G12D, Houston TX | colorectal cancer | 154 |
+| Type 2 diabetes with obesity and kidney disease, Washington DC | type 2 diabetes | 55 |
+| Heart failure, reduced ejection fraction, Chicago IL | heart failure | 53 |
+| Early Alzheimer's disease, Miami FL | Alzheimer disease | 38 |
+| Rheumatoid arthritis, active on methotrexate, Dallas TX | rheumatoid arthritis | 21 |
+| Depression, treatment-resistant, Boston MA | major depressive disorder | 58 |
+
+They were written on Dec 3 from clinical knowledge, before any live screen and without
+reading any trial's criteria, and describe no real person (no names, record numbers or
+birthdates). A note is never edited to make a trial pass. If a note has a clinical mistake,
+fix it, screen that patient again (`--panel --only <id>`) and say so in the results.
+
+The page says they are made up ("Example patients (made up)"). Choosing one in the picker
+fills the note and reads the condition and place from it, as pasting a note does; without
+JavaScript, the Use button reloads the page with the note read. The old five-sentence note
+is gone from the page: it left so many rules open that no trial reached likely eligible.
 
 ## A screen, step by step
 
@@ -55,12 +87,13 @@ pasted note
   -> extract.py   condition, and ZIP code or city, read from the note (Gemini, or rules)
                   -> the coordinator checks both fields, then presses Screen
   -> geo.py       ZIP or city to coordinates (Zippopotam.us, cached in data/zip_cache.json)
-  -> search.py    ClinicalTrials.gov v2: condition + RECRUITING + radius,
-                  then distance to every listed site measured in code (up to 200)
+  -> search.py    ClinicalTrials.gov v2: condition + RECRUITING + radius, every page of
+                  200 up to 1,000 trials, then distance to every listed site measured in code
   -> pipeline.py  the code rules drop trials the patient's age or sex, or the
                   trial's status, rules out (no model); the page says how many
   -> ranker.py    Nazgul's embedding ranker, with MPNet since Dec 4, keeps the
-                  best top_k ("Max trials to screen") of the rest; nearest-first
+                  best top_k ("Max trials to screen", 15 by default) of the rest; each
+                  trial's embedding is kept in data/embedding_cache/; nearest-first
                   when sentence-transformers is missing
   -> trialsieve   Jules's hard rules, rule splitting, judging, quote checking
   -> serve.py     three groups, evidence per rule, the screen's time, model calls
@@ -106,28 +139,89 @@ from before Dec 3 have no screen IDs; the report splits them by patient with the
 metrics file. On the Nov 28 logs it gives the published costs: $0.56 and $0.45 for prompt
 v2 on patients 1-10 and 11-20, a median of 5.0 and 4.3 cents per patient.
 
-## Demo Day: the replay
+## A clinic morning: the panel
 
-If the Wi-Fi or the model fails, `python -m app --replay` serves the recorded demo patient
-with no network and no key. Every page says REPLAY, with the time of the recording in ET,
-and the numbers say "recorded". The recording is `recordings/demo_patient.json`: the note,
-what was read from it, and the whole result (every rule, verdict and quote, the
-worksheet, and the screen's model calls). Replay shows exactly that and runs nothing, so
-a later prompt change cannot break it. Another note still gets the recorded patient, with
-a line saying so.
-
-Record again after the judge changes, so the replay shows the final version:
+`python -m app --panel` screens every example patient through the page's own code (read
+the note, then `pipeline.screen`), prints a table, and writes `summary.json`, `README.md`
+and the run's call log to `results/<date>/demo-panel/`: per patient, trials searched, ruled
+out by code, judged, likely eligible, needs information, excluded, quote failures, time,
+model calls and cost, with totals and per-patient averages, the rank of every judged trial,
+and what a smaller top_k would have kept and cost. It also records each screen for the
+replay.
 
 ```bash
-.venv/bin/python -m app --record-demo              # free when the answers are cached
-.venv/bin/python -m app --record-demo --no-cache   # first-run time and cost, about 5 cents
+.venv/bin/python -m app --panel                          # all eight, top_k 15, recorded
+.venv/bin/python -m app --panel --top-k 20 --no-record --out FOLDER
+.venv/bin/python -m app --panel --only depression-boston # one patient again; its row is updated
+.venv/bin/python -m app --panel --max-usd 0.50           # no real model call past 50 cents
+.venv/bin/python -m app --panel --judge mock             # free: every rule stays unknown
 ```
 
-The current recording (Dec 2, 10:58 PM ET, prompt v2) took its 11 answers from the cache:
-the same 10 trials and tokens as the Dec 2 run in `results/2026-12-02`, $0.052 at list
-price. Recording also saves the ClinicalTrials.gov answers it got
-(`recordings/demo_patient_ctgov.json.gz`, trimmed to the fields the app reads and the
-sites near the patient); the smoke test runs the real pipeline on them.
+- Answers already in `data/model_cache` cost nothing, so a rerun of the same notes and
+  trials is free; its time and cost then say "from the cache". `--no-cache` asks again
+  (about 70 cents for all eight).
+- `--max-usd` guards the Gemini transport: a call goes ahead only if what the run has
+  spent, plus 2 cents for each call in flight, stays under the limit; near it, calls wait
+  for those in flight. An HTTP 402 (prepaid credit used up) stops every later call.
+- A screen with a failed or refused call is flagged and not recorded, so the replay never
+  shows rules as unknown that the model did not judge.
+- The README's numbers sit between two marker lines; a rerun replaces only those, so notes
+  written around them stay.
+
+The Dec 3 run, a first run with Gemini (`results/2026-12-03/demo-panel`):
+
+| Patient | Searched | Ruled out by code | Judged | Likely eligible | Needs information | Excluded | Seconds | Cents |
+|---|---|---|---|---|---|---|---|---|
+| Breast cancer, HER2-positive, Brooklyn NY | 272 | 11 | 15 | 1 | 5 | 9 | 29 | 13.8 |
+| Lung cancer, EGFR-mutant, after osimertinib, Los Angeles CA | 205 | 0 | 15 | 0 | 6 | 9 | 23 | 9.3 |
+| Colorectal cancer, metastatic, KRAS G12D, Houston TX | 154 | 3 | 15 | 1 | 3 | 11 | 23 | 10.0 |
+| Type 2 diabetes with obesity and kidney disease, Washington DC | 55 | 5 | 15 | 1 | 4 | 10 | 16 | 6.7 |
+| Heart failure, reduced ejection fraction, Chicago IL | 53 | 2 | 15 | 0 | 4 | 11 | 17 | 8.0 |
+| Early Alzheimer's disease, Miami FL | 38 | 1 | 15 | 2 | 6 | 7 | 18 | 7.3 |
+| Rheumatoid arthritis, active on methotrexate, Dallas TX | 21 | 1 | 15 | 2 | 4 | 9 | 15 | 7.4 |
+| Depression, treatment-resistant, Boston MA | 58 | 5 | 15 | 6 | 5 | 4 | 12 | 5.3 |
+| Average per patient | 107 | 3.5 | 15 | 1.6 | 4.6 | 8.8 | 19 | 8.5 |
+
+## Scope: how many trials, and how long
+
+- **Search: every nearby trial, not one page.** ClinicalTrials.gov answers 200 trials a
+  page; the app now reads every page, up to 1,000 trials, and the page says when the cap
+  leaves trials unread. A page takes about half a second. Two of the eight searches needed
+  a second page (Brooklyn breast cancer: 272 trials, of which one page held 200).
+- **Ranking: each trial embedded once.** MPNet embedded the 261 breast cancer trials the
+  code rules kept in 4.2 s on an M5 Pro's GPU. At that rate a full 1,000 takes about 16 s,
+  and on a laptop CPU over a minute (from the Dec 4 CPU timing, 15 s for 194 trials). So
+  the app keeps each trial's embedding in `data/embedding_cache/` (git ignores it), keyed
+  by NCT ID, the trial's last update and the text embedded: a trial is embedded again only
+  when it changes, and with the cache a screen ranks in 0.1 s. Reading every page added
+  about half a second and one more page for two of the eight patients.
+- **Judging: top_k 15.** Judging 20 trials per patient found 65 likely eligible or
+  needs-information trials; the top 15 hold 77% of them and the top 10 only 49%. Top 20
+  would cost 11.2 cents per patient on average, over the 10-cent limit; top 15 costs 8.5
+  cents and 19 seconds on a first run (the most: 13.8 cents and 29 seconds). The evidence
+  is in `results/2026-12-03/demo-panel/README.md`.
+
+## Demo Day: the replay
+
+If the Wi-Fi or the model fails, `python -m app --replay` serves the eight recorded example
+patients with no network and no key. The picker lists them; every page says REPLAY with
+the time of its recording in ET, and the numbers say "recorded". A note that was not
+recorded is told so. `python -m app --replay FILE` serves one recording, for any note, as
+before.
+
+Each recording is `recordings/<id>.json.gz`: the note, what was read from it, and the whole
+result (every rule, verdict and quote, the worksheet, the screen's model calls, the ranks
+and each trial's cost). Replay shows exactly that and runs nothing, so a later prompt
+change cannot break it. Next to it, `recordings/<id>_ctgov.json.gz` keeps every
+ClinicalTrials.gov answer its search got (the fields the app reads, sites near the patient,
+no contact details); the smoke test runs the real pipeline offline on the Brooklyn
+patient's two pages.
+
+The current recordings are the Dec 3 panel run (12:19 to 12:22 PM ET): Gemini with prompt
+v3, MPNet, code rules first, top_k 15, every call new, $0.678 for the eight. Record again
+after the judge freezes (`python -m app --panel`; free when the answers are cached).
+`recordings/demo_patient.json` is the Dec 2 recording of the old five-sentence note; the
+replay no longer serves it by default, and the ranking latency script reads its 200 trials.
 
 ## The four hard filters
 
@@ -155,22 +249,31 @@ trial so the worksheet can say where the patient would go.
 - **The ranker is optional.** Without sentence-transformers the app keeps the distance
   order and says so. Inside each group, trials are listed by fewest rules left to check,
   not by ranker score.
-- **The replay shows one patient**, recorded with prompt v2 from the model cache, so its
-  time is the cached one (about a second, not about 14). Record again after the judge freeze.
+- **One answer can be too long.** A trial with very many rules (150 for one of the
+  Brooklyn patient's trials) gets its answer cut off at the model's 8,192 output tokens, so
+  its rules stay unknown; the page says so. A cut-off answer is not cached, so it is paid
+  again on every screen (2.4 cents).
+- **Cost varies with the cancer.** At top_k 15 the breast cancer patient costs 13.8 cents
+  and the colorectal one 10.0; the six others cost 5 to 9.
+- **The examples have no expert labels.** The panel shows what the app does with full
+  notes, not how accurate it is; a few exclusions look wrong
+  (`results/2026-12-03/demo-panel/README.md`).
 - **City lookups are approximate** (the middle of the city's ZIP codes); a ZIP code is better.
 
 ## Layout
 
 | File | Lines | What |
 |---|---|---|
-| `extract.py` | 245 | Reading the condition and place from the note: model step, checks, offline rules |
+| `examples.json`, `examples.py` | 46 | The eight made-up example patients, and loading them |
+| `extract.py` | 247 | Reading the condition and place from the note: model step, checks, offline rules |
 | `geo.py` | 199 | ZIP and city lookup with cache, haversine distance |
-| `search.py` | 97 | Live search, nearest site, distance filter |
-| `ranker.py` | 148 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 4), the nearest-first fallback |
-| `pipeline.py` | 191 | One screen end to end, with its time, model calls and cost |
-| `serve.py` | 537 | The web page, the command line, recording the demo |
-| `replay.py` | 154 | Saving and loading a recorded screen |
+| `search.py` | 125 | Live search, every page up to 1,000 trials, nearest site, distance filter |
+| `ranker.py` | 208 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 4) with the embedding cache, the nearest-first fallback |
+| `pipeline.py` | 267 | One screen end to end, with its time, model calls, cost, ranks and each trial's cost |
+| `serve.py` | 643 | The web page and its picker, replay mode, the command line |
+| `panel.py` | 477 | `python -m app --panel`: every example patient, the table, the summary, the spending guard |
+| `replay.py` | 210 | Saving and loading recorded screens |
 | `prompts/extract_v1.txt` | | The note-reading prompt |
-| `recordings/` | | The demo patient's recorded screen and ClinicalTrials.gov answers |
+| `recordings/` | | The example patients' recorded screens and ClinicalTrials.gov answers; the Dec 2 recording |
 | `../trialsieve/calllog.py` | 159 | The call-log format, the price table, the writer |
 | `../trialsieve/cost_report.py` | 271 | `python -m trialsieve cost-report` |

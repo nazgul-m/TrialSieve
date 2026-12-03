@@ -1,5 +1,6 @@
 """End to end, offline: the real server and pipeline with the mock judge, on ClinicalTrials.gov answers
-recorded for the demo patient (app/recordings/demo_patient_ctgov.json.gz). No network, no key.
+recorded for the Brooklyn example patient (app/recordings/breast-her2-brooklyn_ctgov.json.gz: every
+page the search read, sites near the patient only). No network, no key.
 
 CI runs this file on its own as the smoke test; `python -m pytest -q tests/test_smoke.py`.
 """
@@ -15,15 +16,19 @@ import urllib.request
 import pytest
 
 from app import geo, search, serve
+from app.examples import by_id
+from app.examples import load as load_examples
 from app.geo import miles_between
 from app.ranker import NearestFirst
-from app.replay import load_ctgov
-from app.serve import EXAMPLE, make_server
+from app.replay import ctgov_path, load_ctgov
+from app.serve import make_server
 from trialsieve import calllog
 from trialsieve.gemini import make_judge
 from trialsieve.judge import DEFAULT_PROMPT
 
-RECORDED = load_ctgov()
+EXAMPLE = by_id(load_examples(), "breast-her2-brooklyn").note
+RECORDED = load_ctgov(ctgov_path("breast-her2-brooklyn"))
+PLACE = RECORDED["place"]
 
 
 @pytest.fixture
@@ -100,19 +105,20 @@ def test_the_demo_patient_end_to_end_with_the_mock_judge(app_server, recorded_we
     assert (field(check, "condition"), field(check, "location")) == ("breast cancer", "11215")
     assert recorded_web == []
 
-    # 3. The screen itself
+    # 3. The screen itself: every page of the search, not only the first 200 trials
     page = post(base + "/", note=EXAMPLE, condition="breast cancer", location="11215", radius="50",
                 top_k="15", trace=trace)
-    assert len(recorded_web) == 1
+    assert len(recorded_web) == len(RECORDED["pages"]) == 2
+    assert [q.get("countTotal") for q in recorded_web] == ["true", None] and "pageToken" in recorded_web[1]
     assert recorded_web[0]["query.cond"] == "breast cancer"
-    assert recorded_web[0]["filter.geo"] == "distance(40.6669,-73.9828,50.0mi)"
+    assert recorded_web[0]["filter.geo"] == f"distance({PLACE['lat']},{PLACE['lon']},50.0mi)"
 
-    studies = RECORDED["pages"][0]["answer"]["studies"]
+    studies = [s for p in RECORDED["pages"] for s in p["answer"]["studies"]]
     near = sum(1 for s in studies if any(
-        miles_between(40.6669, -73.9828, loc["geoPoint"]["lat"], loc["geoPoint"]["lon"]) <= 50
+        miles_between(PLACE["lat"], PLACE["lon"], loc["geoPoint"]["lat"], loc["geoPoint"]["lon"]) <= 50
         for loc in s["protocolSection"]["contactsLocationsModule"]["locations"]))
     t = tiles(page)
-    assert int(t["found within 50 miles"]) == near > 15
+    assert int(t["found within 50 miles"]) == near > 200
     assert int(t["screened"]) == 15
     assert int(t["likely eligible"]) == 0  # the mock judge leaves every rule open
     assert int(t["needs information"]) + int(t["excluded"]) == 15
@@ -127,7 +133,7 @@ def test_the_demo_patient_end_to_end_with_the_mock_judge(app_server, recorded_we
 def test_a_city_instead_of_a_zip_and_a_bad_place(app_server, monkeypatch):
     base, _ = app_server
     monkeypatch.setattr(geo, "lookup_city", lambda city, state, cache_path=None: (
-        geo.Place("", city, state, 40.6669, -73.9828) if (city, state) == ("Brooklyn", "NY") else None))
+        geo.Place("", city, state, PLACE["lat"], PLACE["lon"]) if (city, state) == ("Brooklyn", "NY") else None))
     page = post(base + "/", note=EXAMPLE, condition="breast cancer", location="Brooklyn, NY", radius="50",
                 top_k="5", trace="")
     assert int(tiles(page)["screened"]) == 5

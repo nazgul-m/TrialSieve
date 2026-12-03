@@ -12,6 +12,11 @@ Two filters, both in code, never a model:
 
 The nearest site is reported with each trial so the worksheet can say where the
 patient would actually go.
+
+The search reads every page ClinicalTrials.gov has, 200 trials a page, up to
+SEARCH_CAP nearby trials, so the code rules and the ranker see every nearby trial,
+not only the first page. A page takes about half a second (Dec 3: 272 breast
+cancer trials within 50 miles of Brooklyn came in 2 pages, 0.8 s).
 """
 from __future__ import annotations
 
@@ -31,6 +36,19 @@ OPEN_SOON = ("RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION")
 
 SEARCH_FIELDS = FIELDS + ["protocolSection.contactsLocationsModule"]
 PAGE_SIZE = 200
+# The most nearby trials one search reads (5 pages). None of the eight example patients
+# comes close (the most is 272); a broad search in a big city could.
+SEARCH_CAP = 1000
+
+
+class Found(list):
+    """The candidates, nearest first, plus what the search saw on the way."""
+
+    def __init__(self, items=(), total: int | None = None, pages: int = 0, capped: bool = False):
+        super().__init__(items)
+        self.total = total  # trials ClinicalTrials.gov matched, by its own count (before our distance check)
+        self.pages = pages  # pages fetched
+        self.capped = capped  # True when nearby trials were left unread because of the cap
 
 
 @dataclass
@@ -63,17 +81,19 @@ def _nearest_site(study: dict, lat: float, lon: float) -> tuple[str, str, str, f
 
 
 def search_near(condition: str, lat: float, lon: float, radius_miles: float = 50.0,
-                limit: int = 60, statuses: tuple[str, ...] = OPEN_NOW) -> list[Candidate]:
+                limit: int = SEARCH_CAP, statuses: tuple[str, ...] = OPEN_NOW) -> Found:
     """Trials matching `condition`, recruiting, with a site inside the radius.
 
-    Sorted by distance. `limit` caps how many come back. The app asks for 200 (one
-    API page) and lets the ranker's top_k decide which ones cost a model call. With
-    60, a Brooklyn breast-cancer search inside 50 miles kept only trials within 3
-    miles, so the ranker never saw one further out.
+    Sorted by distance. Pages through the answer until it ends or `limit` nearby trials
+    are in hand; the first page asks ClinicalTrials.gov for its total, so the page can
+    say when the cap left trials unread. The ranker's top_k then decides which ones
+    cost a model call. (Dec 2: with 60, a Brooklyn breast-cancer search inside 50 miles
+    kept only trials within 3 miles, so the ranker never saw one further out; with one
+    page of 200 it missed 72 of the 272 nearby.)
     """
     found: list[Candidate] = []
-    token = None
-    while len(found) < limit:
+    token, total, pages, unread = None, None, 0, False
+    while True:
         query = {
             "query.cond": condition,
             "filter.overallStatus": "|".join(statuses),
@@ -83,7 +103,12 @@ def search_near(condition: str, lat: float, lon: float, radius_miles: float = 50
         }
         if token:
             query["pageToken"] = token
+        else:
+            query["countTotal"] = "true"
         payload = _get(API + "?" + urllib.parse.urlencode(query))
+        pages += 1
+        if total is None and isinstance(payload.get("totalCount"), int):
+            total = payload["totalCount"]
         for study in payload.get("studies", []):
             near = _nearest_site(study, lat, lon)
             if near is None or near[3] > radius_miles:
@@ -92,6 +117,9 @@ def search_near(condition: str, lat: float, lon: float, radius_miles: float = 50
         token = payload.get("nextPageToken")
         if not token:
             break
+        if len(found) >= limit:
+            unread = True  # more pages left: the cap stops the search here
+            break
 
     found.sort(key=lambda c: c.miles)
-    return found[:limit]
+    return Found(found[:limit], total=total, pages=pages, capped=unread or len(found) > limit)

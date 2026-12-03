@@ -5,12 +5,15 @@ from pathlib import Path
 import pytest
 
 from app import extract
-from app.serve import EXAMPLE
 from trialsieve import calllog
 from trialsieve.gemini import GeminiClient
 
 FIXTURES = Path(__file__).parent / "fixtures"
-# The real answer Gemini Flash-Lite gave for the app's example note (Dec 2, 2026; 342 tokens)
+# The app's example note until Dec 3, and the real answer Gemini Flash-Lite gave for it (Dec 2, 2026;
+# 342 tokens). The eight example patients that replaced it are in app/examples.json.
+EXAMPLE = ("45-year-old woman with HER2-positive metastatic breast cancer, diagnosed 2024. "
+           "ECOG performance status 1. Prior treatment with trastuzumab and pertuzumab. "
+           "No brain metastases. Lives in Brooklyn, NY 11215.")
 DEMO_ANSWER = (FIXTURES / "gemini_extract_demo_note.json").read_bytes()
 
 
