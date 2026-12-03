@@ -23,7 +23,7 @@ pasted note
   -> code rules    age, sex and recruiting status from the trial's
                    own fields, never a model; they run before the
                    ranker, so its picks are trials the patient can join trialsieve/hard_rules.py
-  -> ranker        MiniLM embeddings keep the best N of the rest       app/ranker.py
+  -> ranker        MPNet embeddings keep the best N of the rest        app/ranker.py
   -> splitter      eligibility text into one rule per criterion        trialsieve/criteria.py
   -> judge         Gemini Flash-Lite, one call per trial: every rule
                    met / not met / unknown, with a quote; a second
@@ -48,7 +48,7 @@ cd trialsieve
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt          # the tests' packages, checked by hash
 .venv/bin/python -m pip install -r requirements-ranker.txt   # optional: adds the ranker (torch, about 1 GB)
-.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 150 tests, 156 with the ranker
+.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 151 tests, 160 with the ranker
 ```
 
 The screening code and the app need nothing beyond the standard library. Without the ranker's
@@ -77,8 +77,9 @@ The text box shows an example note. Pasting a note fills in the condition and th
 city (Gemini, or simple rules without a key); check both, then press Screen. The page says
 which ranker and judge ran, shows the three groups with every rule and its quote, shows the
 screen's time, model calls and cost, and offers the worksheet as a download. On start the
-server loads the ranker's model (10 to 30 seconds; about 90 MB to download the first time).
-With Gemini, 10 trials take about 15 seconds and 5 cents. `--replay` is the Demo Day backup if
+server loads the ranker's model (a few seconds; about 440 MB to download the first time).
+With Gemini, the demo patient's 10 trials took 14 seconds and 5 cents on Dec 2; prompt v3 and
+the MPNet ranker each add a few seconds. `--replay` is the Demo Day backup if
 the Wi-Fi or the model fails.
 
 ## Run the judge alone
@@ -140,6 +141,7 @@ each number are in the folder named.
 | Dec 3 | Rule by rule against physicians (TrialGPT's labels, 1,014 criteria) | 55.4% agree (50.7% to 59.7%), against 92.1% for GPT-4 on the same rows. Most gaps are exclusions the note never mentions: physicians call them not excluded, we leave them unknown. We rule a patient out where physicians don't on 1.3% of criteria. Prompt v3: 55.5% agree, 0.5% ruled out wrongly | `results/2026-12-03/evals` |
 | Dec 3 | Why the judge excludes eligible trials, patients 1-20 (causes sorted by an AI model) | Of 44: 24 look like lenient TREC labels; 20 are judge errors, mostly over-reading and time windows | `results/2026-12-03/judge` |
 | Dec 3 | Prompt v3 (v2, then a second look at each rule that would exclude), patients 21-75, run once | Eligible trials we exclude 15.6% against 22.9% with v2 (paired -7.3 points, 95% CI -10.1 to -5.1). Excluded caught 70.8% against 75.6%. Shown as likely eligible 4.9% with both. 5.0 cents per patient | `results/2026-12-03/judge` |
+| Dec 4 | Ranking: 21 alternatives to MiniLM, chosen on dev patients 1-20, checked on 21-75 | MPNet on all 75: NDCG@10 0.655 against 0.620 for MiniLM (+0.034, 95% CI +0.001 to +0.066); eligible trials in the top 20, 12.0% against 11.1% (+1.0 points, +0.2 to +1.9); the best keyword search scores 0.378. Now the app's and the evals' ranker: about 6 seconds a screen on a Mac's GPU, 15 on a laptop CPU | `results/2026-12-04/ranking` |
 | Dec 3 | Unknown when the fact is missing | 89.1% on the physicians' unknowns; 15 of 20 notes with one fact deleted (target 85%) | `results/2026-12-03/evals` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
@@ -172,7 +174,7 @@ Dec 9.
 
 | Workstream | Owner | Where |
 |---|---|---|
-| Data, evals and ranking | Nazgul | `src/`, `data/shared/`, `EmbeddingRanker` in `app/ranker.py`, `trialsieve/evaluate.py`, `physician_agreement.py`, `missing_fact.py`, `heldout.py`, `README_DATA_EVALS.md` |
+| Data, evals and ranking | Nazgul | `src/`, `data/shared/`, `EmbeddingRanker` and `MPNetRanker` in `app/ranker.py`, `trialsieve/evaluate.py`, `physician_agreement.py`, `missing_fact.py`, `heldout.py`, `README_DATA_EVALS.md` |
 | Rule-by-rule judging | Jules | `trialsieve/`, `results/` |
 | Demo app, live search, distance filter | Apoorva | `app/` |
 | Logging, cost, tests (LLMOps) | Apoorva | `trialsieve/calllog.py`, `trialsieve/cost_report.py`, `.github/workflows/tests.yml`, `requirements*.txt` |

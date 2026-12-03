@@ -3,7 +3,7 @@
 **Done**
 - One path works end to end, from a clean checkout. Paste a note: the condition and ZIP code
   are read from it, trials recruiting nearby come from ClinicalTrials.gov, age, sex and status
-  rules drop clear mismatches, the ranker keeps the best 15, and the judge marks every rule met,
+  rules drop clear mismatches, the MPNet ranker keeps the best 15, and the judge marks every rule met,
   not met or unknown with a quote. Trials come back in three groups with a worksheet and the
   screen's time and cost. A replay of the demo patient is the backup for Demo Day.
 - Evals in one command, with 95% intervals: the whole pipeline on the TREC 2021 dev patients,
@@ -14,11 +14,12 @@
   offline tests run on GitHub on every push.
 
 **Numbers** (TREC 2021 dev; details in the README)
-- Ranking: NDCG@10 0.594, against 0.241 for keyword search (target 10% better: met).
+- Ranking: NDCG@10 0.655 with MPNet (MiniLM 0.620), against 0.378 for the best keyword search
+  (target 10% better: met).
 - Excluded trials shown as likely eligible: 4.9% on patients 21-75 (target under 5%: met).
 - Eligible trials we exclude: 15.6% on patients 21-75 with prompt v3, down from 22.9% with v2
   (target under 10%: not met). On patients 1-20, most of what remains looks like lenient labels.
-- About 5 cents and 15 seconds per patient (targets 40 cents and 2 minutes: met).
+- About 5 cents and 20 to 35 seconds per patient (targets 40 cents and 2 minutes: met).
 - Physicians: 55% agreement on met / not met / unknown, with v2 and v3 alike. Most gaps are
   exclusions the note never mentions, which physicians call not excluded and we leave to
   check. With v3 we rule a patient out where they don't on 0.5% of criteria.
