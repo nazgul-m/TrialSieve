@@ -218,6 +218,14 @@ def r_minilm_tcs(ctx):
     return r_minilm(ctx, text_title_conditions_summary, "tcs")
 
 
+def r_st(ctx, model_name: str, tag: str, max_seq_length: int | None = None):
+    """Another sentence-transformers model on the current text (its own window unless given)."""
+    tv = st_encode(model_name, [text_current(ctx.records[n]) for n in ctx.ids], ctx.cache / f"{tag}_trials.npy",
+                   max_seq_length=max_seq_length)
+    nv = st_encode(model_name, ctx.note_list(), ctx.cache / f"{tag}_notes.npy", max_seq_length=max_seq_length)
+    return by_dot(ctx.order, ctx.cands, ctx.ids, tv, nv)
+
+
 def r_minilm_512(ctx):
     return r_minilm(ctx, text_current, "len512", max_seq_length=512)
 
@@ -378,6 +386,14 @@ RANKERS = {
     "minilm_tcs": (r_minilm_tcs, "MiniLM, title + conditions + summary only (no criteria)"),
     "minilm_512": (r_minilm_512, "MiniLM, current text, 512 word pieces instead of 256"),
     "minilm_chunkmax": (r_minilm_chunkmax, "MiniLM, best of title + conditions + each 150-word window"),
+    "rrf_minilm_tcs": (lambda c: rrf(r_minilm(c), r_minilm_tcs(c)), "Reciprocal rank fusion (k 60) of minilm and "
+                                                                      "minilm_tcs (two views of the trial)"),
+    "minilm_l12": (lambda c: r_st(c, "sentence-transformers/all-MiniLM-L12-v2", "minilm_l12", 256),
+                   "all-MiniLM-L12-v2 (33M, 12 layers, same training as the current model), current text, 256"),
+    "mpnet": (lambda c: r_st(c, "sentence-transformers/all-mpnet-base-v2", "mpnet"),
+              "all-mpnet-base-v2 (110M, same training data), current text, 384 word pieces"),
+    "multiqa_minilm": (lambda c: r_st(c, "sentence-transformers/multi-qa-MiniLM-L6-cos-v1", "multiqa_minilm"),
+                       "multi-qa-MiniLM-L6-cos-v1 (22M, trained for question to passage search), current text, 512"),
     "bge_small": (lambda c: r_bge(c, "small"), "BGE small v1.5 (33M), current text, 512 word pieces"),
     "bge_base": (lambda c: r_bge(c, "base"), "BGE base v1.5 (110M), current text, 512 word pieces"),
     "medcpt": (r_medcpt, "MedCPT query encoder (note) and article encoder (title; conditions, summary, "
@@ -395,6 +411,10 @@ RANKERS = {
     "minilm_msce100": (lambda c: r_minilm_ce(c, 100, "msmarco"), "minilm, then its top 100 reranked by the MS "
                                                                  "MARCO cross-encoder"),
 }
+
+
+# Rerankers reorder the top of the rules-first list, as the app would; their full-list order is not meaningful.
+RULES_FIRST_ONLY = {"minilm_ce50", "minilm_ce100", "minilm_msce50", "minilm_msce100"}
 
 
 def ranking_path(cache: Path, name: str) -> Path:
@@ -441,6 +461,7 @@ def patient_numbers(ranked: list[str], labels: dict[str, int], fails: set[str]) 
         "eligible": sum(1 for v in labels.values() if v == 2),
         "top20": sum(1 for n in open_list[:20] if labels[n] == 2),
         "top100": sum(1 for n in open_list[:100] if labels[n] == 2),
+        "relevant20": sum(1 for n in open_list[:20] if labels[n] > 0),  # label 1 or 2: the right disease
     }
 
 
@@ -451,13 +472,15 @@ def summarize(per: dict[str, dict], samples: list[list[str]]) -> dict:
         nf = [per[p]["ndcg10_full"] for p in pids if per[p]["ndcg10_full"] is not None]
         e = sum(per[p]["eligible"] for p in pids)
         return {"ndcg10": sum(n) / len(n), "ndcg10_full": sum(nf) / len(nf),
-                "recall20": sum(per[p]["top20"] for p in pids) / e, "recall100": sum(per[p]["top100"] for p in pids) / e}
+                "recall20": sum(per[p]["top20"] for p in pids) / e, "recall100": sum(per[p]["top100"] for p in pids) / e,
+                "relevant_in_top20": sum(per[p]["relevant20"] for p in pids) / len(pids),
+                "eligible_in_top20": sum(per[p]["top20"] for p in pids) / len(pids)}
 
     pids = sorted(per)
     return {"point": stats(pids), "draws": [stats(s) for s in samples]}
 
 
-MEASURES = ["ndcg10", "recall20", "recall100", "ndcg10_full"]
+MEASURES = ["ndcg10", "recall20", "recall100", "ndcg10_full", "relevant_in_top20", "eligible_in_top20"]
 
 
 def parse_patients(spec: str, order: list[str]) -> list[str]:
@@ -513,13 +536,10 @@ def cmd_score(a):
                 row[m]["minus_baseline"] = {"value": r["point"][m] - base["point"][m], "ci95": _ci(diff)}
                 pp = per_patient[name]
                 bp = per_patient[BASELINE]
-                if m in ("ndcg10", "ndcg10_full"):
-                    row[m]["patients_better"] = sum(1 for p in pids if pp[p][m] > bp[p][m])
-                    row[m]["patients_worse"] = sum(1 for p in pids if pp[p][m] < bp[p][m])
-                else:
-                    k = "top20" if m == "recall20" else "top100"
-                    row[m]["patients_better"] = sum(1 for p in pids if pp[p][k] > bp[p][k])
-                    row[m]["patients_worse"] = sum(1 for p in pids if pp[p][k] < bp[p][k])
+                k = {"recall20": "top20", "recall100": "top100", "relevant_in_top20": "relevant20",
+                     "eligible_in_top20": "top20"}.get(m, m)
+                row[m]["patients_better"] = sum(1 for p in pids if pp[p][k] > bp[p][k])
+                row[m]["patients_worse"] = sum(1 for p in pids if pp[p][k] < bp[p][k])
         table[name] = row
     out = Path(a.out) if a.out else None
     text = render(table, a.patients, len(pids), sum(per_patient[BASELINE][p]["eligible"] for p in pids), a.boot)
@@ -533,12 +553,12 @@ def cmd_score(a):
                                                                        for n in table}}, indent=1) + "\n")
         with open(out / "per_patient.csv", "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["ranker", "patient_id", "eligible", "eligible_in_top20", "eligible_in_top100", "ndcg10",
-                        "ndcg10_full"])
+            w.writerow(["ranker", "patient_id", "eligible", "eligible_in_top20", "eligible_in_top100",
+                        "relevant_in_top20", "ndcg10", "ndcg10_full"])
             for name, per in per_patient.items():
                 for p in pids:
                     x = per[p]
-                    w.writerow([name, p, x["eligible"], x["top20"], x["top100"], round(x["ndcg10"], 4),
+                    w.writerow([name, p, x["eligible"], x["top20"], x["top100"], x["relevant20"], round(x["ndcg10"], 4),
                                 round(x["ndcg10_full"], 4)])
 
 
@@ -557,15 +577,19 @@ def render(table: dict, spec: str, n: int, eligible: int, boot: int) -> str:
              f"Rules-first, as the app. 95% intervals from {boot} bootstrap resamples of patients; differences "
              f"are paired against `{BASELINE}` (points for recall).", "",
              "| Ranker | NDCG@10 | minus current | Recall@20 | minus current (points) | Recall@100 | "
-             "minus current (points) | NDCG@10, full list |", "|---|---|---|---|---|---|---|---|"]
+             "minus current (points) | Top 20 per patient: right disease, eligible | NDCG@10, full list |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for name, row in table.items():
         cells = [f"`{name}`"]
         for m, pct in (("ndcg10", False), ("recall20", True), ("recall100", True)):
             cells.append(_fmt(row[m], pct))
             cells.append(_fmt_diff(row[m]["minus_baseline"], pct) if "minus_baseline" in row[m] else "")
-        cells.append(_fmt(row["ndcg10_full"], False))
+        cells.append(f"{row['relevant_in_top20']['value']:.1f}, {row['eligible_in_top20']['value']:.1f}")
+        cells.append("n/a" if name in RULES_FIRST_ONLY else _fmt(row["ndcg10_full"], False))
         lines.append("| " + " | ".join(cells) + " |")
-    lines += ["", "| Ranker | What |", "|---|---|"]
+    lines += ["", "Right disease: TREC label 1 or 2. NDCG@10 of the full list (before the code rules) is the "
+              "Nov 21 measure; it is n/a for the rerankers, which reorder the top of the rules-first list "
+              "as the app would.", "", "| Ranker | What |", "|---|---|"]
     for name in table:
         lines.append(f"| `{name}` | {RANKERS[name][1] if name in RANKERS else 'file'} |")
     return "\n".join(lines) + "\n"
