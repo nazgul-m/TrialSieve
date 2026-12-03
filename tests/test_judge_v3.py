@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from trialsieve.criteria import is_negative_rule, split_trial
+from trialsieve.criteria import is_negative_rule, is_routine_check, split_trial
 from trialsieve.judge import LLMJudge
 from trialsieve.quotes import check_consistency, enforce_quotes
 from trialsieve.schema import Group, Kind, Label, Rule, Verdict
@@ -132,3 +132,25 @@ def test_v3_check_has_its_own_answer_schema_without_touching_the_shared_client()
     assert judge.client is shared and shared.schema == {"default": True}
     order = list(judge.checker.client.schema["properties"]["verdicts"]["items"]["properties"])
     assert order == ["rule_id", "reason", "label", "quote"]  # reason first, then the label
+
+
+def test_likely_eligible_settings():
+    # Live demo trial NCT07612215: labs left open; the note confirms the diagnosis rules.
+    rules = [
+        Rule("inc-1", Kind.INCLUSION, "Female patients aged 18 years or older."),
+        Rule("inc-2", Kind.INCLUSION, "Hemoglobin ≥9.0 g/dL, without transfusion or growth factors within 1 week",
+             context="Patient has adequate organ function, as defined by the following laboratory values:"),
+        Rule("inc-3", Kind.INCLUSION, "Platelets ≥100×103/μL"),
+        Rule("inc-4", Kind.INCLUSION, "Disease progression on or after at least one line of prior therapy"),
+    ]
+    met = Verdict("inc-1", Label.MET, "45-year-old woman", "", "model:x")
+    open_ = [Verdict(r.id, Label.UNKNOWN, None, "Not stated.", "model:x") for r in rules[1:]]
+    assert is_routine_check(rules[1].display()) and is_routine_check(rules[2].display())
+    assert not is_routine_check(rules[3].display())
+    labs_only = [met, open_[0], open_[1], Verdict("inc-4", Label.MET, "x", "", "model:x")]
+    assert decide(rules, labs_only, Policy.likely("strict"))[0] == Group.NEEDS_INFO
+    assert decide(rules, labs_only, Policy.likely("routine"))[0] == Group.LIKELY_ELIGIBLE
+    assert decide(rules, labs_only, Policy.likely("one_open"))[0] == Group.NEEDS_INFO  # two open
+    one_left = [met, open_[2], Verdict("inc-2", Label.MET, "x", "", "model:x"), Verdict("inc-3", Label.MET, "x", "", "model:x")]
+    assert decide(rules, one_left, Policy.likely("one_open"))[0] == Group.LIKELY_ELIGIBLE
+    assert decide(rules, one_left, Policy.likely("routine"))[0] == Group.NEEDS_INFO  # not a routine check

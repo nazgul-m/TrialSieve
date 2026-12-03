@@ -92,6 +92,26 @@ def is_negative_rule(text: str) -> bool:
     return bool(_NEGATIVE_RULE_RE.match(text or ""))
 
 
+# Routine chart checks: labs and organ function, pregnancy and contraception, performance
+# status, life expectancy, consent and follow-up, measurable disease. A coordinator checks
+# these for every trial at the screening visit; the "routine" setting for "likely eligible"
+# lets them stay open.
+_ROUTINE_RE = re.compile(
+    r"platelet|neutrophil|\banc\b|h(?:a)?emoglobin|\bhgb\b|\bhb\b|hematocrit|\bwbc\b|white (?:blood )?cell|"
+    r"leukocyte|bilirubin|\bast\b|\balt\b|sgot|sgpt|transaminase|alkaline phosphat|creatinine|clearance|"
+    r"\begfr\b|\bgfr\b|albumin|\binr\b|laborator|lab values|blood counts?|hematopoietic|hepatic function|"
+    r"renal function|organ function|marrow function|pregnan|nursing|breast-?feeding|lactat|contracept|"
+    r"child-?bearing|birth control|fertile|ecog|karnofsky|zubrod|lansky|performance status|who performance|"
+    r"life expectancy|consent|willing|comply|compliance|telephone|measurable|evaluable|recist",
+    re.I,
+)
+
+
+def is_routine_check(text: str) -> bool:
+    """True for a rule a coordinator checks in the chart for every trial (labs, consent...)."""
+    return bool(_ROUTINE_RE.search(text or ""))
+
+
 @dataclass
 class SplitResult:
     rules: list[Rule]

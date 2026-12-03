@@ -23,7 +23,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from .criteria import SplitResult, split_trial
+from .criteria import SplitResult, is_routine_check, split_trial
 from .hard_rules import run_hard_rules
 from .judge import Judge
 from .quotes import QuoteFailure, VerdictProblem, check_consistency, enforce_quotes
@@ -33,14 +33,30 @@ from .trial import Trial
 GROUP_ORDER = {Group.LIKELY_ELIGIBLE: 0, Group.NEEDS_INFO: 1, Group.EXCLUDED: 2}
 
 
+# Settings for "likely eligible" (a product decision; see results/2026-12-03/judge/README.md).
+LIKELY_SETTINGS = {
+    "strict": {},  # every inclusion rule met (the default)
+    "routine": {"routine_checks_open": True},  # open rules may only be routine chart checks
+    "one_open": {"max_open_inclusion": 1},  # at most one inclusion rule left open
+}
+
+
 @dataclass
 class Policy:
     """How strict "likely eligible" is. A product decision; tune it on dev data."""
 
     max_open_inclusion: int = 0  # more open inclusion rules than this -> needs_info
     open_exclusion_blocks: bool = False  # True: any open exclusion rule -> needs_info
+    routine_checks_open: bool = False  # True: open routine chart checks (labs, consent...) do not count
     skip_model_when_code_excludes: bool = True
     check_recruiting: bool = False  # live mode only; TREC trials are a 2021 snapshot
+
+    @classmethod
+    def likely(cls, setting: str = "strict", **kw) -> "Policy":
+        """A Policy from a named "likely eligible" setting (LIKELY_SETTINGS) plus overrides."""
+        if setting not in LIKELY_SETTINGS:
+            raise ValueError(f"unknown setting {setting!r}; choose from {', '.join(LIKELY_SETTINGS)}")
+        return cls(**{**LIKELY_SETTINGS[setting], **kw})
 
 
 @dataclass
@@ -78,7 +94,8 @@ def decide(rules: list[Rule], verdicts: list[Verdict], policy: Policy) -> tuple[
     if why:
         return Group.EXCLUDED, why, []
     to_check = doubted + [x for x in open_inc + open_exc if x not in doubted]
-    if doubted or len(open_inc) > policy.max_open_inclusion or (policy.open_exclusion_blocks and open_exc):
+    counted = [x for x in open_inc if not (policy.routine_checks_open and is_routine_check(x))]
+    if doubted or len(counted) > policy.max_open_inclusion or (policy.open_exclusion_blocks and open_exc):
         return Group.NEEDS_INFO, [], to_check
     return Group.LIKELY_ELIGIBLE, [], to_check
 

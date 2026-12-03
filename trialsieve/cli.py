@@ -16,7 +16,7 @@ from .hard_rules import run_hard_rules
 from .judge import MockJudge, RecordedJudge
 from .metrics import PairResult, screening_metrics
 from .schema import Effect, Group, effect
-from .screen import Policy, SplitCache, screen_patient
+from .screen import LIKELY_SETTINGS, Policy, SplitCache, screen_patient
 from .worksheet import render, summary_line
 
 
@@ -83,7 +83,7 @@ def cmd_screen(a: argparse.Namespace) -> None:
         sys.exit("give --note or --note-file")
     trials = ctgov.fetch_trials(a.nct, cache_dir=a.cache)
     run = screen_patient(note, [trials[n] for n in sorted(trials)], _judge(a, a.patient_id),
-                         Policy(check_recruiting=a.live))
+                         Policy.likely(a.likely, check_recruiting=a.live))
     print(summary_line(run.screens))
     for s in run.screens:
         print(f"  {s.group.value:16} {s.nct_id}  {s.title[:70]}")
@@ -190,7 +190,7 @@ def cmd_trec_screen(a: argparse.Namespace) -> None:
     summary = {}
     for pid in wanted:
         trials = [_trial_for(n, snap, api) for n in per_patient[pid]]
-        run = screen_patient(notes[pid], trials, _judge(a, pid), Policy(), cache)
+        run = screen_patient(notes[pid], trials, _judge(a, pid), Policy.likely(a.likely), cache)
         for s in run.screens:
             pairs.append(PairResult(pid, s.nct_id, s.group, qrels.get((pid, s.nct_id), 0),
                                     any(r.source == "code" and effect(r.kind, s.verdict_for(r.id).label) == Effect.FAILS
@@ -211,7 +211,8 @@ def cmd_trec_screen(a: argparse.Namespace) -> None:
     m = screening_metrics(pairs, n_boot=a.boot)
     m["per_patient"] = summary
     m["run"] = {"judge": a.judge, "prompt": a.prompt if a.judge == "gemini" else None,
-                "ranking": a.ranking, "top": a.top if a.ranking else None, "patients": len(wanted)}
+                "ranking": a.ranking, "top": a.top if a.ranking else None, "patients": len(wanted),
+                "likely": a.likely}
     _write(out / "screen_metrics.json", json.dumps(m, indent=1))
     r = m["rates"]
     for name in ("missed_eligible", "excluded_shown_likely", "excluded_caught", "code_dropped_eligible"):
@@ -471,6 +472,8 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--no-cache", action="store_true", help="always call the model, even for a seen prompt")
     s.add_argument("--json")
     s.add_argument("--worksheet")
+    s.add_argument("--likely", choices=sorted(LIKELY_SETTINGS), default="strict",
+                   help='how strict "likely eligible" is (default strict: every inclusion rule met)')
     s.set_defaults(fn=cmd_screen)
 
     s = sub.add_parser("trec-download", help="download TrialGPT's TREC files")
@@ -500,6 +503,8 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--boot", type=int, default=1000)
     s.add_argument("--out", default="results/screen")
     s.add_argument("--full-json", help="folder for the full JSON of every trial screen (large)")
+    s.add_argument("--likely", choices=sorted(LIKELY_SETTINGS), default="strict",
+                   help='how strict "likely eligible" is (default strict: every inclusion rule met)')
     s.set_defaults(fn=cmd_trec_screen)
 
     s = sub.add_parser("split-report", help="splitter stats on all TREC trials plus a hand-check sheet")
