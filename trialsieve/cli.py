@@ -460,6 +460,17 @@ def cmd_agree(a: argparse.Namespace) -> None:
         _write_traces(out, _MODEL_JUDGE)
 
 
+def cmd_evaluate(a: argparse.Namespace) -> None:
+    """Score the whole pipeline on TREC dev or (once) test; see trialsieve/evaluate.py."""
+    from . import evaluate
+    from .heldout import HeldOutRefused
+
+    try:
+        evaluate.run(a)
+    except (evaluate.EvalError, HeldOutRefused, trec.HeldOutError, ModelError) as e:
+        sys.exit(str(e))
+
+
 def cmd_label(a: argparse.Namespace) -> None:
     from .label_tool import serve
 
@@ -527,6 +538,35 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--full-json", help="folder for the full JSON of every trial screen (large)")
     s.set_defaults(fn=cmd_trec_screen)
 
+    s = sub.add_parser("evaluate", help="score the pipeline on TREC: ranking, three groups, missed patients, cost",
+                       description="Runs hard rules, the ranker's top K, the judge and the three groups on TREC "
+                                   "patients and scores them against the experts' labels, with 95%% intervals "
+                                   "by patient. --split test is the held-out set: it runs once.")
+    s.add_argument("--split", choices=["dev", "test"], required=True,
+                   help="dev: TREC 2021, 75 patients. test: TREC 2022, 50 patients, held out")
+    s.add_argument("--judge", choices=["mock", "gemini"], default="mock")
+    s.add_argument("--prompt", default="judge_v2", help="prompt version in trialsieve/prompts (gemini)")
+    s.add_argument("--top", type=int, default=20, help="trials per patient that go to the judge (the app's top_k)")
+    s.add_argument("--order", choices=["rules-first", "rank-first"], default="rules-first",
+                   help="rules-first: hard rules drop trials before ranking; rank-first: as app/pipeline.py today")
+    s.add_argument("--rank-cutoff", type=int, default=100, help="the funnel's ranking stage: top N after ranking")
+    s.add_argument("--patients", default="all", help='comma-separated IDs, or "all" (in the TREC order)')
+    s.add_argument("--max-patients", type=int, help="only the first N of --patients")
+    s.add_argument("--ranking", help="ranker CSV (default data/shared/rankings/trec<year>_embeddings.csv)")
+    s.add_argument("--keyword-ranking", help="baseline CSV (default data/shared/rankings/trec<year>_bm25.csv)")
+    s.add_argument("--trec-dir", help="default data/trec_<year>")
+    s.add_argument("--cache", default="data/ctgov_cache")
+    s.add_argument("--offline", action="store_true", help="never call ClinicalTrials.gov; use the cache and TrialGPT 2.0")
+    s.add_argument("--cache-only", action="store_true",
+                   help="gemini: answer only from data/model_cache and never call the API (free; no key needed)")
+    s.add_argument("--max-usd", type=float, help="gemini: stop calling the model once this run has spent this much")
+    s.add_argument("--no-cache", action="store_true", help="gemini: always call the model, even for a seen prompt")
+    s.add_argument("--boot", type=int, default=1000, help="bootstrap resamples for the 95%% intervals")
+    s.add_argument("--out", help="results folder (default results/evals/<split>_<judge>_<order>_top<K>)")
+    s.add_argument("--held-out-reason", help="--split test only: why the held-out set runs now (recorded)")
+    s.add_argument("--rerun-reason", help="--split test only: why it runs again after a recorded run (recorded)")
+    s.set_defaults(fn=cmd_evaluate)
+
     s = sub.add_parser("split-report", help="splitter stats on all TREC trials plus a hand-check sheet")
     s.add_argument("--trec-dir", default="data/trec_2021")
     s.add_argument("--sample", type=int, default=10)
@@ -566,6 +606,7 @@ def main(argv: list[str] | None = None) -> None:
     s.set_defaults(fn=cmd_label)
 
     a = p.parse_args(argv)
+    a.argv = list(sys.argv[1:] if argv is None else argv)
     try:
         a.fn(a)
     except trec.HeldOutError as e:  # any command pointed at the held-out labels

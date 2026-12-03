@@ -147,3 +147,105 @@ def rule_agreement(pred: dict, gold: dict) -> dict:
         "confusion_gold_to_pred": {g: dict(c) for g, c in confusion.items()},
         "missing_predictions": len(set(gold) - set(pred)),
     }
+
+
+# ---- ranking, funnel and per-patient numbers (evaluate command) ---------------------------
+
+def ndcg_at_k(ranked_labels: list[int], k: int = 10, ideal_labels: list[int] | None = None) -> float | None:
+    """NDCG@k with linear gains (label 0, 1, 2) and log2 discounts, as src/evaluate_rankings.py.
+
+    `ranked_labels` are the labels in ranked order (unjudged count as 0); the ideal
+    order sorts `ideal_labels` (default: the same list). None when nothing is relevant.
+    """
+    import math
+
+    ideal = sorted(ranked_labels if ideal_labels is None else ideal_labels, reverse=True)[:k]
+    idcg = sum(g / math.log2(i + 2) for i, g in enumerate(ideal))
+    if idcg <= 0:
+        return None
+    dcg = sum(g / math.log2(i + 2) for i, g in enumerate(ranked_labels[:k]))
+    return dcg / idcg
+
+
+def bootstrap_patients(patients: list[str], stat, n_boot: int = 1000, seed: int = 0) -> list:
+    """Run `stat(sample)` on `n_boot` resamples of the patient list (with replacement).
+
+    Resampling whole patients keeps the pairs, rules or calls of one patient together.
+    Samples where `stat` returns None are skipped.
+    """
+    rng = random.Random(seed)
+    out = []
+    for _ in range(n_boot):
+        value = stat([rng.choice(patients) for _ in patients])
+        if value is not None:
+            out.append(value)
+    return out
+
+
+def mean_with_ci(values: dict[str, float | None], n_boot: int = 1000, seed: int = 0) -> dict:
+    """Mean over patients of a per-patient number, with a 95% bootstrap interval."""
+    vals = {p: v for p, v in values.items() if v is not None}
+    patients = sorted(vals)
+    if not patients:
+        return {"mean": None, "ci95": None, "patients": 0}
+    samples = bootstrap_patients(patients, lambda s: sum(vals[p] for p in s) / len(s), n_boot, seed)
+    return {"mean": sum(vals.values()) / len(vals), "ci95": _ci(samples), "patients": len(patients)}
+
+
+def paired_with_ci(a: dict[str, float | None], b: dict[str, float | None], n_boot: int = 1000, seed: int = 0) -> dict:
+    """a against b on the same patients: mean difference and ratio of means, 95% intervals."""
+    patients = sorted(p for p in a if a[p] is not None and b.get(p) is not None)
+    if not patients:
+        return {"patients": 0}
+
+    def diff(s):
+        return sum(a[p] - b[p] for p in s) / len(s)
+
+    def ratio(s):
+        den = sum(b[p] for p in s)
+        return sum(a[p] for p in s) / den if den else None
+
+    return {
+        "patients": len(patients),
+        "mean_a": sum(a[p] for p in patients) / len(patients),
+        "mean_b": sum(b[p] for p in patients) / len(patients),
+        "difference": {"value": diff(patients), "ci95": _ci(bootstrap_patients(patients, diff, n_boot, seed))},
+        "ratio": {"value": ratio(patients), "ci95": _ci(bootstrap_patients(patients, ratio, n_boot, seed))},
+        "a_better_on": sum(1 for p in patients if a[p] > b[p]),
+        "b_better_on": sum(1 for p in patients if b[p] > a[p]),
+    }
+
+
+def category_shares(rows: list[tuple[str, str]], categories: list[str], n_boot: int = 1000, seed: int = 0) -> dict:
+    """Share of rows in each category, rows being (patient_id, category); intervals by patient."""
+    by_patient: dict[str, Counter] = defaultdict(Counter)
+    for pid, cat in rows:
+        by_patient[pid][cat] += 1
+    patients = sorted(by_patient)
+    total = len(rows)
+    samples: dict[str, list[float]] = defaultdict(list)
+    rng = random.Random(seed)
+    for _ in range(n_boot):
+        pick = [rng.choice(patients) for _ in patients] if patients else []
+        counts: Counter = Counter()
+        for pid in pick:
+            counts.update(by_patient[pid])
+        n = sum(counts.values())
+        if n:
+            for c in categories:
+                samples[c].append(counts[c] / n)
+    counts = Counter(cat for _, cat in rows)
+    return {
+        "pairs": total,
+        "patients": len(patients),
+        "stages": {c: {"count": counts[c], "share": counts[c] / total if total else None,
+                       "ci95": _ci(samples[c])} for c in categories},
+    }
+
+
+def rate_with_ci(rows: list[tuple[str, bool]], n_boot: int = 1000, seed: int = 0) -> dict:
+    """Share of True among (patient_id, bool) rows, with a 95% interval by patient."""
+    share = category_shares([(p, "yes" if ok else "no") for p, ok in rows], ["yes", "no"], n_boot, seed)
+    yes = share["stages"]["yes"]
+    return {"count": yes["count"], "of": share["pairs"], "rate": yes["share"], "ci95": yes["ci95"],
+            "patients": share["patients"]}
