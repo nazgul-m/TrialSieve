@@ -27,7 +27,6 @@ import csv
 import json
 import math
 import random
-import re
 import sys
 import time
 from collections import Counter
@@ -154,7 +153,7 @@ def cls_encode(model_name: str, inputs: list, cache: Path, max_length: int, batc
 
 
 def cross_scores(model_name: str, pairs: list[tuple[str, str]], max_length: int = 512, batch_size: int = 32):
-    """MedCPT's cross-encoder: one relevance logit per (note, trial text) pair."""
+    """A cross-encoder (MedCPT's or MS MARCO's): one relevance logit per (note, trial text) pair."""
     import numpy as np
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
