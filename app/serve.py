@@ -4,6 +4,8 @@ Run it:
 
     python -m app                  # live: ClinicalTrials.gov, the ranker, Gemini when set up
     python -m app --judge mock     # the same with no model calls (every rule stays unknown)
+    python -m app --replay         # the recorded demo patient: no network, no key
+    python -m app --record-demo    # record that demo patient again (live)
 
 Python's own http.server, no web framework, so a clean checkout runs on any machine with
 Python 3.10 or newer. The whole project keeps this property: `trialsieve` has no
@@ -26,12 +28,14 @@ import sys
 import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from trialsieve import calllog
 from trialsieve.gemini import REPO_ROOT, ModelError, configured, make_judge
 from trialsieve.schema import Group
 
 from . import extract as reading
+from . import replay as replaying
 from .pipeline import screen
 
 HOST, PORT = "127.0.0.1", 8000
@@ -87,6 +91,8 @@ button.ghost:hover{background:#f3f1ea}
   margin-bottom:20px;font-size:14px;color:#8c2f22}
 .ok{background:#eef4ef;border:1px solid #cfe0d3;border-radius:8px;padding:12px 16px;
   margin-bottom:20px;font-size:14px;color:#2e5c3b}
+.replay{background:#24406b;color:#fff;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:14px}
+.replay b{letter-spacing:.06em}
 section{margin-top:32px}
 .gh{display:flex;align-items:baseline;gap:10px}
 .gh h2{font-size:17px;font-weight:600;margin:0}
@@ -151,11 +157,17 @@ JS = """
 """
 
 
-def page(body: str) -> bytes:
+def page(body: str, replay: replaying.Recording | None = None) -> bytes:
+    banner = ""
+    if replay is not None:
+        banner = (f"<div class=replay><b>REPLAY</b> &middot; a screen recorded on "
+                  f"{html.escape(replaying.eastern(replay.recorded_at))}. Nothing on this page uses the network "
+                  f"or a model: the trials, verdicts, time and cost are the recorded ones.</div>")
+    title = "TrialSieve (replay)" if replay is not None else "TrialSieve"
     return (f"<!doctype html><html lang=en><meta charset=utf-8>"
             f"<meta name=viewport content='width=device-width,initial-scale=1'>"
-            f"<title>TrialSieve</title><style>{CSS}</style>"
-            f"<body><div class=wrap><h1>TrialSieve <span>pre-screening</span></h1>"
+            f"<title>{title}</title><style>{CSS}</style>"
+            f"<body><div class=wrap>{banner}<h1>TrialSieve <span>pre-screening</span></h1>"
             f"<p class=sub>Paste a de-identified patient summary. Every verdict shows the sentence "
             f"it came from, and says <b>unknown</b> when the note is silent.</p>{body}"
             f"</div><script>{JS}</script></body></html>").encode()
@@ -225,8 +237,9 @@ def card(scr, where: str, css_class: str) -> str:
             f"<details><summary>Every rule and its evidence</summary>{rules_table(scr)}</details></div>")
 
 
-def results(result) -> str:
+def results(result, replayed: bool = False) -> str:
     counts = result.counts()
+    recorded = "recorded " if replayed else ""
     cached = f", {result.cache_hits} from cache" if result.cache_hits else ""
     bar = (f"<div class=bar>"
            f"<div><b>{result.searched}</b><span>found within {result.radius_miles:.0f} miles</span></div>"
@@ -234,9 +247,9 @@ def results(result) -> str:
            f"<div><b>{counts['likely_eligible']}</b><span>likely eligible</span></div>"
            f"<div><b>{counts['needs_info']}</b><span>needs information</span></div>"
            f"<div><b>{counts['excluded']}</b><span>excluded</span></div>"
-           f"<div><b>{result.seconds:.1f} s</b><span>time</span></div>"
-           f"<div><b>{result.model_calls}</b><span>model calls{cached}</span></div>"
-           f"<div><b>${result.cost_usd:.3f}</b><span>model cost"
+           f"<div><b>{result.seconds:.1f} s</b><span>{recorded}time</span></div>"
+           f"<div><b>{result.model_calls}</b><span>{recorded}model calls{cached}</span></div>"
+           f"<div><b>${result.cost_usd:.3f}</b><span>{recorded}model cost"
            + (f" (${result.list_cost_usd:.3f} without the cache)" if result.cache_hits else "")
            + "</span></div></div>")
 
@@ -279,9 +292,11 @@ def results(result) -> str:
     return bar + banner + "".join(sections) + worksheet
 
 
-def reading_hint(ex: reading.Extracted) -> str:
+def reading_hint(ex: reading.Extracted, replayed: bool = False) -> str:
     """One line under the note: who read it, and what the coordinator still has to do."""
-    if ex.source.startswith("model:"):
+    if replayed:
+        who = "the recorded run"
+    elif ex.source.startswith("model:"):
         who = f"Gemini ({ex.source.split(':', 1)[1]})"
     else:
         who = "simple rules (no model in use)"
@@ -310,7 +325,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _page(self, body: str, code: int = 200) -> None:
-        self._send(page(body), code)
+        self._send(page(body, self.server.replay), code)
 
     def _values(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
@@ -321,6 +336,11 @@ class Handler(BaseHTTPRequestHandler):
         return values
 
     def _read_note(self, note: str, trace: str) -> tuple[reading.Extracted, str]:
+        rec = self.server.replay
+        if rec is not None:
+            if rec.matches(note):
+                return rec.extraction, reading_hint(rec.extraction, replayed=True)
+            return reading.extract_by_rules(note), reading_hint(reading.extract_by_rules(note))
         client = None
         if self.server.judge_pref != "mock":
             client = reading.model_client(self.server.call_log, trace)
@@ -331,6 +351,12 @@ class Handler(BaseHTTPRequestHandler):
         path, _, query = self.path.partition("?")
         if path not in ("/", "/index.html"):
             self._page("<p class=err>Not found.</p>", 404)
+            return
+        rec = self.server.replay
+        if rec is not None:
+            values = {"note": rec.note, "condition": rec.inputs["condition"], "location": rec.inputs["location"],
+                      "radius": str(int(rec.inputs["radius_miles"])), "top_k": str(rec.inputs["top_k"])}
+            self._page(form(values, reading_hint(rec.extraction, replayed=True)))
             return
         values, hint = {"trace": calllog.new_id()}, ""
         if "example=1" in query.split("&"):
@@ -358,6 +384,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path not in ("/", "/index.html"):
             self._page("<p class=err>Not found.</p>", 404)
+            return
+        if self.server.replay is not None:
+            self._replay(values)
             return
         if note.strip() and not values.get("condition", "").strip():
             ex, hint = self._read_note(note, values["trace"])
@@ -393,27 +422,69 @@ class Handler(BaseHTTPRequestHandler):
             self._page(f"<div class=err>Model access: {html.escape(str(problem))}</div>" + form(values), 500)
             return
         except Exception as problem:  # a demo should explain itself, not show a stack trace
-            self._page(f"<div class=err>Search failed: {html.escape(str(problem))}.</div>" + form(values), 500)
+            self._page(f"<div class=err>Search failed: {html.escape(str(problem))}. If the network is down, "
+                       f"<code>python -m app --replay</code> shows the recorded demo patient.</div>"
+                       + form(values), 500)
             return
         print(f"screen {result.trace_id}: {result.stats_line()}", flush=True)
         self._page(form(values) + results(result))
+
+    def _replay(self, values: dict) -> None:
+        rec = self.server.replay
+        shown = {"note": rec.note, "condition": rec.inputs["condition"], "location": rec.inputs["location"],
+                 "radius": str(int(rec.inputs["radius_miles"])), "top_k": str(rec.inputs["top_k"])}
+        changed = ""
+        if values.get("note", "").strip() and not rec.matches(values["note"]):
+            changed = ("<div class=warn>The replay has one recorded patient, so it shows that one: the note "
+                       "you entered is not the recorded note.</div>")
+        self._page(changed + form(shown, reading_hint(rec.extraction, replayed=True))
+                   + results(rec.result, replayed=True))
 
     def log_message(self, fmt: str, *args) -> None:
         pass  # keep the console clean; each screen prints one line, and model calls go to the call log
 
 
 def make_server(host: str = HOST, port: int = PORT, judge_pref: str = "auto", ranker=None,
-                call_log: calllog.CallLog | None = None):
+                replay: replaying.Recording | None = None, call_log: calllog.CallLog | None = None):
     import threading
 
     server = ThreadingHTTPServer((host, port), Handler)
     server.judge_pref = judge_pref
     server.ranker = ranker
+    server.replay = replay
     server.call_log = call_log if call_log is not None else calllog.CallLog(
         os.environ.get("TRIALSIEVE_CALL_LOG") or APP_LOG)
     server.screened = set()
     server.lock = threading.Lock()
     return server
+
+
+def record_demo(judge_pref: str, top_k: int, out: Path, ctgov_out: Path, fresh: bool = False) -> None:
+    """Screen the example note live and save it for the replay mode.
+
+    fresh: ask the model again instead of using cached answers, so the recorded time and
+    cost are those of a first run (about 5 cents with Gemini).
+    """
+    from trialsieve.gemini import DEFAULT_CACHE
+
+    from .ranker import default_ranker
+
+    log = calllog.CallLog(os.environ.get("TRIALSIEVE_CALL_LOG") or APP_LOG)
+    trace = calllog.new_id()
+    client = reading.model_client(log, trace) if judge_pref != "mock" else None
+    if client is not None and fresh:
+        client.cache_dir = None
+    ex = reading.extract(EXAMPLE, client)
+    inputs = {"condition": ex.condition or "breast cancer", "location": ex.location() or "11215",
+              "radius_miles": 50.0, "top_k": top_k}
+    judge = make_judge(judge_pref, cache_dir=None if fresh else DEFAULT_CACHE)
+    ranker = default_ranker()
+    print(f"Recording the example note: {inputs}; judge {judge.name}; ranker {ranker.name}", flush=True)
+    if judge.name == "mock":
+        print("Warning: the mock judge answers unknown to every rule; the replay will show that.", flush=True)
+    rec = replaying.record(EXAMPLE, inputs, ex, judge, ranker, log, trace, out, ctgov_out)
+    print(f"{rec.result.stats_line()}\nSaved {out} and {ctgov_out}")
+    print(calllog.summary_line(rec.result.calls))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -422,22 +493,40 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--port", type=int, default=PORT)
     p.add_argument("--judge", choices=["auto", "gemini", "mock"], default="auto",
                    help="auto: Gemini when a key is set up, else the mock (default)")
+    p.add_argument("--replay", nargs="?", const=str(replaying.DEMO), metavar="FILE",
+                   help="serve a recorded screen with no network and no key (default: the demo patient)")
+    p.add_argument("--record-demo", action="store_true", help="screen the example note live and save it for --replay")
+    p.add_argument("--top-k", type=int, default=10, help="trials to judge when recording (default 10)")
+    p.add_argument("--no-cache", action="store_true",
+                   help="when recording, ask the model again so time and cost are a first run's")
     a = p.parse_args(argv)
 
     if a.judge == "gemini" and not configured():
         sys.exit("No model access: run `python -m trialsieve set-key`, or use --judge mock.")
-    from .ranker import default_ranker
+    if a.record_demo:
+        record_demo(a.judge, a.top_k, replaying.DEMO, replaying.DEMO_CTGOV, fresh=a.no_cache)
+        return
+    if a.replay:
+        try:
+            rec = replaying.load(a.replay)
+        except (OSError, ValueError, KeyError) as e:
+            sys.exit(f"Cannot replay {a.replay}: {e}")
+        server = make_server(a.host, a.port, replay=rec)
+        print(f"Replay of the screen recorded {replaying.eastern(rec.recorded_at)} ({a.replay}): "
+              f"no network, no model calls.")
+    else:
+        from .ranker import default_ranker
 
-    started = time.perf_counter()
-    ranker = default_ranker()  # one ranker for every request; its model loads here
-    reason = getattr(ranker, "reason", "")
-    print(f"Ranker: {ranker.name}" + (f"  ({reason}; see README)" if reason else
-          f"  (model loaded in {time.perf_counter() - started:.0f}s)"), flush=True)
-    server = make_server(a.host, a.port, judge_pref=a.judge, ranker=ranker)
-    judge = make_judge(a.judge)
-    print(f"Judge: {judge.name}" + ("" if judge.name != "mock" or a.judge == "mock" else
-          "  (no model access yet: run `python3 -m trialsieve set-key` to use Gemini)"), flush=True)
-    print(f"Model calls are logged to {server.call_log.path}", flush=True)
+        started = time.perf_counter()
+        ranker = default_ranker()  # one ranker for every request; its model loads here
+        reason = getattr(ranker, "reason", "")
+        print(f"Ranker: {ranker.name}" + (f"  ({reason}; see README)" if reason else
+              f"  (model loaded in {time.perf_counter() - started:.0f}s)"), flush=True)
+        server = make_server(a.host, a.port, judge_pref=a.judge, ranker=ranker)
+        judge = make_judge(a.judge)
+        print(f"Judge: {judge.name}" + ("" if judge.name != "mock" or a.judge == "mock" else
+              "  (no model access yet: run `python3 -m trialsieve set-key` to use Gemini)"), flush=True)
+        print(f"Model calls are logged to {server.call_log.path}", flush=True)
     print(f"TrialSieve running at http://{a.host}:{server.server_address[1]}  (ctrl-c to stop)", flush=True)
     try:
         server.serve_forever()
