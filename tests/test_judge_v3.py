@@ -283,3 +283,10 @@ def test_another_check_model_keeps_its_own_refusals(tmp_path, monkeypatch):
     monkeypatch.setenv("TRIALSIEVE_CHECK_THINKING", "low")
     low = LLMJudge(client, model=client.model, prompt_version="judge_v3").checker.client
     assert low.body("x")["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
+    # Both steps on Flash: TRIALSIEVE_THINKING sets the first step too; the shared client is untouched.
+    monkeypatch.delenv("TRIALSIEVE_CHECK_THINKING")
+    monkeypatch.setenv("TRIALSIEVE_THINKING", "low")
+    both = LLMJudge(client, model=client.model, prompt_version="judge_v3")
+    for c in (both.client, both.checker.client):
+        assert c.body("x")["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
+    assert client.body("x")["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "minimal"}

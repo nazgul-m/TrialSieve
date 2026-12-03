@@ -240,6 +240,9 @@ class LLMJudge:
         given = client
         if self.schema is not None:
             client = client_variant(client, schema=self.schema)
+        thinking = os.environ.get("TRIALSIEVE_THINKING")  # e.g. "low" for a model that refuses "minimal"
+        if thinking and _step == "judge":
+            client = client_variant(client, thinking_level=thinking)
         self.client = client
         self.step = _step
         self.traces: list[Trace] = []
@@ -248,13 +251,14 @@ class LLMJudge:
         if check:
             # TRIALSIEVE_CHECK_MODEL runs only the check step on another model (a stronger one
             # costs little there: few rules per call, and only for trials that would be excluded);
-            # TRIALSIEVE_CHECK_THINKING sets its thinking level.
+            # TRIALSIEVE_CHECK_THINKING sets its thinking level (default: TRIALSIEVE_THINKING).
             check_model = os.environ.get("TRIALSIEVE_CHECK_MODEL") or model
             settings = {"step": "check", "prompt_version": check}
             if check_model != model:
                 settings["model"] = check_model
-            if os.environ.get("TRIALSIEVE_CHECK_THINKING"):  # e.g. "low" where "minimal" is refused
-                settings["thinking_level"] = os.environ["TRIALSIEVE_CHECK_THINKING"]
+            check_thinking = os.environ.get("TRIALSIEVE_CHECK_THINKING") or thinking
+            if check_thinking:  # e.g. "low" where "minimal" is refused
+                settings["thinking_level"] = check_thinking
             self.checker = LLMJudge(client_variant(given, **settings), check_model, check, _step="check")
             self.checker.traces = self.traces  # one log for both steps
             self.checker.name = f"model:{check_model}, checked"
