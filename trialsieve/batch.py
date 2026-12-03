@@ -324,9 +324,11 @@ class BatchAPI:
     def download(self, file_name: str) -> bytes:
         return self._call("GET", f"{self.download_base}/{file_name}:download?alt=media", timeout=900)[1]
 
-    def create(self, model: str, display_name: str, requests: list[tuple[str, dict]]) -> tuple[dict, str, int]:
+    def create(self, model: str, display_name: str, requests: list[tuple[str, dict]],
+               skip: set | frozenset = frozenset()) -> tuple[dict, str, int]:
         """Send one batch job: the requests as a JSONL file ({"key", "request"} per line), then
         the job. Returns (the operation Google sent back, the input file's name, its bytes).
+        `skip`: names of jobs with this display name that must not be taken for this one.
 
         Never inline: on Dec 3, 2026 inline requests lost the nested part of
         responseJsonSchema (the answers came back as {"verdicts": [null]}, or as a flat list
@@ -350,7 +352,7 @@ class BatchAPI:
                 # A network or server error may hide a job Google did make: look before sending again.
                 self.sleep(15.0)
                 try:
-                    found = self.find(display_name)
+                    found = self.find(display_name, skip=skip)
                 except BatchError:
                     raise BatchError(f"{e}. Google may have made the job anyway, and listing jobs failed too; "
                                      "run the same command again in a minute: it looks for the job before "
@@ -655,7 +657,7 @@ class BatchRun:
         if found:
             source, size = "found", 0
         else:
-            op, source, size = api.create(model, display, [(p.key, p.body) for p in group])
+            op, source, size = api.create(model, display, [(p.key, p.body) for p in group], skip=collected)
         name = op.get("name") or (op.get("metadata") or {}).get("name")
         if not name:
             raise BatchError(f"Google sent no job name: {json.dumps(op)[:300]}")
