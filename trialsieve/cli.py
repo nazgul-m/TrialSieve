@@ -75,6 +75,7 @@ def _write_traces(out: Path, judge) -> None:
     _write(out / "model_calls.jsonl", "".join(json.dumps(r) + "\n" for r in log.records))
     problems = sum(1 for t in getattr(judge, "traces", []) if t.parse_problems)
     print(f"{calllog.summary_line(log.records)}; answers with parse problems {problems}")
+    print(f"cost and time per patient: python -m trialsieve cost-report {out / 'model_calls.jsonl'}")
 
 
 def cmd_screen(a: argparse.Namespace) -> None:
@@ -442,6 +443,18 @@ def cmd_agree(a: argparse.Namespace) -> None:
         _write_traces(out, _MODEL_JUDGE)
 
 
+def cmd_cost_report(a: argparse.Namespace) -> None:
+    from .cost_report import report
+
+    try:
+        text, data = report(a.logs, show_screens=a.screens)
+    except FileNotFoundError as e:
+        sys.exit(str(e))
+    print(text, end="")
+    if a.json:
+        _write(a.json, json.dumps(data, indent=1))
+
+
 def cmd_label(a: argparse.Namespace) -> None:
     from .label_tool import serve
 
@@ -533,6 +546,12 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--cache", default="data/ctgov_cache")
     s.add_argument("--out", default="results/agree")
     s.set_defaults(fn=cmd_agree)
+
+    s = sub.add_parser("cost-report", help="cost, time, cache hits and errors per patient screen, from call logs")
+    s.add_argument("logs", nargs="*", help="model_calls.jsonl files or folders of them (default: logs/model_calls.jsonl)")
+    s.add_argument("--screens", action="store_true", help="also list every screen")
+    s.add_argument("--json", help="also write the numbers to this JSON file")
+    s.set_defaults(fn=cmd_cost_report)
 
     s = sub.add_parser("label", help="hand-label a sheet in the browser (saves to the CSV as you go)")
     s.add_argument("--sheet", required=True, help="e.g. labels/jules_10_pairs.csv")
