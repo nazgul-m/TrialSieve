@@ -126,3 +126,53 @@ def test_negated_any_is_not_alternatives():
     res = split_criteria(text)
     assert [r.group for r in res.rules] == [None, None]
     assert res.rules[0].context == "Must not have any of the following:"
+
+
+# Dec 3 panel, NCT06435429: the exclusion section opens with a sentence, not "Exclusion Criteria:".
+SENTENCE_HEADINGS = """Participants are eligible to be included in the study only if all of the following criteria apply:
+
+1. Is 18 years of age or older.
+2. Has measurable disease per RECIST version 1.1.
+
+Participants are excluded from the study if any of the following criteria apply:
+
+1. Has clinically confirmed leptomeningeal disease.
+2. Has uncontrolled or significant cardiovascular disease.
+"""
+
+
+def test_a_sentence_can_open_the_exclusion_section():
+    res = split_criteria(SENTENCE_HEADINGS)
+    assert [(r.kind, r.text) for r in res.rules] == [
+        (Kind.INCLUSION, "Is 18 years of age or older."),
+        (Kind.INCLUSION, "Has measurable disease per RECIST version 1.1."),
+        (Kind.EXCLUSION, "Has clinically confirmed leptomeningeal disease."),
+        (Kind.EXCLUSION, "Has uncontrolled or significant cardiovascular disease."),
+    ]
+    assert res.has_exclusion_heading
+    # A sentence about one kind of finding, inside an inclusion list, does not switch the section.
+    text = ("Patients with HIV and 10-350 CD4+ T cells.\n\n"
+            "Patients will be excluded if they have any one of the following hematologic abnormalities:\n\n"
+            "Hb less than 10.0 gm per dl, or\n\nPlatelets less than 75,000 per mm(3).\n\n"
+            "No history of hepatic cirrhosis.")
+    assert {r.kind for r in split_criteria(text).rules} == {Kind.INCLUSION}
+
+
+def test_headings_in_other_words_switch_the_section_and_name_the_group():
+    text = ("Donor Inclusion Criteria:\n\n* Age 18 to 60\n\nDonor Exclusion Criteria:\n\n* HIV infection\n\n"
+            "Recipient Inclusion Criteria:\n\n* Acute leukemia\n\nRecipient Exclusion Criteria:\n\n* Active infection\n"
+            "* Thrombolysis before inclusion\n")
+    got = [(r.kind, r.context, r.text) for r in split_criteria(text).rules]
+    assert got == [
+        (Kind.INCLUSION, "Donor Inclusion Criteria:", "Age 18 to 60"),  # agrees with the section: as before
+        (Kind.EXCLUSION, "(Donor)", "HIV infection"),
+        (Kind.INCLUSION, "(Recipient)", "Acute leukemia"),
+        (Kind.EXCLUSION, "(Recipient)", "Active infection"),
+        (Kind.EXCLUSION, "(Recipient)", "Thrombolysis before inclusion"),  # a rule, not a heading
+    ]
+    french = split_criteria("Inclusion criteria:\n\n* Adults\n\nNon-inclusion criteria:\n\n* Pregnancy")
+    assert [r.kind for r in french.rules] == [Kind.INCLUSION, Kind.EXCLUSION]
+    # Under a usual heading, a named heading of the same kind stays a line of context, as before.
+    usual = split_criteria("Exclusion Criteria:\n\n* Prior stroke\n\nAngiographic exclusion criteria:\n\n* Left main disease")
+    assert [(r.kind, r.context) for r in usual.rules] == [
+        (Kind.EXCLUSION, None), (Kind.EXCLUSION, "Angiographic exclusion criteria:")]

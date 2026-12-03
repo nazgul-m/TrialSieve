@@ -7,6 +7,11 @@ Handles the two formats we meet:
   criterion per paragraph, bullets and indentation stripped.
 
 Choices that matter for missed patients:
+- a section starts at "Inclusion Criteria:" / "Exclusion Criteria:" and their usual
+  variants, and also at a heading in other words when it changes the kind: a named one
+  ("Donor exclusion criteria:", "Non-inclusion criteria:") or a sentence in general words
+  ("Participants are excluded from the study if any of the following criteria apply:").
+  Otherwise a trial's exclusions would be judged as inclusions.
 - an inclusion line that lists alternatives ("one of the following:",
   "either:") stays ONE rule with its sub-items. Splitting it would make the
   patient fail every alternative they do not have.
@@ -35,6 +40,76 @@ _SECTION_RE = re.compile(
     r"(?P<rest>\W.*|)$",
     re.I,
 )
+
+# Section headings in other words. Dec 3 panel: NCT06435429 wrote "Participants are excluded
+# from the study if any of the following criteria apply:" instead of "Exclusion Criteria", so
+# every exclusion was filed as an inclusion. Named headings ("Patient exclusion criteria:",
+# "Donor exclusion criteria:", "Part 2 inclusion criteria:", "Criteria for exclusion:",
+# "Non-inclusion criteria:") start a section when they change the kind, and after that every
+# named heading of the text does; a name that is not a general word ("Donor", "Part 2") becomes
+# the rules' context, as "Inclusion Criteria (Part B):" does. A named heading that agrees with
+# the section it is in ("Angiographic exclusion criteria:" under "Exclusion Criteria:") stays
+# a line of context, as before.
+_NAMED_SECTION_RE = re.compile(
+    r"^(?P<name>(?:\S+\s+){0,4}?)"
+    r"(?P<kind>exclusion|inclusion|non-?\s?inclusion|ineligibility)(?P<plural>s?)"
+    r"(?P<criteria>\s+crit+e?r(?:ia|ion|ias|a)(?:'s)?)?"
+    r"(?P<rest>\W.*|)$",
+    re.I,
+)
+_CRITERIA_FOR_RE = re.compile(
+    r"^(?P<name>(?:\S+\s+){0,2}?)(?P<criteria>crit+e?r(?:ia|ion|ias|a))\s+(?:for|of)\s+"
+    r"(?P<kind>exclusion|inclusion|non-?\s?inclusion)(?P<rest>\W.*|)$",
+    re.I,
+)
+# What may follow the kind word when the heading only introduces its list.
+_LIST_VERB_RE = re.compile(
+    r"^(?:are|is|were|was|will\s+be|will\s+include|includes?|included|"
+    r"(?:are|is|were|was)\s+(?:as\s+)?follows?|(?:are|were|will\s+be)\s+the\s+following|"
+    r"includes?,?\s+but\s+(?:is|are)\s+not\s+limited\s+to)\s*[:.]?$",
+    re.I,
+)
+# Words a heading may put before the kind word without naming a group ("Patient exclusion
+# criteria:"), and words that show the line is a sentence or a rule, not a heading
+# ("Absence of exclusion criteria", "Patients meeting the inclusion criteria").
+_PLAIN_NAME_WORDS = frozenset(
+    "the key main general specific additional major minor other study patient patients subject "
+    "subjects participant participants primary principal basic common overall protocol summarized "
+    "summary detailed relevant standard important essential all".split())
+_NAME_STOP_WORDS = frozenset(
+    "no not non none any absence absent without with meet meets meeting met has have having of if "
+    "see list lists listed also further satisfy satisfies satisfying fulfil fulfill fulfils fulfills "
+    "fulfilling below above following these those this that who which whom must should will shall "
+    "are is be been may can could would per as to by from at on into upon before after prior since "
+    "until within during".split())
+
+# A sentence that opens the exclusion criteria ("Participants are excluded from the study if any
+# of the following criteria apply:", "A subject will not be eligible for inclusion in this study if
+# any of the following criteria apply:"). It counts only on a line of its own (not a list item),
+# in an inclusion section, and only when every word in it is a general one, so a line about one
+# condition never switches the section ("Patients will be excluded if they have any one of the
+# following hematologic abnormalities:" sits inside an inclusion list).
+_EXCLUDES_RE = re.compile(
+    r"\b(?:excluded|exclude[sd]?|exclusion|ineligible|not\s+(?:be\s+)?eligible|not\s+qualify|"
+    r"(?:not|cannot)\s+be\s+(?:enrolled|included|randomi[sz]ed|entered)|"
+    r"(?:must|should|will|may|shall|do|does)\s+not\s+(?:meet|have|satisfy|fulfil+)\s+any)\b",
+    re.I,
+)
+# ... unless it also says who is included ("Participants fulfilling any one of the following
+# criteria will be excluded. Participants who fulfill the following criteria will be included.").
+_INCLUDES_RE = re.compile(r"\b(?:will|shall|would|are|is)\s+(?:be\s+)?(?:included|eligible)\b", re.I)
+_SENTENCE_WORDS = frozenset(
+    "a an the this that these who whom which if when any one or more of following below listed "
+    "criteria criterion conditions condition reasons reason apply applies applied present met true "
+    "participant participants patient patients subject subjects individual individuals person persons "
+    "people candidate candidates potential prospective volunteer volunteers they he she he/she them "
+    "will be are is was were been being shall would should must may can cannot could not do does "
+    "have has having meet meets meeting fulfil fulfill fulfils fulfills fulfilling satisfy satisfies "
+    "satisfying present presenting with from in into for to at on as by based "
+    "excluded exclude excludes exclusion ineligible eligible eligibility qualify enrolled enrolment "
+    "enrollment enroll enrol included inclusion entry entered randomized randomised randomization "
+    "randomisation participation participate participating study trial protocol clinical research "
+    "and also additionally further time screening baseline".split())
 
 _BULLET_RE = re.compile(
     r"^(?P<indent>[ \t]*)(?P<marker>"
@@ -150,30 +225,88 @@ def clean_text(text: str) -> str:
     return _DASH_ITEM_RE.sub(lambda m: m.group(1) + "  " * (len(m.group(2)) - 1) + "* ", text)
 
 
+def _section_name(name: str) -> tuple[bool, str | None]:
+    """(is it a heading's name, the name as context or None) for the words before the kind word."""
+    if not name.strip():
+        return True, None
+    words = [w.strip("()[],.;:'’").lower() for w in name.split()]
+    words = [w[:-2] if w.endswith("'s") else w for w in words if w]
+    if not words or len(name) > 60 or any(w in _NAME_STOP_WORDS for w in words):
+        return False, None
+    if any(re.match(r"(?:in|ex)clu|criteri|eligib", w) for w in words) or "the" in words[1:]:
+        return False, None
+    plain = all(w in _PLAIN_NAME_WORDS or re.fullmatch(r"[\d.]+|[a-z]|[ivx]+", w) for w in words)
+    return True, None if plain else name.strip(" :-–,")
+
+
+def _clean_heading(line: str) -> str:
+    t = line.strip().strip("*_#").strip().replace("：", ":")
+    wrapped = re.fullmatch(r"[\[<【](.+)[\]>】]\s*:?", t)  # "[Exclusion criteria]"
+    return wrapped.group(1).strip() if wrapped else t
+
+
 def _heading(line: str) -> tuple[Kind, str | None, str | None] | None:
     """(kind, inline content, qualifier) if the line is a section heading."""
-    t = line.strip().strip("*_#").strip()
+    t = _clean_heading(line)
     m = _SECTION_RE.match(t)
-    if not m:
-        return None
+    return _section_heading(t, m, None, loose=False) if m else None
+
+
+def _named_heading(line: str) -> tuple[Kind, str | None, str | None] | None:
+    """The same for a heading in other words (`_NAMED_SECTION_RE`); see `_parse_items` for when
+    it starts a section."""
+    t = _clean_heading(line)
+    for m in (_NAMED_SECTION_RE.match(t), _CRITERIA_FOR_RE.match(t)):
+        if m is None or re.search(r"(?:in|ex)clu", m.group("rest"), re.I):
+            continue
+        ok, name = _section_name(m.group("name"))
+        if not ok or (name and not t.endswith(":") and len(t) > 60):
+            continue
+        rest = m.group("rest").strip()
+        bare = not (m.group("criteria") or m.groupdict().get("plural"))  # no "criteria", no plural
+        if bare and (rest not in ("", ":") or (name and rest != ":")):
+            continue  # "Laboratory inclusion values:" and "Thrombolysis before inclusion" are rules
+        head = _section_heading(t, m, name, loose=True)
+        if head:
+            return head
+    return None
+
+
+def _section_heading(t: str, m: re.Match, name: str | None,
+                     loose: bool) -> tuple[Kind, str | None, str | None] | None:
+    """The heading `m` matched, or None. `loose` (headings in other words) also takes "Exclusion
+    criteria are:" and "Exclusion criteria for the control group" without a colon."""
     word = m.group("kind").lower()
-    kind = Kind.EXCLUSION if word == "exclusion" else Kind.INCLUSION
+    kind = Kind.EXCLUSION if word.startswith(("exclusion", "non", "inelig")) else Kind.INCLUSION
     rest = m.group("rest").strip()
-    if rest in ("", ":", "-", "–", ".", "*:"):
-        return kind, None, None
+    if rest in ("", ":", "-", "–", ".", "*:") or (loose and _LIST_VERB_RE.match(rest)):
+        return kind, None, name
     if rest.startswith(":"):
         after = rest[1:].strip().strip("*_").strip()
         if not after or after.lower().strip(" .") in _TRIVIAL:
-            return kind, None, None
-        return kind, after, None
+            return kind, None, name
+        return kind, after, name
     qual = rest.rstrip(":").strip(" -–()")
+    if name:
+        qual = f"{name}, {qual}"
     if len(t) <= 120 and rest.endswith(":") and rest.lower().startswith(("for ", "(", "- ", "– ", "in ", "-", "–")):
         return kind, None, qual
     if len(t) <= 80 and rest.endswith(":") and not re.search(r"\b(?:is|are|was|were|must|will|should|may)\b", rest, re.I):
         return kind, None, qual  # "inclusion criteria HEALTHY VOLUNTEERS:" (a cohort heading)
-    if len(t) <= 60 and rest.startswith(("-", "–", "(")) and not rest.endswith((".", ";")):
+    starts = ("-", "–", "(", "for ") if loose else ("-", "–", "(")
+    if len(t) <= 60 and rest.startswith(starts) and not rest.endswith((".", ";")):
         return kind, None, qual
     return None
+
+
+def _opens_exclusions(text: str) -> bool:
+    """True for a sentence that opens the exclusion criteria in general words (`_EXCLUDES_RE`)."""
+    t = text.strip().strip("*_#").strip().replace("：", ":").lower()
+    if len(t) > 200 or not _EXCLUDES_RE.search(t) or _INCLUDES_RE.search(t):
+        return False
+    if not (t.endswith(":") or "following" in t or re.search(r"\b(?:if|who|they|he/she)\s*\.?$", t)):
+        return False
+    return all(w in _SENTENCE_WORDS for w in re.findall(r"[a-z]+(?:/[a-z]+)?|\d+", t))
 
 
 def _marker_type(marker: str) -> str:
@@ -207,6 +340,7 @@ def _parse_items(text: str, default_kind: Kind) -> tuple[list[_Item], bool, bool
     section = 0
     section_ctx: str | None = None
     saw_inc = saw_exc = False
+    named_sections = False  # a heading in other words has started a section
     stack: list[tuple[int, str]] = []
     prev_blank = True
     for raw in clean_text(text).split("\n"):
@@ -216,7 +350,13 @@ def _parse_items(text: str, default_kind: Kind) -> tuple[list[_Item], bool, bool
             continue
         bm = _BULLET_RE.match(line)
         body = bm.group("text") if bm else line.strip()
-        head = _heading(body)
+        head, sentence = _heading(body), False
+        if head is None:
+            named = _named_heading(body)
+            if named and (named[0] != kind or named_sections):
+                head, named_sections = named, True
+            elif not bm and kind == Kind.INCLUSION and _opens_exclusions(body):
+                head, sentence = (Kind.EXCLUSION, None, None), True
         if head:
             kind, inline, qual = head
             if kind == Kind.EXCLUSION:
@@ -224,8 +364,9 @@ def _parse_items(text: str, default_kind: Kind) -> tuple[list[_Item], bool, bool
             else:
                 saw_inc = True
             section += 1
-            generic = qual and re.search(r"\b(?:must|all|following|criteria|met)\b", qual, re.I)
-            section_ctx = f"({qual})" if qual and not generic else None
+            if not sentence:  # a sentence names no cohort: the section's qualifier still applies
+                generic = qual and re.search(r"\b(?:must|all|following|criteria|met)\b", qual, re.I)
+                section_ctx = f"({qual})" if qual and not generic else None
             stack = []
             prev_blank = True
             if inline and not _is_trivial(inline):
