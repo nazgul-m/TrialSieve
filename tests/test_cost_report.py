@@ -60,6 +60,24 @@ def test_two_app_screens(tmp_path, capsys):
     assert "without cache" in out and "p95" in out
 
 
+def test_a_batch_runs_log_shows_standard_and_batch_spend(tmp_path):
+    folder = tmp_path / "run"
+    folder.mkdir()
+    batch = [calllog.record(trace_id="p1", ts="2026-12-03T17:00:00.000Z", latency_ms=None, tier="batch",
+                            model="gemini-3.5-flash-lite", prompt_version="judge_v3", step=step,
+                            input_tokens=2000, output_tokens=700) for step in ("judge", "check")]
+    standard = call("p1", "2026-12-03T18:00:00.000Z", 1200, input_tokens=2000, output_tokens=700)
+    write(folder / "batch_calls.jsonl", batch + [standard])  # one leftover made as a standard call
+    text, data = report([str(folder)])  # a results folder finds the batch log too
+    s = data["logs"][str(folder / "batch_calls.jsonl")]
+    one = calllog.token_cost("gemini-3.5-flash-lite", 2000, 700)
+    assert s["by_tier"]["batch"]["calls"] == 2 and s["by_tier"]["batch"]["cost_usd"] == pytest.approx(one)
+    assert s["by_tier"]["standard"]["cost_usd"] == pytest.approx(one) and s["cost_usd"] == pytest.approx(2 * one)
+    assert f"by tier: standard ${one:.4f} (1 call), batch ${one:.4f} (2 calls, ${2 * one:.4f} at the standard price)" \
+        in text
+    assert s["screens"] == 1 and s["per_screen"]["seconds"]["p50"] is None  # batch answers have no latency
+
+
 def test_old_logs_are_split_by_patient_with_the_runs_metrics(tmp_path):
     old = {"trace_id": "x", "nct_id": "N", "prompt_version": "judge_v2", "model": "gemini-3.5-flash-lite",
            "seconds": 1.0, "input_tokens": 1000, "output_tokens": 400, "thinking_tokens": None,

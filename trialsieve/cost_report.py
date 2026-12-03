@@ -8,6 +8,9 @@ errors by code.
 - Cost is what the calls cost (a cache hit is free). When some answers came from the
   cache, the report also gives the cost at list price as if none had: what a first run
   of the same screens costs.
+- Standard calls and Gemini Batch Mode answers (`evaluate --batch`, half price; their
+  log is `batch_calls.jsonl` in the run's folder) are priced at their own tier, and a
+  log with Batch Mode answers shows the spend of each tier.
 - Time is the span from the first judge call's start to the last one's end. It leaves out
   the live search and the ranker (a second or two in the app; the page shows the whole
   time), and the note-reading call, which happens before the coordinator presses Screen.
@@ -95,11 +98,11 @@ def read_log(path: str | Path) -> tuple[list[dict], str]:
 
 
 def find_logs(paths: list[str]) -> list[Path]:
-    """Files as given; folders give every *model_calls.jsonl inside them."""
+    """Files as given; folders give every *model_calls.jsonl and batch_calls.jsonl inside them."""
     found: list[Path] = []
     for p in map(Path, paths or [str(DEFAULT_LOG)]):
         if p.is_dir():
-            found.extend(sorted(p.glob("*model_calls.jsonl")))
+            found.extend(sorted(p.glob("*model_calls.jsonl")) + sorted(p.glob("batch_calls.jsonl")))
         elif p.exists():
             found.append(p)
         else:
@@ -184,6 +187,7 @@ def summarize(records: list[dict]) -> dict:
         "thinking_tokens": t["thinking_tokens"],
         "cost_usd": t["cost_usd"],
         "list_cost_usd": None if any(c is None for c in list_costs) else round(sum(list_costs), 6),
+        "by_tier": t["by_tier"],
         "per_screen": {"cost_usd": spread("cost_usd"), "list_cost_usd": spread("list_cost_usd"),
                        "seconds": spread("seconds"), "call_seconds": spread("call_seconds"),
                        "calls": spread("calls")},
@@ -234,6 +238,16 @@ def _block(title: str, s: dict, note: str = "", show_screens: bool = False) -> l
     total += (f"; tokens in {s['input_tokens']:,}, out {s['output_tokens']:,}"
               + (f", thinking {s['thinking_tokens']:,}" if s["thinking_tokens"] else ""))
     out.append(total)
+    tiers = s["by_tier"]
+    if "batch" in tiers:
+        parts = []
+        for name in ("standard", "batch"):
+            t = tiers.get(name)
+            if t:
+                parts.append(f"{name} {_usd(t['cost_usd'])} ({t['calls']} call{'s' if t['calls'] != 1 else ''}"
+                             + (f", {_usd(t['list_cost_usd'])} at the standard price" if name == "batch" else "")
+                             + ")")
+        out.append("  by tier: " + ", ".join(parts))
     if s["unpriced_calls"]:
         out.append(f"  {s['unpriced_calls']} calls used a model with no price in calllog.PRICES: "
                    f"{', '.join(s['models'])}")
