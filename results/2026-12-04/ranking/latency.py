@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 RANKERS = ["minilm", "minilm_l12", "mpnet", "multiqa_minilm", "bge_small", "bge_base", "medcpt", "medcpt_ce_all",
-           "minilm_ce50", "minilm_ce100", "msmarco_ce_all", "minilm_msce50", "minilm_msce100", "shipped"]
+           "minilm_ce50", "minilm_ce100", "msmarco_ce_all", "minilm_msce50", "minilm_msce100"]
 SIBLINGS = {"minilm_l12": ("sentence-transformers/all-MiniLM-L12-v2", 256),
             "mpnet": ("sentence-transformers/all-mpnet-base-v2", None),
             "multiqa_minilm": ("sentence-transformers/multi-qa-MiniLM-L6-cos-v1", None)}
@@ -46,13 +46,6 @@ def build(name: str, device: str):
     import importlib
 
     exp = importlib.import_module("compare")
-    if name == "shipped":
-        from app.ranker import default_ranker
-
-        r = default_ranker(device=device)
-        if r.name == "nearest-first":
-            raise SystemExit(f"shipped ranker did not load: {r.reason}")
-        return r
     if name == "minilm":
         from sentence_transformers import SentenceTransformer
 
@@ -178,14 +171,15 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--one", help="measure one ranker in this process and print JSON")
     p.add_argument("--device", default="cpu")
-    p.add_argument("--rankers", default=",".join(RANKERS[:-1]))
+    p.add_argument("--rankers", default=",".join(RANKERS))
     p.add_argument("--devices", default="cpu,mps")
-    p.add_argument("--out")
+    p.add_argument("--out", help="JSON file; rows already in it for other rankers or devices are kept")
     a = p.parse_args(argv)
     if a.one:
         print(json.dumps(one(a.one, a.device)))
         return
-    rows = []
+    out = Path(a.out) if a.out else None
+    rows = json.loads(out.read_text())["rows"] if out and out.exists() else []
     for device in a.devices.split(","):
         for name in a.rankers.split(","):
             r = subprocess.run([sys.executable, __file__, "--one", name, "--device", device], cwd=ROOT,
@@ -194,14 +188,25 @@ def main(argv=None):
                 print(f"{name} on {device} failed:\n{r.stderr[-2000:]}", file=sys.stderr)
                 continue
             row = json.loads(r.stdout.strip().splitlines()[-1])
-            rows.append(row)
+            row["measured_et"] = _now_et()
+            rows = [x for x in rows if (x["ranker"], x["device"]) != (name, device)] + [row]
             print(f"{name:14} {device:4} import {row['import_seconds']:5.1f}s  load {row['model_load_seconds']:5.1f}s  "
                   f"rank {row['trials_ranked']} trials: first {row['first_rank_seconds']:5.1f}s, "
                   f"steady {row['steady_rank_seconds']:5.1f}s", flush=True)
-    meta = {"machine": platform.machine(), "processor": _cpu(), "python": platform.python_version(),
-            "measured": time.strftime("%Y-%m-%d %H:%M %Z")}
-    if a.out:
-        Path(a.out).write_text(json.dumps({"meta": meta, "rows": rows}, indent=1) + "\n")
+            if out:  # after every measurement, so a long run keeps what it has
+                meta = {"machine": platform.machine(), "processor": _cpu(), "python": platform.python_version()}
+                out.write_text(json.dumps({"meta": meta, "rows": rows}, indent=1) + "\n")
+
+
+def _now_et() -> str:
+    from datetime import datetime
+
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %I:%M %p ET")
+    except Exception:  # noqa: BLE001 - no time zone data on this machine
+        return datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
 
 
 def _cpu() -> str:
