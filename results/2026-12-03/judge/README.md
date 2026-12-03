@@ -142,8 +142,8 @@ settings stay available (`--likely`) for exploring.
 
 A check call reads about 2,100 tokens and writes 130, in about 0.8 seconds. It runs in the
 trial's own slot, 4 trials at a time, so by the call times a 20-trial screen takes about 2
-seconds longer, about 10 seconds in all. Flash-Lite prices: $0.30 in and $2.50 out per
-million tokens.
+seconds longer: about 12 seconds in all, against about 10 with v2. Flash-Lite prices: $0.30
+in and $2.50 out per million tokens.
 
 Real calls for this work: $3.85 of the $4.50 cap, 1,997 calls, every one in
 `real_calls.jsonl`. v3 on patients 21-75: $2.74 (v2 on those patients is its first step).
@@ -181,8 +181,8 @@ TRIALSIEVE_MODEL=gemini-3.8-flash TRIALSIEVE_THINKING=low python -m trialsieve t
     --patients all --max-patients 10 --out results/screen_v3_flash
 ```
 
-`calllog.PRICES` has no price for gemini-3.8-flash yet, so the CLI's cost line prices those
-calls as Flash-Lite; add `"gemini-3.8-flash": (0.75, 3.75)` before relying on it.
+`calllog.PRICES` has gemini-3.8-flash's price ($0.75 in and $3.75 out per million tokens,
+half in Batch Mode), so the cost line prices those calls as Flash, not Flash-Lite.
 
 ## Commands
 
