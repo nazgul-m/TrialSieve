@@ -9,11 +9,14 @@
 - `python -m app --panel` screens all eight. On Dec 3: 13 trials likely eligible for 6 of the 8
   patients at the app's 15 judged trials, about 8.5 cents and 19 seconds per patient. A replay
   of all eight, with no network or key, is the Demo Day backup.
+- Fixes from that run: a trial with more than 80 rules is judged in parts (one with 147 had
+  its answer cut off), exclusion sections that open with other words are found, and "at least
+  one of" lists stay one rule.
 - Evals in one command, with 95% intervals: the whole pipeline on the TREC 2021 dev patients,
   a funnel of where eligible trials are lost, rule-level agreement with physicians (TrialGPT's
   1,014 labeled criteria) and a 20-case missing-fact test. The 2022 held-out set runs once; a
   ledger enforces it. Batch Mode makes an eval's model calls at half price.
-- Every model call is logged with its tokens, cost and time. Packages are pinned, and 190
+- Every model call is logged with its tokens, cost and time. Packages are pinned, and 198
   offline tests run on GitHub on every push.
 
 **Numbers** (TREC 2021 dev; details in the README)
@@ -29,8 +32,6 @@
   check. With v3 we rule a patient out where they don't on 0.5% of criteria.
 
 **Next** (freeze Tue Dec 8, held-out run Wed Dec 9)
-- Fixes from the panel run, being worked on now: answers cut off at the output limit on very
-  long trials, exclusion headings the splitter misses, "at least one of" lists.
 - After the freeze, a dev run of the frozen version in Batch Mode (the first full eval in it),
   then the held-out test once on Wed Dec 9, also in Batch Mode, and the replay recorded again.
 - Still open: whether an exclusion the note never mentions counts as not excluded; unknown for

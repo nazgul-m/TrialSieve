@@ -48,7 +48,7 @@ cd trialsieve
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt          # the tests' packages, checked by hash
 .venv/bin/python -m pip install -r requirements-ranker.txt   # optional: adds the ranker (torch, about 1 GB)
-.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 190 tests, 202 with the ranker
+.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 198 tests, 210 with the ranker
 ```
 
 The screening code and the app need nothing beyond the standard library. Without the ranker's
@@ -193,7 +193,7 @@ MPNet, 52.1% of them rank below 100, and only each patient's top 20 is judged in
   missing-fact test, with a guard that lets the held-out test run only once. Batch Mode for
   those evals (`evaluate --batch`): every model call at half price, and a stopped run picks
   up its job instead of paying twice. A log of every model call with its cost and time, and
-  a cost report. Pinned packages; 190 offline tests (202 with the ranker), run by GitHub on
+  a cost report. Pinned packages; 198 offline tests (210 with the ranker), run by GitHub on
   every push.
 - Not yet: the fixes from the panel run, being worked on now (answers cut off at the output
   limit on trials with very many rules, exclusion headings the splitter misses, "at least

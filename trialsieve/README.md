@@ -28,7 +28,7 @@ Python 3.10 or newer. The code uses only the standard library; tests need pytest
 
 ```bash
 python -m venv .venv && .venv/bin/pip install pytest==8.3.4
-.venv/bin/python -m pytest -q                                    # 190 tests, no network (202 with the ranker)
+.venv/bin/python -m pytest -q                                    # 198 tests, no network (210 with the ranker)
 
 python -m trialsieve split NCT02008227                           # live trial -> rules
 python -m trialsieve screen --nct NCT02008227 NCT03548207 \
