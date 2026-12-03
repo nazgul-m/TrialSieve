@@ -228,7 +228,7 @@ def run(examples: list[Example], settings: Settings, ranker, out_dir: Path | Non
         if earlier:
             started = earlier
     summary = summarize(rows, settings, ranker, started, problems)
-    summary["log"] = str(call_log.path) if call_log.path else None
+    summary["log"] = shown_path(call_log.path) if call_log.path else None
     summary["updated_at"] = calllog.utc_now()
     if out_dir:
         write(summary, Path(out_dir))
@@ -254,6 +254,15 @@ def merged_rows(rows: list[dict], path: Path, settings: Settings, echo) -> tuple
     for r in rows:
         r["rescreened_at"] = r.get("recorded_at")
     return sorted(kept + rows, key=lambda r: order.get(r["id"], len(order))), old.get("made_at", "")
+
+
+def shown_path(path: Path) -> str:
+    """A path as the summary keeps it: from the repo root when it is inside the repo, so no
+    laptop's folders end up in a committed file."""
+    try:
+        return Path(path).resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def _sum(rows: list[dict], key: str) -> float:
@@ -459,8 +468,9 @@ def main(examples: list[Example], judge_pref: str, top_k: int, out_dir: Path | N
     summary = run(examples, settings, ranker, out_dir, merge=merge)
     print()
     print(text_table(summary))
-    if summary["log"] and Path(summary["log"]).exists():
-        records = [json.loads(line) for line in Path(summary["log"]).read_text().splitlines() if line.strip()]
+    log = Path(out_dir) / "model_calls.jsonl" if out_dir else None
+    if log is not None and log.exists():
+        records = [json.loads(line) for line in log.read_text().splitlines() if line.strip()]
         mine = [r for r in records if r["trace_id"] in {p["trace_id"] for p in summary["patients"]}]
         print("\n" + calllog.summary_line(mine))
     if out_dir:

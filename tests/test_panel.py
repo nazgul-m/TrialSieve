@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import urllib.parse
+from pathlib import Path
 
 import pytest
 
@@ -260,3 +261,11 @@ def test_near_the_limit_calls_wait_for_those_in_flight_instead_of_being_refused(
     with pytest.raises(Exception, match="budget"):
         tight.transport("u", {}, BODY, 1)
     assert tight.refused == 1 and "used up" in tight.stopped
+
+
+def test_the_summary_keeps_paths_from_the_repo_root():
+    """No laptop's folders in a committed summary.json (Dec 3: the first one had the home folder in it)."""
+    from trialsieve.gemini import REPO_ROOT
+
+    assert panel.shown_path(REPO_ROOT / "results" / "x" / "model_calls.jsonl") == "results/x/model_calls.jsonl"
+    assert panel.shown_path(Path("/elsewhere/model_calls.jsonl")) == "/elsewhere/model_calls.jsonl"
