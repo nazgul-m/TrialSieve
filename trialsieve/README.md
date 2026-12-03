@@ -74,9 +74,11 @@ How a call works (`gemini.py`, `judge.py`):
   never sinks a screen.
 - Answers are cached in `data/model_cache/` by a hash of model and request: rerunning an
   eval or the demo patient is free and instant. `--no-cache` forces fresh calls.
-- Every call leaves a trace (prompt version, model, tokens in/out/thinking, seconds, cache
-  hit, parse problems, error). CLI runs write them to `model_calls.jsonl` next to the results,
-  for the cost and time report.
+- Every call is logged in one format (`calllog.py`): trace per patient screen, model, prompt
+  version, tokens in/out/thinking, cost, time, cache hit, outcome or error code. CLI runs write
+  `model_calls.jsonl` next to their results and the app appends to `logs/model_calls.jsonl`;
+  `python -m trialsieve cost-report` reads either. The judge's own parse details stay in
+  `judge.Trace`.
 
 The free tier lets Google use prompts to improve its products: use it only with public,
 de-identified notes such as TREC's, never with real patient data.

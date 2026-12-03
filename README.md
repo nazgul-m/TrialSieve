@@ -14,7 +14,10 @@ staff: use only public or made-up notes, never real patient data.
 ## How it works
 
 ```
-pasted note + condition + ZIP
+pasted note
+  -> note reader   the condition, and the ZIP code or city, read from the
+                   note (Gemini, or simple rules); the coordinator checks
+                   both before screening                                app/extract.py
   -> live search   ClinicalTrials.gov: recruiting, inside the radius,
                    distance to each site measured in code               app/search.py
   -> ranker        MiniLM embeddings keep the best N of up to 200      app/ranker.py
@@ -33,21 +36,22 @@ patient-trial pair.
 
 ## Set up
 
-Python 3.10 or newer. On a Mac the built-in `python3` is 3.9, so use `python3.12` (Homebrew)
-or `uv`.
+Python 3.12 (we test on 3.12.12). On a Mac the built-in `python3` is 3.9, so use `python3.12`
+(Homebrew). Every package is pinned, with its hashes, in a lock file.
 
 ```bash
 git clone https://github.com/Apoorva7506/AI-Engineering-Applications---Project.git trialsieve
 cd trialsieve
 python3.12 -m venv .venv
-.venv/bin/pip install pytest==8.3.4                   # tests
-.venv/bin/pip install sentence-transformers==6.3.0    # optional: the ranker (brings torch, about 1 GB)
-.venv/bin/python -m pytest -q                         # 89 tests, about a second, no network
+.venv/bin/python -m pip install -r requirements.txt          # the tests' packages, checked by hash
+.venv/bin/python -m pip install -r requirements-ranker.txt   # optional: adds the ranker (torch, about 1 GB)
+.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 121 tests, 127 with the ranker
 ```
 
-The screening code needs nothing beyond the standard library. Without sentence-transformers
-the app keeps trials in distance order and says so, and the ranker's tests are skipped (83
-pass).
+The screening code and the app need nothing beyond the standard library. Without the ranker's
+packages the app keeps trials in distance order and says so, and the ranker's tests are
+skipped. GitHub runs the same install and tests, plus the app end to end on recorded answers,
+on every push (`.github/workflows/tests.yml`).
 
 Model access is optional too. Without it the judge is a mock that answers unknown to every
 rule, so everything still runs, at no cost.
@@ -62,13 +66,17 @@ rule, so everything still runs, at no cost.
 
 ```bash
 .venv/bin/python -m app                      # then open http://127.0.0.1:8000
+.venv/bin/python -m app --judge mock         # no model calls, even with a key
+.venv/bin/python -m app --replay             # the recorded demo patient: no network, no key
 ```
 
-The text box shows an example note: paste it or your own, type the condition ("breast
-cancer"), and the ZIP is read from the note. The page says which ranker and judge ran, shows
-the three groups with every rule and its quote, and offers the worksheet as a download. On
-start the server loads the ranker's model (10 to 30 seconds; about 90 MB to download the
-first time). With Gemini, 10 trials take about 15 seconds and 5 cents.
+The text box shows an example note. Pasting a note fills in the condition and the ZIP code or
+city (Gemini, or simple rules without a key); check both, then press Screen. The page says
+which ranker and judge ran, shows the three groups with every rule and its quote, shows the
+screen's time, model calls and cost, and offers the worksheet as a download. On start the
+server loads the ranker's model (10 to 30 seconds; about 90 MB to download the first time).
+With Gemini, 10 trials take about 15 seconds and 5 cents. `--replay` is the Demo Day backup if
+the Wi-Fi or the model fails.
 
 ## Run the judge alone
 
@@ -96,7 +104,9 @@ first time). With Gemini, 10 trials take about 15 seconds and 5 cents.
 ```
 
 Each run writes its metrics with 95% intervals (bootstrap by patient), and for Gemini every
-model call with its tokens. The ranking evals (keyword search against embeddings, NDCG@10) are
+model call with its trace, tokens, cost and time (the app logs its calls to
+`logs/model_calls.jsonl`). `python -m trialsieve cost-report <log or folder>` gives the median
+and 95th percentile cost and time per patient. The ranking evals (keyword search against embeddings, NDCG@10) are
 in [README_DATA_EVALS.md](README_DATA_EVALS.md); more commands are in
 [trialsieve/README.md](trialsieve/README.md) and [app/README.md](app/README.md).
 
@@ -112,6 +122,7 @@ each number are in the folder named.
 | Nov 21 | Ranking, 75 patients | NDCG@10 0.594 with embeddings, 0.241 with keyword search (gain 0.353, 95% CI 0.294 to 0.414) | `README_DATA_EVALS.md` |
 | Nov 26 | Code rules alone, each patient's top 20 (1,500 pairs) | Catch 21.8% of expert-excluded trials; wrongly exclude 0.9% of eligible ones | `results/2026-11-26` |
 | Nov 28 | Gemini, prompt v2, patients 1-10 / 11-20 (11-20 held back while writing v2) | Eligible trials we exclude: 30.0% / 38.3%. Excluded trials caught: 81.1% / 82.0%. Excluded shown as likely eligible: 4.2% / 1.1%. About 5 cents and 10 seconds per patient | `results/2026-11-28` |
+| Dec 2 | Cost per patient, from the Nov 28 call logs | Prompt v2: median 5.0 / 4.3 cents, 95th percentile 7.4 / 6.2 cents (target under 40) | `results/2026-11-28` |
 | Dec 2 | Live end to end, one made-up patient | 200 trials found, 10 ranked and judged: 0 likely eligible, 7 need information, 3 excluded; 14 seconds, 5.2 cents | `results/2026-12-02` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
@@ -125,11 +136,12 @@ yet. The held-out 2022 test runs once, on Dec 9.
 
 ## What works today, and what does not yet
 
-- Works: the app end to end on live trials; the judge with prompt v2; the TREC 2021 evals for
-  code rules, the judge and ranking; 89 offline tests.
-- Not yet: the hand labels for the 30 review pairs (none in the repo yet); the cost and token log
-  per model call in the app (the evals log it); reading the condition from the note (it is
-  typed); the held-out 2022 run.
+- Works: the app end to end on live trials, reading the condition and place from the note; a
+  replay of the demo patient with no network or key; the judge with prompt v2; the TREC 2021
+  evals for code rules, the judge and ranking; a log of every model call with its cost and
+  time, and a cost report; pinned packages; 127 offline tests, run by GitHub on every push.
+- Not yet: the hand labels for the 30 review pairs (none in the repo yet); the held-out 2022
+  run.
 - `labels/jules_10_pairs_ai.csv` holds labels made by an AI model (Claude) for Jules's 10
   pairs, marked in every row. They are kept apart and are not hand labels.
 
@@ -140,7 +152,7 @@ yet. The held-out 2022 test runs once, on Dec 9.
 | Data, evals and ranking | Nazgul | `src/`, `data/shared/`, `EmbeddingRanker` in `app/ranker.py`, `README_DATA_EVALS.md` |
 | Rule-by-rule judging | Jules | `trialsieve/`, `results/` |
 | Demo app, live search, distance filter | Apoorva | `app/` |
-| Logging, cost, tests (LLMOps) | Apoorva | per-call log in the app still to come (the evals log calls) |
+| Logging, cost, tests (LLMOps) | Apoorva | `trialsieve/calllog.py`, `trialsieve/cost_report.py`, `.github/workflows/tests.yml`, `requirements*.txt` |
 | Product story and user journey | Jules | `PLAN.md`, `CALL-GUIDE.md` |
 | Stakeholder calls | One each: Nazgul a coordinator, Apoorva a second coordinator, Jules a trials office | `stakeholder_outreach.csv`, notes after each call |
 
