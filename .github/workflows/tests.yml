@@ -1,0 +1,43 @@
+# On every push and pull request: Python 3.12.12, the packages pinned in requirements.txt
+# (checked by hash), the offline tests, then the app end to end with the mock judge on
+# recorded ClinicalTrials.gov answers. No secrets and no model calls. The ranker's heavy
+# packages are left out, so its tests skip.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install the pinned packages
+        run: python -m pip install --require-hashes -r requirements.txt
+
+      - name: Offline tests
+        run: python -m pytest -q
+
+      - name: Smoke test, the app end to end (mock judge, recorded answers, no network)
+        run: python -m pytest -q tests/test_smoke.py
+
+      - name: The commands start, and the cost report reads the Nov 28 call logs
+        run: |
+          python -m app --help > /dev/null
+          python -m trialsieve cost-report results/2026-11-28

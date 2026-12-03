@@ -2,14 +2,20 @@
 name = "trialsieve"
 version = "0.1.0"
 description = "TrialSieve: rule-by-rule clinical trial pre-screening with quoted evidence"
-requires-python = ">=3.10"
-dependencies = []  # the screening code uses only the Python standard library
+requires-python = ">=3.10"  # the code; we test on Python 3.12 (.python-version, CI)
+dependencies = []  # the screening code and the app use only the Python standard library
 
 [project.optional-dependencies]
 dev = ["pytest==8.3.4"]
 # The demo app's embedding ranker (app/ranker.py). Without it the app keeps the
 # nearest-first order and says so. Checked on Python 3.12 with torch 2.15.0.
 ranker = ["sentence-transformers==6.3.0"]
+
+# Every package is pinned with its hashes in two lock files made from this file:
+#   requirements.txt          the tests (dev); Python 3.10 or newer
+#   requirements-ranker.txt   the tests and the ranker; Python 3.12 or newer
+# The command at the top of each remakes it exactly; drop its --exclude-newer date to
+# upgrade on purpose, then run the tests.
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

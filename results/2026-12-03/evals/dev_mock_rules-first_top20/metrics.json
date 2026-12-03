@@ -1,0 +1,482 @@
+{
+ "run": {
+  "command": "python -m trialsieve evaluate --split dev --judge mock --out results/2026-12-03/evals/dev_mock_rules-first_top20",
+  "time_et": "2026-12-02 11:06 PM EST",
+  "commit": "3beb84aa5d2d20393cc3a039e3dc7263dde75329",
+  "uncommitted_changes": [],
+  "split": "dev",
+  "trec_year": 2021,
+  "trec_dir": "data/trec_2021",
+  "data_files": {
+   "queries.jsonl": "ok",
+   "qrels/test.tsv": "ok",
+   "retrieved_trials.json": "ok",
+   "trialgpt2/cases.jsonl": "ok",
+   "trialgpt2/trials.jsonl": "ok"
+  },
+  "ranking": "data/shared/rankings/trec2021_embeddings.csv",
+  "keyword_ranking": "data/shared/rankings/trec2021_bm25.csv",
+  "judge": "mock",
+  "prompt": null,
+  "top_k": 20,
+  "order": "rules-first",
+  "rank_cutoff": 100,
+  "patients": [
+   "trec-20211",
+   "trec-20212",
+   "trec-20213",
+   "trec-20214",
+   "trec-20215",
+   "trec-20216",
+   "trec-20217",
+   "trec-20218",
+   "trec-20219",
+   "trec-202110",
+   "trec-202111",
+   "trec-202112",
+   "trec-202113",
+   "trec-202114",
+   "trec-202115",
+   "trec-202116",
+   "trec-202117",
+   "trec-202118",
+   "trec-202119",
+   "trec-202120",
+   "trec-202121",
+   "trec-202122",
+   "trec-202123",
+   "trec-202124",
+   "trec-202125",
+   "trec-202126",
+   "trec-202127",
+   "trec-202128",
+   "trec-202129",
+   "trec-202130",
+   "trec-202131",
+   "trec-202132",
+   "trec-202133",
+   "trec-202134",
+   "trec-202135",
+   "trec-202136",
+   "trec-202137",
+   "trec-202138",
+   "trec-202139",
+   "trec-202140",
+   "trec-202141",
+   "trec-202142",
+   "trec-202143",
+   "trec-202144",
+   "trec-202145",
+   "trec-202146",
+   "trec-202147",
+   "trec-202148",
+   "trec-202149",
+   "trec-202150",
+   "trec-202151",
+   "trec-202152",
+   "trec-202153",
+   "trec-202154",
+   "trec-202155",
+   "trec-202156",
+   "trec-202157",
+   "trec-202158",
+   "trec-202159",
+   "trec-202160",
+   "trec-202161",
+   "trec-202162",
+   "trec-202163",
+   "trec-202164",
+   "trec-202165",
+   "trec-202166",
+   "trec-202167",
+   "trec-202168",
+   "trec-202169",
+   "trec-202170",
+   "trec-202171",
+   "trec-202172",
+   "trec-202173",
+   "trec-202174",
+   "trec-202175"
+  ],
+  "bootstrap_resamples": 1000,
+  "complete": true
+ },
+ "headline": {
+  "patients": 75,
+  "ndcg10_ranker": 0.594404223086744,
+  "ndcg10_keyword": 0.24125939251325582,
+  "excluded_shown_likely": 0.001968503937007874,
+  "missed_eligible": 0.0,
+  "excluded_caught": 0.0,
+  "eligible_reaching_likely_eligible": 0.0,
+  "complete": true
+ },
+ "targets": {
+  "ndcg_ratio": "at least 1.10 (10% above keyword search)",
+  "excluded_shown_likely": "under 5%",
+  "missed_eligible": "under 10%",
+  "quotes_found": "100%",
+  "cost_per_patient": "under $0.40",
+  "seconds_per_patient": "under 120 s",
+  "dropped_by_hard_rules": "0"
+ },
+ "ranking": {
+  "full_candidate_list": {
+   "ranker": {
+    "mean": 0.594404223086744,
+    "ci95": [
+     0.5451,
+     0.6465
+    ],
+    "patients": 75
+   },
+   "keyword": {
+    "mean": 0.24125939251325582,
+    "ci95": [
+     0.1964,
+     0.2923
+    ],
+    "patients": 75
+   },
+   "ranker_vs_keyword": {
+    "patients": 75,
+    "mean_a": 0.594404223086744,
+    "mean_b": 0.24125939251325582,
+    "difference": {
+     "value": 0.3531448305734882,
+     "ci95": [
+      0.2889,
+      0.4158
+     ]
+    },
+    "ratio": {
+     "value": 2.4637557812555837,
+     "ci95": [
+      2.0376,
+      3.0078
+     ]
+    },
+    "a_better_on": 66,
+    "b_better_on": 9
+   }
+  },
+  "after_hard_rules": {
+   "ranker": {
+    "mean": 0.6204376763738605,
+    "ci95": [
+     0.5629,
+     0.6775
+    ],
+    "patients": 75
+   },
+   "keyword": {
+    "mean": 0.25179997446675945,
+    "ci95": [
+     0.201,
+     0.3073
+    ],
+    "patients": 75
+   },
+   "ranker_vs_keyword": {
+    "patients": 75,
+    "mean_a": 0.6204376763738605,
+    "mean_b": 0.25179997446675945,
+    "difference": {
+     "value": 0.368637701907101,
+     "ci95": [
+      0.3068,
+      0.4339
+     ]
+    },
+    "ratio": {
+     "value": 2.464010084543378,
+     "ci95": [
+      2.0256,
+      3.0556
+     ]
+    },
+    "a_better_on": 68,
+    "b_better_on": 6
+   }
+  },
+  "note": "Linear gains (0, 1, 2), log2 discounts, ideal order from all judged candidates. Every candidate is a judged trial, so 'judged trials only' gives the same numbers."
+ },
+ "screening_top_k": {
+  "patients": 75,
+  "pairs": 1500,
+  "pairs_by_label": {
+   "2": 617,
+   "1": 508,
+   "0": 375
+  },
+  "confusion": {
+   "2": {
+    "needs_info": 617
+   },
+   "1": {
+    "needs_info": 507,
+    "likely_eligible": 1
+   },
+   "0": {
+    "needs_info": 375
+   }
+  },
+  "rates": {
+   "missed_eligible": {
+    "count": 0,
+    "of": 617,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "code_dropped_eligible": {
+    "count": 0,
+    "of": 617,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "excluded_shown_likely": {
+    "count": 1,
+    "of": 508,
+    "rate": 0.001968503937007874,
+    "ci95": [
+     0.0,
+     0.0063
+    ]
+   },
+   "excluded_caught": {
+    "count": 0,
+    "of": 508,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "code_caught_excluded": {
+    "count": 0,
+    "of": 508,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "not_relevant_excluded": {
+    "count": 0,
+    "of": 375,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "auroc_excluding": {
+   "value": 0.49901574803149606,
+   "ci95": [
+    0.4968,
+    0.5
+   ]
+  }
+ },
+ "missed_patients_funnel": {
+  "eligible": {
+   "pairs": 5570,
+   "patients": 75,
+   "stages": {
+    "dropped_by_hard_rules": {
+     "count": 67,
+     "share": 0.012028725314183124,
+     "ci95": [
+      0.0081,
+      0.0162
+     ]
+    },
+    "outside_ranker_top_n": {
+     "count": 2965,
+     "share": 0.5323159784560144,
+     "ci95": [
+      0.4846,
+      0.5736
+     ]
+    },
+    "outside_screened_top_k": {
+     "count": 1921,
+     "share": 0.34488330341113105,
+     "ci95": [
+      0.3148,
+      0.3781
+     ]
+    },
+    "excluded_by_judge": {
+     "count": 0,
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "needs_information": {
+     "count": 617,
+     "share": 0.11077199281867145,
+     "ci95": [
+      0.0964,
+      0.1281
+     ]
+    },
+    "likely_eligible": {
+     "count": 0,
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "excluded": {
+   "pairs": 6019,
+   "patients": 75,
+   "stages": {
+    "dropped_by_hard_rules": {
+     "count": 1050,
+     "share": 0.17444758265492608,
+     "ci95": [
+      0.1272,
+      0.2306
+     ]
+    },
+    "outside_ranker_top_n": {
+     "count": 2801,
+     "share": 0.46535969430137897,
+     "ci95": [
+      0.4141,
+      0.5127
+     ]
+    },
+    "outside_screened_top_k": {
+     "count": 1660,
+     "share": 0.2757933211496926,
+     "ci95": [
+      0.2538,
+      0.298
+     ]
+    },
+    "excluded_by_judge": {
+     "count": 0,
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "needs_information": {
+     "count": 507,
+     "share": 0.08423326133909287,
+     "ci95": [
+      0.0745,
+      0.095
+     ]
+    },
+    "likely_eligible": {
+     "count": 1,
+     "share": 0.0001661405549094534,
+     "ci95": [
+      0.0,
+      0.0005
+     ]
+    }
+   }
+  },
+  "patients_with_an_eligible_trial_shown": {
+   "likely_eligible": {
+    "count": 0,
+    "of": 75,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "patients": 75
+   },
+   "likely_eligible_or_needs_information": {
+    "count": 73,
+    "of": 75,
+    "rate": 0.9733333333333334,
+    "ci95": [
+     0.9333,
+     1.0
+    ],
+    "patients": 75
+   },
+   "note": "Patients with at least one expert-eligible trial among their judged candidates, and how many of them see at least one such trial in the group named."
+  }
+ },
+ "quotes": {
+  "found_word_for_word": {
+   "count": 0,
+   "of": 0,
+   "rate": null,
+   "ci95": null,
+   "patients": 0
+  },
+  "decisive_without_quote": {
+   "count": 0,
+   "of": 0,
+   "rate": null,
+   "ci95": null,
+   "patients": 0
+  },
+  "note": "Decisive verdicts are the model's met / not met before the quote check. 'Found' is over the ones that gave a quote; a decisive verdict with no quote is counted apart. Both become unknown in the app, and every case is in quote_failures.csv."
+ },
+ "cost_and_time": {
+  "list_price_per_patient_usd": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "patients": 75
+  },
+  "spent_per_patient_usd": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "patients": 75
+  },
+  "seconds_per_patient": {
+   "mean": 0.006602772695478052,
+   "ci95": [
+    0.006,
+    0.0074
+   ],
+   "patients": 75
+  },
+  "spent_total_usd": 0,
+  "list_price_total_usd": 0,
+  "judge_calls": 1500,
+  "model_calls": 0,
+  "cache_hits": 0,
+  "failed_calls": 0,
+  "calls_with_parse_problems": 0,
+  "tokens": {
+   "input": 0,
+   "output": 0,
+   "thinking": 0
+  },
+  "prices_per_million_tokens": {
+   "input": 0.3,
+   "output": 2.5
+  },
+  "wall_seconds": 2.1,
+  "note": "Seconds per patient are this run's wall time for the screen (hard rules, judge, groups); answers served from data/model_cache take no model time. List price is what the calls would cost without the cache."
+ }
+}

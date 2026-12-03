@@ -1,0 +1,2 @@
+python -m trialsieve evaluate --split dev --judge gemini --cache-only --patients trec-202111,trec-202112,trec-202113,trec-202114,trec-202115,trec-202116,trec-202117,trec-202118,trec-202119,trec-202120 --out results/2026-12-03/evals/dev_gemini_rules-first_top20_patients11-20
+# commit 3beb84aa5d2d20393cc3a039e3dc7263dde75329, 2026-12-02 11:06 PM EST
