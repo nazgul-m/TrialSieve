@@ -291,22 +291,7 @@ class GeminiClient:
         return None
 
     def _read(self, raw: bytes) -> Reply:
-        data = json.loads(raw)
-        cands = data.get("candidates") or []
-        if not cands:
-            block = (data.get("promptFeedback") or {}).get("blockReason", "no candidates")
-            raise ModelError(f"no answer from the model ({block})", code="blocked")
-        cand = cands[0]
-        parts = (cand.get("content") or {}).get("parts") or []
-        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
-        usage = data.get("usageMetadata") or {}
-        finish = cand.get("finishReason", "")
-        notes = [f"finish reason {finish}"] if finish not in ("", "STOP") else []
-        return Reply(text=text, model=data.get("modelVersion") or self.model,
-                     input_tokens=usage.get("promptTokenCount"),
-                     output_tokens=usage.get("candidatesTokenCount"),
-                     thinking_tokens=usage.get("thoughtsTokenCount"),
-                     finish_reason=finish, notes=notes)
+        return reply_from_response(json.loads(raw), self.model)
 
     # ---- cache ---------------------------------------------------------------------
     def _cache_key(self, body: dict) -> str:
@@ -325,14 +310,8 @@ class GeminiClient:
                      finish_reason=d.get("finish_reason", ""), cached=True)
 
     def _cache_put(self, key: str, reply: Reply) -> None:
-        if not self.cache_dir or reply.finish_reason not in ("", "STOP"):
-            return
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        tmp = self.cache_dir / f".{key}.{threading.get_ident()}.tmp"
-        tmp.write_text(json.dumps({"text": reply.text, "model": reply.model, "input_tokens": reply.input_tokens,
-                                   "output_tokens": reply.output_tokens, "thinking_tokens": reply.thinking_tokens,
-                                   "finish_reason": reply.finish_reason}))
-        tmp.replace(self.cache_dir / f"{key}.json")
+        if self.cache_dir:
+            write_cache(self.cache_dir, key, reply)
 
     # ---- setup check ---------------------------------------------------------------
     def list_models(self) -> list[str]:
@@ -348,6 +327,52 @@ class GeminiClient:
             raise ModelError(f"HTTP {e.code}: {_error_message(e.read())}") from None
         return [m["name"].split("/", 1)[-1] for m in data.get("models", [])
                 if "generateContent" in m.get("supportedGenerationMethods", [])]
+
+
+def reply_from_response(data: dict, model: str) -> Reply:
+    """One GenerateContentResponse (parsed JSON) as a Reply; thought parts are left out.
+
+    Standard calls and Batch Mode answers (batch.py) both go through here, so an answer
+    reads the same whichever way it came. `model` is used when the answer names none.
+    """
+    cands = data.get("candidates") or []
+    if not cands:
+        block = (data.get("promptFeedback") or {}).get("blockReason", "no candidates")
+        raise ModelError(f"no answer from the model ({block})", code="blocked")
+    cand = cands[0]
+    parts = (cand.get("content") or {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    usage = data.get("usageMetadata") or {}
+    finish = cand.get("finishReason", "")
+    notes = [f"finish reason {finish}"] if finish not in ("", "STOP") else []
+    return Reply(text=text, model=data.get("modelVersion") or model,
+                 input_tokens=usage.get("promptTokenCount"),
+                 output_tokens=usage.get("candidatesTokenCount"),
+                 thinking_tokens=usage.get("thoughtsTokenCount"),
+                 finish_reason=finish, notes=notes)
+
+
+def cacheable(reply: Reply) -> bool:
+    """A complete answer; one cut off (MAX_TOKENS, SAFETY, ...) is never cached."""
+    return reply.finish_reason in ("", "STOP")
+
+
+def write_cache(cache_dir: str | Path, key: str, reply: Reply) -> bool:
+    """Save an answer in the disk cache under its request's key, as every call does.
+
+    Standard calls and Batch Mode answers both write here, so the files are the same.
+    Returns False (and writes nothing) for an answer that was cut off.
+    """
+    if not cacheable(reply):
+        return False
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    tmp = cache_dir / f".{key}.{threading.get_ident()}.tmp"
+    tmp.write_text(json.dumps({"text": reply.text, "model": reply.model, "input_tokens": reply.input_tokens,
+                               "output_tokens": reply.output_tokens, "thinking_tokens": reply.thinking_tokens,
+                               "finish_reason": reply.finish_reason}))
+    tmp.replace(cache_dir / f"{key}.json")
+    return True
 
 
 def _error_message(raw: bytes) -> str:
