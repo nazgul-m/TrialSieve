@@ -216,26 +216,34 @@ def check_consistency(verdicts: list[Verdict], rules: list[Rule]) -> tuple[list[
     problems: list[VerdictProblem] = []
     for v in verdicts:
         rule = by_id.get(v.rule_id)
-        if rule is None or v.source == "code" or v.label not in (Label.MET, Label.NOT_MET):
-            out.append(v)
-            continue
-        problem = None
-        reason = v.reason or ""
-        if v.label == Label.MET and (_SAYS_NOT_MET.search(reason)
-                                     or (rule.kind == Kind.EXCLUSION and _EXCLUSION_SAYS_NOT.search(reason))):
-            problem = "reason contradicts label"
-        elif v.label == Label.NOT_MET and _says_met(reason) and not _SAYS_NOT_MET.search(reason):
-            problem = "reason contradicts label"
-        else:
-            says_present = (v.label == Label.MET) != is_negative_rule(rule.text)
-            if says_present and quote_negates_rule(rule, v.quote):
-                problem = "quote negates the rule"
-            elif effect(rule.kind, v.label) == Effect.FAILS and is_hedged(v.quote):
-                problem = "hedged quote would exclude"
+        problem = verdict_problem(v, rule) if rule is not None and v.source != "code" else None
         if problem is None:
             out.append(v)
             continue
+        reason = v.reason or ""
         problems.append(VerdictProblem(v.rule_id, v.label.value, problem, v.quote, reason))
         out.append(replace(v, label=Label.UNKNOWN, original_label=v.label,
                            reason=f"{reason} [changed to unknown: {problem}]".strip()))
     return out, problems
+
+
+# The problems where the verdict says one thing and its own reason or quote the other.
+SELF_CONTRADICTIONS = {"reason contradicts label", "quote negates the rule"}
+
+
+def verdict_problem(v: Verdict, rule: Rule) -> str | None:
+    """Why a decisive verdict is not clear, or None. See the checks listed above."""
+    if v.label not in (Label.MET, Label.NOT_MET):
+        return None
+    reason = v.reason or ""
+    if v.label == Label.MET and (_SAYS_NOT_MET.search(reason)
+                                 or (rule.kind == Kind.EXCLUSION and _EXCLUSION_SAYS_NOT.search(reason))):
+        return "reason contradicts label"
+    if v.label == Label.NOT_MET and _says_met(reason) and not _SAYS_NOT_MET.search(reason):
+        return "reason contradicts label"
+    says_present = (v.label == Label.MET) != is_negative_rule(rule.text)
+    if says_present and quote_negates_rule(rule, v.quote):
+        return "quote negates the rule"
+    if effect(rule.kind, v.label) == Effect.FAILS and is_hedged(v.quote):
+        return "hedged quote would exclude"
+    return None

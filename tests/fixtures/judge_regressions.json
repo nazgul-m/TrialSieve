@@ -1,6 +1,6 @@
 {
  "shortstop_flipped_negation": {
-  "source": "Dec 2 live demo, NCT06876714 (ShortStop-HER2), prompt v2 answer recorded in the model cache",
+  "source": "Dec 2 live demo, NCT06876714 (ShortStop-HER2): recorded answers of prompt v2 and the v3 check",
   "note": "45-year-old woman with HER2-positive metastatic breast cancer, diagnosed 2024. ECOG performance status 1. Prior treatment with trastuzumab and pertuzumab. No brain metastases. Lives in Brooklyn, NY 11215.",
   "rules": [
    {
@@ -29,6 +29,202 @@
      "label": "met",
      "quote": "ECOG performance status 1",
      "reason": "The patient's ECOG performance status is 1, falling within the 0-2 range."
+    }
+   ]
+  },
+  "nct_id": "NCT06876714",
+  "title": "ShortStop-HER2: 12 Months vs. 6 Months of HER2-targeted Medications for People With HER2+ Breast Cancer Who Had a Pathologic Complete Response After Chemotherapy Plus Trastuzumab",
+  "conditions": [
+   "Anatomic Stage I Breast Cancer AJCC v8",
+   "Anatomic Stage II Breast Cancer AJCC v8",
+   "Early Stage HER2+ Breast Cancer"
+  ],
+  "criteria_text": "Inclusion Criteria:\n\n* Patients (females and males) with clinical stage T1c-T3 (or Tx) and nodal stage N0-N1 (except T3N1 tumors, which are not eligible)\n* Patients must have no residual invasive disease in the breast or lymph nodes after the completion of neoadjuvant therapy. Residual ductal carcinoma in situ (DCIS) is allowed. Patients with residual isolated tumor cells at surgery are considered node-positive and are not eligible\n* HER2+ by American Society of Clinical Oncology (ASCO)/College of American Pathologists (CAP) guidelines. Central pathology review is not required. In cases where there were multiple tumor sites in breast/nodes that had HER2 testing at diagnosis, at least one site must have been HER2+ AND the treating investigator must feel it is in the patient's best interest to be treated as having HER2+ breast cancer\n* Known hormone receptor status as defined by ASCO/CAP guidelines. Estrogen receptor (ER) and progesterone receptor (PR) of any values are allowed. Hormone receptor positive status can be determined by either known positive ER or known positive PR status; hormone receptor negative status must be determined by both known negative ER and known negative PR\n* If invasive disease was present in both breasts, participation in the study is permitted as long as the eligibility criteria are met for both tumors/breasts (including the requirement that at least one biopsied site on each side must have been HER2+)\n* Age ≥ 18 years\n* Eastern Cooperative Oncology Group (ECOG) performance status 0-2\n* Patients must have received neoadjuvant chemotherapy in combination with trastuzumab with or without pertuzumab for a minimum of 12 weeks. All chemotherapy must have been completed preoperatively\n\n  * Patient must complete a minimum of 12 weeks of coverage with trastuzumab and a maximum of 24 weeks in the combined neoadjuvant and adjuvant setting prior to trial registration. Trastuzumab may have been administered either weekly or once every 3 weeks (q3weeks). (For purposes of this eligibility criterion, a single dose of q3week trastuzumab would provide 3 weeks of coverage; a single dose of once a week (q1week) trastuzumab would provide 1 week of coverage. If a q3week dose of trastuzumab were administered and then the subsequent dose was delayed for any period of time, that would still count as 3 weeks of coverage.)\n  * Administration of endocrine therapy for treatment of this breast cancer is allowed prior to trial registration. If a patient received prior breast cancer endocrine therapy (eg tamoxifen or aromatase inhibitor) for DCIS or preventive indication, and endocrine therapy is indicated for treatment of their current breast cancer, then prior endocrine therapy must have been stopped \\> 12 months prior to registration on this protocol\n  * No use of investigational anti-cancer agents at time of registration\n* Patient must register within 14 weeks of final surgery\n* Adequate excision: Surgical removal of all clinically evident disease in the breast and lymph nodes as follows:\n\n  * Breast surgery: Total mastectomy with grossly negative margins (in the opinion of the surgeon there is no disease grossly at the margins) or breast-conserving surgery with histologically negative margins (no ink on tumor, including DCIS) unless those margins are anterior at the skin or posterior at the chest wall and no additional margin re-excision can be performed\n  * Lymph node surgery: Lymph node surgery must have been performed and can include sentinel lymph node biopsy, targeted axillary dissection, or axillary dissection, at the discretion of the breast surgeon\n* Adequate radiation: Patients who completed breast-conserving surgery (i.e. lumpectomy) must have received or plan to receive adjuvant radiation. If breast-conserving surgery was performed but patient will not be receiving breast radiation, the patient is not eligible. Patients for whom radiotherapy would be recommended for breast cancer treatment but for whom it is contraindicated because of medical reasons (e.g., connective tissue disorder or prior ipsilateral breast radiation) are not eligible\n\n  * Adjuvant radiation can be given on study, and in this case is encouraged to be given concurrently with adjuvant HER2-directed therapy, per investigator discretion\n  * Targeting of the regional nodal basins will be at treating investigator discretion\n* Not pregnant and not nursing, because this study involves agents with known teratogenic potential. Therefore, for women of childbearing potential only, a negative serum or urine pregnancy test should be performed prior to receiving HER2-directed therapy according to local standard practice\n* Adequate hepatic, renal and bone marrow function to receive adjuvant HER2-directed therapy in the opinion of the treating investigator. There are no specific required laboratory values for eligibility\n* No stage IV (metastatic) breast cancer\n* Patients with a prior or concurrent malignancy whose natural history or treatment does not have the potential to interfere with the safety or efficacy assessment of the investigational regimen are eligible for this trial\n* No history of any prior (ipsilateral \\[ipsi-\\] or contralateral) invasive breast cancer. Prior DCIS is allowed\n* No evidence of recurrent disease following preoperative therapy and surgery\n* Patients living with HIV who are healthy and deemed by their medical team to have a low risk of AIDS-related illnesses are included in this trial. Patients with Hepatitis B or Hepatitis C virus who are healthy and deemed by their medical team to meet all other enrollment criteria are included in this trial.\n* Patients with inadequate cardiac function on most recent assessment of left ventricular ejection fraction (LVEF) are not eligible for this trial. Inadequate cardiac function is defined as LVEF \\< 50% on echocardiogram (echo) or multiple-gated acquisition (MUGA)\n* No history of grade 3 or 4 toxicity related to trastuzumab. If pertuzumab is planned to be given on trial, patient must also have no history of grade 3-4 toxicity related to pertuzumab\n* No contraindication to receipt of further HER2-directed therapy\n* No patients with severe, uncontrolled systemic disease that may interfere with planned trial therapy.\n\nExclusion Criteria:\n\n\\-",
+  "first_answer": {
+   "verdicts": [
+    {
+     "rule_id": "inc-1",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The patient note does not state the clinical and nodal stages."
+    },
+    {
+     "rule_id": "inc-2",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The patient note does not mention residual disease status after neoadjuvant therapy."
+    },
+    {
+     "rule_id": "inc-3",
+     "label": "met",
+     "quote": "HER2-positive",
+     "reason": "The note confirms the patient has HER2-positive breast cancer."
+    },
+    {
+     "rule_id": "inc-4",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The hormone receptor status (ER/PR) is not mentioned in the patient note."
+    },
+    {
+     "rule_id": "inc-5",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not specify if invasive disease was present in both breasts."
+    },
+    {
+     "rule_id": "inc-6",
+     "label": "met",
+     "quote": "45-year-old",
+     "reason": "The patient is 45 years old, which satisfies the age requirement of at least 18."
+    },
+    {
+     "rule_id": "inc-7",
+     "label": "met",
+     "quote": "ECOG performance status 1",
+     "reason": "The patient's ECOG performance status is 1, falling within the 0-2 range."
+    },
+    {
+     "rule_id": "inc-8",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note mentions prior treatment with trastuzumab and pertuzumab but does not state the exact duration or completion details of neoadjuvant chemotherapy."
+    },
+    {
+     "rule_id": "inc-9",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The exact duration of trastuzumab coverage is not stated in the patient note."
+    },
+    {
+     "rule_id": "inc-10",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not mention prior endocrine therapy."
+    },
+    {
+     "rule_id": "inc-11",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not provide information regarding the use of investigational anti-cancer agents."
+    },
+    {
+     "rule_id": "inc-12",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The timing of the final surgery relative to registration is not mentioned."
+    },
+    {
+     "rule_id": "inc-13",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not mention the type or surgical margins of the breast surgery."
+    },
+    {
+     "rule_id": "inc-14",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not contain information about lymph node surgery."
+    },
+    {
+     "rule_id": "inc-15",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not mention adjuvant radiation therapy."
+    },
+    {
+     "rule_id": "inc-16",
+     "label": "not_applicable",
+     "quote": "",
+     "reason": "This section pertains to study conduct and administration details rather than an initial eligibility rule to evaluate."
+    },
+    {
+     "rule_id": "inc-17",
+     "label": "not_applicable",
+     "quote": "",
+     "reason": "This section pertains to investigator discretion on study rather than a strict patient screening rule."
+    },
+    {
+     "rule_id": "inc-18",
+     "label": "unknown",
+     "quote": "",
+     "reason": "Pregnancy status is not mentioned in the patient note."
+    },
+    {
+     "rule_id": "inc-19",
+     "label": "unknown",
+     "quote": "",
+     "reason": "Hepatic, renal, and bone marrow function are not explicitly mentioned in the note."
+    },
+    {
+     "rule_id": "inc-20",
+     "label": "met",
+     "quote": "metastatic breast cancer",
+     "reason": "The patient has metastatic breast cancer, meaning this rule is not met (wait, the rule states 'No stage IV (metastatic) breast cancer', and the note states metastatic, so this rule is NOT met)."
+    },
+    {
+     "rule_id": "inc-21",
+     "label": "not_applicable",
+     "quote": "",
+     "reason": "There is no mention of a prior or concurrent malignancy in the patient note."
+    },
+    {
+     "rule_id": "inc-22",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The patient note does not specify if there was any prior history of invasive breast cancer."
+    },
+    {
+     "rule_id": "inc-23",
+     "label": "unknown",
+     "quote": "",
+     "reason": "Recurrent disease status following preoperative therapy and surgery is not explicitly mentioned."
+    },
+    {
+     "rule_id": "inc-24",
+     "label": "not_applicable",
+     "quote": "",
+     "reason": "There is no mention of HIV, Hepatitis B, or Hepatitis C in the patient note."
+    },
+    {
+     "rule_id": "inc-25",
+     "label": "unknown",
+     "quote": "",
+     "reason": "Cardiac function or LVEF assessment results are not stated in the note."
+    },
+    {
+     "rule_id": "inc-26",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note does not mention any history of toxicity related to trastuzumab or pertuzumab."
+    },
+    {
+     "rule_id": "inc-27",
+     "label": "unknown",
+     "quote": "",
+     "reason": "Contraindications to further HER2-directed therapy are not discussed in the note."
+    },
+    {
+     "rule_id": "inc-28",
+     "label": "not_met",
+     "quote": "metastatic breast cancer",
+     "reason": "The patient has metastatic breast cancer, which constitutes a severe uncontrolled or advanced systemic disease."
+    }
+   ]
+  },
+  "check_answer": {
+   "verdicts": [
+    {
+     "rule_id": "inc-20",
+     "reason": "The note states the patient has metastatic breast cancer.",
+     "label": "not_met",
+     "quote": "metastatic breast cancer"
+    },
+    {
+     "rule_id": "inc-28",
+     "reason": "The note does not mention any severe, uncontrolled systemic disease that may interfere with planned trial therapy.",
+     "label": "unknown",
+     "quote": ""
     }
    ]
   }

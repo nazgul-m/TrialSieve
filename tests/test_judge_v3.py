@@ -151,6 +151,28 @@ def test_likely_eligible_settings():
     assert decide(rules, labs_only, Policy.likely("strict"))[0] == Group.NEEDS_INFO
     assert decide(rules, labs_only, Policy.likely("routine"))[0] == Group.LIKELY_ELIGIBLE
     assert decide(rules, labs_only, Policy.likely("one_open"))[0] == Group.NEEDS_INFO  # two open
-    one_left = [met, open_[2], Verdict("inc-2", Label.MET, "x", "", "model:x"), Verdict("inc-3", Label.MET, "x", "", "model:x")]
+    one_left = [met, open_[2], Verdict("inc-2", Label.MET, "x", "", "model:x"),
+                Verdict("inc-3", Label.MET, "x", "", "model:x")]
     assert decide(rules, one_left, Policy.likely("one_open"))[0] == Group.LIKELY_ELIGIBLE
     assert decide(rules, one_left, Policy.likely("routine"))[0] == Group.NEEDS_INFO  # not a routine check
+
+
+def test_two_step_rechecks_a_self_contradicting_verdict():
+    # Dec 2 demo, ShortStop-HER2 (early-stage patients only). v2 excluded it for the wrong
+    # reason (a metastatic cancer read as "severe, uncontrolled systemic disease") and marked
+    # "No stage IV (metastatic) breast cancer" met while its reason said NOT met.
+    case = FX["shortstop_flipped_negation"]
+    trial = Trial(case["nct_id"], case["title"], case["conditions"], criteria_text=case["criteria_text"])
+
+    def client(prompt):
+        return json.dumps(case["check_answer"] if "Rules to judge:" in prompt else case["first_answer"])
+
+    v2 = screen_trial(case["note"], trial, LLMJudge(lambda p: json.dumps(case["first_answer"]),
+                                                    prompt_version="judge_v2"))
+    assert v2.group == Group.EXCLUDED and v2.why[0].startswith("No patients with severe, uncontrolled")
+    assert v2.verdict_for("inc-20").label == Label.UNKNOWN  # caught by the code check, but not re-judged
+    v3 = screen_trial(case["note"], trial, LLMJudge(client, prompt_version="judge_v3"))
+    assert v3.group == Group.EXCLUDED and v3.why == ["No stage IV (metastatic) breast cancer"]
+    stage = v3.verdict_for("inc-20")
+    assert stage.label == Label.NOT_MET and "[first reading: met]" in stage.reason
+    assert v3.verdict_for("inc-28").label == Label.UNKNOWN

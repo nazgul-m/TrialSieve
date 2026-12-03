@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Callable, Protocol
 
 from .criteria import is_negative_rule
-from .quotes import quote_in_note
+from .quotes import SELF_CONTRADICTIONS, quote_in_note, verdict_problem
 from .schema import Effect, Kind, Label, Rule, Verdict, effect
 from .trial import Trial
 
@@ -162,8 +162,9 @@ class LLMJudge:
 
     For a two-step version (`TWO_STEP`), a second call per trial re-judges the rules
     the first call marked as excluding the patient (only those whose quote is in the
-    note: the others become unknown anyway). The second reading replaces the first
-    for those rules. Trials with nothing excluding cost one call, as before.
+    note: the others become unknown anyway), and any decisive verdict that contradicts
+    itself. The second reading replaces the first for those rules. Trials with
+    nothing to check cost one call, as before.
     """
 
     def __init__(self, client: Callable[[str], object], model: str = "unset", prompt_version: str = "judge_v1",
@@ -244,21 +245,35 @@ class LLMJudge:
         if self.checker is None or not verdicts:
             return verdicts
         kinds = {r.id: r for r in rules}
-        to_check = [kinds[v.rule_id] for v in verdicts
-                    if effect(kinds[v.rule_id].kind, v.label) == Effect.FAILS and quote_in_note(v.quote, note)]
+        to_check = [kinds[v.rule_id] for v in verdicts if self._needs_check(v, kinds[v.rule_id], note)]
         if not to_check:
             return verdicts
         second = {v.rule_id: v for v in self.checker._call(note, trial, to_check)}
         out = []
         for v in verdicts:
             c = second.get(v.rule_id)
-            if c is not None and effect(kinds[v.rule_id].kind, c.label) != Effect.FAILS:
+            if c is None:
+                out.append(v)
+                continue
+            first = f"[first reading: {v.label.value.replace('_', ' ')}]"
+            kind = kinds[v.rule_id].kind
+            if effect(kind, v.label) == Effect.FAILS and effect(kind, c.label) != Effect.FAILS:
                 # The second reading does not confirm the exclusion: keep the doubt visible, so
                 # the rule is checked first and the trial never shows as likely eligible.
-                c = replace(c, original_label=v.label,
-                            reason=f"{c.reason} [first reading: {v.label.value.replace('_', ' ')}]".strip())
-            out.append(c if c is not None else v)
+                c = replace(c, original_label=v.label, reason=f"{c.reason} {first}".strip())
+            elif c.label != v.label:
+                c = replace(c, reason=f"{c.reason} {first}".strip())
+            out.append(c)
         return out
+
+    @staticmethod
+    def _needs_check(v: Verdict, rule: Rule, note: str) -> bool:
+        """A second look for every verdict that would exclude the patient (with a real quote),
+        and for any decisive verdict that contradicts itself (Dec 2 demo: "No stage IV" met,
+        with the reason "this rule is NOT met")."""
+        if effect(rule.kind, v.label) == Effect.FAILS and quote_in_note(v.quote, note):
+            return True
+        return verdict_problem(v, rule) in SELF_CONTRADICTIONS
 
     def _call(self, note: str, trial: Trial, rules: list[Rule]) -> list[Verdict]:
         if not rules:
