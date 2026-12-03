@@ -1,0 +1,2 @@
+python -m trialsieve agree --source trialgpt --judge gemini --prompt judge_v3 --cache-only --out results/2026-12-03/evals/agree_trialgpt_gemini_v3
+# commit b4fb2e00e087fc7c87077659bd22f95e1d0b8d0c, 2026-12-02 11:41 PM EST

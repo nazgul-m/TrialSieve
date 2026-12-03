@@ -137,7 +137,7 @@ each number are in the folder named.
 | Dec 2 | Live end to end, one made-up patient | 200 trials found, 10 ranked and judged: 0 likely eligible, 7 need information, 3 excluded; 14 seconds, 5.2 cents | `results/2026-12-02` |
 | Dec 3 | Whole pipeline, Gemini, prompt v2, patients 1-20 | Eligible trials we exclude 33.8% (95% CI 26.1% to 41.5%). Excluded shown as likely eligible 2.8%. 19 of 20 patients see at least one eligible trial. 5.4 cents per patient | `results/2026-12-03/evals` |
 | Dec 3 | Where eligible trials are lost, patients 1-20 (1,520 expert-eligible pairs) | 1.1% dropped by code rules, 58.2% ranked below 100, 31.8% ranked 21 to 100, 3.0% excluded by the judge, 3.8% need information, 2.2% likely eligible | `results/2026-12-03/evals` |
-| Dec 3 | Rule by rule against physicians (TrialGPT's labels, 1,014 criteria) | 55.4% agree (50.7% to 59.7%), against 92.1% for GPT-4 on the same rows. Most gaps are exclusions the note never mentions: physicians call them not excluded, we leave them unknown. We rule a patient out where physicians don't on 1.3% of criteria (0.5% with prompt v3) | `results/2026-12-03/evals` |
+| Dec 3 | Rule by rule against physicians (TrialGPT's labels, 1,014 criteria) | 55.4% agree (50.7% to 59.7%), against 92.1% for GPT-4 on the same rows. Most gaps are exclusions the note never mentions: physicians call them not excluded, we leave them unknown. We rule a patient out where physicians don't on 1.3% of criteria. Prompt v3: 55.5% agree, 0.5% ruled out wrongly | `results/2026-12-03/evals` |
 | Dec 3 | Why the judge excludes eligible trials, patients 1-20 (causes sorted by an AI model) | Of 44: 24 look like lenient TREC labels; 20 are judge errors, mostly over-reading and time windows | `results/2026-12-03/judge` |
 | Dec 3 | Prompt v3 (v2, then a second look at each rule that would exclude), patients 21-75, run once | Eligible trials we exclude 15.6% against 22.9% with v2 (paired -7.3 points, 95% CI -10.1 to -5.1). Excluded caught 70.8% against 75.6%. Shown as likely eligible 4.9% with both. 5.0 cents per patient | `results/2026-12-03/judge` |
 | Dec 3 | Unknown when the fact is missing | 89.1% on the physicians' unknowns; 15 of 20 notes with one fact deleted (target 85%) | `results/2026-12-03/evals` |
@@ -180,4 +180,4 @@ Dec 9.
 | Stakeholder calls | One each: Nazgul a coordinator, Apoorva a second coordinator, Jules a trials office | `stakeholder_outreach.csv`, notes after each call |
 
 Each of us labels 10 of the 30 review pairs (`labels/`). The plan, timeline and targets are in
-[PLAN.md](PLAN.md); the Week 2 proposal is in [PROPOSAL.md](PROPOSAL.md).
+[PLAN.md](PLAN.md); the Week 2 proposal is in [PROPOSAL.md](PROPOSAL.md). The week 5 status note is [STATUS.md](STATUS.md).
