@@ -66,9 +66,10 @@ def test_made_up_quote_cannot_exclude():
     judge = answer(("inc-1", "met", "stage IV breast cancer"), ("inc-2", "met", "ECOG 1"),
                    ("exc-1", "met", "long history of diabetes"))  # the note says the opposite
     s = screen_trial(NOTE, trial(), judge)
-    assert s.group == Group.LIKELY_ELIGIBLE
     v = s.verdict_for("exc-1")
     assert v.label == Label.UNKNOWN and v.original_label == Label.MET
+    # It cannot exclude, and the doubt keeps the trial out of "likely eligible": check it first.
+    assert s.group == Group.NEEDS_INFO and s.to_check[0] == "Diabetes"
 
 
 def test_screen_patient_orders_groups_and_round_trips_json():

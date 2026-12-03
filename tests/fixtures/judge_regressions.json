@@ -1,0 +1,152 @@
+{
+ "shortstop_flipped_negation": {
+  "source": "Dec 2 live demo, NCT06876714 (ShortStop-HER2), prompt v2 answer recorded in the model cache",
+  "note": "45-year-old woman with HER2-positive metastatic breast cancer, diagnosed 2024. ECOG performance status 1. Prior treatment with trastuzumab and pertuzumab. No brain metastases. Lives in Brooklyn, NY 11215.",
+  "rules": [
+   {
+    "id": "inc-20",
+    "kind": "inclusion",
+    "text": "No stage IV (metastatic) breast cancer",
+    "context": null
+   },
+   {
+    "id": "inc-7",
+    "kind": "inclusion",
+    "text": "Eastern Cooperative Oncology Group (ECOG) performance status 0-2",
+    "context": null
+   }
+  ],
+  "answer": {
+   "verdicts": [
+    {
+     "rule_id": "inc-20",
+     "label": "met",
+     "quote": "metastatic breast cancer",
+     "reason": "The patient has metastatic breast cancer, meaning this rule is not met (wait, the rule states 'No stage IV (metastatic) breast cancer', and the note states metastatic, so this rule is NOT met)."
+    },
+    {
+     "rule_id": "inc-7",
+     "label": "met",
+     "quote": "ECOG performance status 1",
+     "reason": "The patient's ECOG performance status is 1, falling within the 0-2 range."
+    }
+   ]
+  }
+ },
+ "urolithiasis_negated_quote": {
+  "source": "TREC 2021 patient trec-202113, NCT04077749, prompt v2 answer (expert label: eligible)",
+  "note": "62 yo male with hx of CVA, neurogenic bladder with indwelling suprapubic catheter with multiple prior admissions for UTIs, altered mental status, and urosepsis presents to the hospital in urosepsis now resolved after treatment with vanc/meropenem. Per CT there is a non-obstructing stone in the L ureter, no evidence of urethral strictures. Significant leaking around suprapubic cath site. Started on ditropan changed over to detrol. Urologist not concerned with leaking and will f/u with pt next week.\ns/p CVA\nNeurogenic bladder s/p suprapubic cath\nRecurrent UTIs with Klebsiella/Pseudomonas\nNon-hodgkins Marginal Zone Lymphoma of the left orbit Dx in 03\n(s/p R-CHOP x 6 cycles)\nBells Palsy\nBPH\nHypertension\nPartial Bowel obstruction s/p colostomy\nHepatitis C\nCryoglobulinemia\nSLE with transverse myelitis, anti-dsDNA Ab+\nInsulin Dependant Diabetic\nFungal Esophagitis Stage IV?\nUrinary Tract Infections-pseudomonas & enterococcus",
+  "rules": [
+   {
+    "id": "exc-7",
+    "kind": "exclusion",
+    "text": "Obstructing urolithiasis",
+    "context": null
+   },
+   {
+    "id": "exc-3",
+    "kind": "exclusion",
+    "text": "Prior urosepsis requiring ICU admission",
+    "context": null
+   }
+  ],
+  "answer": {
+   "verdicts": [
+    {
+     "rule_id": "exc-7",
+     "label": "met",
+     "quote": "non-obstructing stone in the L ureter",
+     "reason": "The note mentions a stone in the left ureter, though it is described as non-obstructing; however, urolithiasis is present."
+    },
+    {
+     "rule_id": "exc-3",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note mentions prior urosepsis but does not state if it required ICU admission."
+    }
+   ]
+  }
+ },
+ "abscess_hedged_quote": {
+  "source": "TREC 2021 patient trec-202115, NCT04311385, prompt v2 answer (expert label: eligible)",
+  "note": "70 year-old woman with a history of CAD recently noted abdominal mass who presents with fevers/rigors and bandemia. Over the last few weeks leading up to admission, she has been experiencing mid-abdominal pain, radiating to the left flank. It lasts throughout the day is not increased by eating though there is associated vomiting and is worsened with coughing. CT abdomen without contrast was then performed on [**4-20**] showing a large 9.5 x 7.5 x 6.0-cm heterogeneous left upper abdominal mass. Patient underwent a EUS with biopsy. The results of the biopsy were consistent with pancreatic adenocarcinoma at the head of pancreas. Splenic flecture/pancreatic tail mass was also seen on CT, likely diverticular abscess given the patients recent likely history of diverticulitis this was thought to be an infected fluid collection or abscess. She was treated with IV antibiotics (Zosyn, then ceftriaxone and flagyl) and will continue on them until seen by ID as an outpatient.\nPast Medical History:\n1. Coronary artery disease with history of angioplasty in [**State 108**] one year ago\n2. Mitral valve prolapse\n3. Atrial fibrillation\n4. Hyperlipemia\n5. Hypertension\n6. Chronic kidney disease (SCr 2.1 in [**3-17**])\n7. Hypothyroidism? (TSH 10 in [**3-17**])\n8. Anemia (HCT 30.7 in [**3-17**])",
+  "rules": [
+   {
+    "id": "inc-1",
+    "kind": "inclusion",
+    "text": "Patients over 18 years old",
+    "context": null
+   },
+   {
+    "id": "inc-2",
+    "kind": "inclusion",
+    "text": "Informed consent",
+    "context": null
+   },
+   {
+    "id": "inc-3",
+    "kind": "inclusion",
+    "text": "Diagnosed of acute diverticulitis",
+    "context": null
+   },
+   {
+    "id": "inc-4",
+    "kind": "inclusion",
+    "text": "CT scan reported as 1-2 pericolic bubbles with or without free fluid.",
+    "context": null
+   },
+   {
+    "id": "exc-1",
+    "kind": "exclusion",
+    "text": "CT scan showing free distant bubbles in the abdomen",
+    "context": null
+   },
+   {
+    "id": "exc-2",
+    "kind": "exclusion",
+    "text": "CT scan showing abscess",
+    "context": null
+   }
+  ],
+  "answer": {
+   "verdicts": [
+    {
+     "rule_id": "inc-1",
+     "label": "met",
+     "quote": "70 year-old woman",
+     "reason": "The patient note states the patient is 70 years old, which is over 18."
+    },
+    {
+     "rule_id": "inc-2",
+     "label": "not_applicable",
+     "quote": "",
+     "reason": "Informed consent is verified by the coordinator at enrollment."
+    },
+    {
+     "rule_id": "inc-3",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The note mentions a recent likely history of diverticulitis but lacks a definitive diagnosis of acute diverticulitis."
+    },
+    {
+     "rule_id": "inc-4",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The CT scan findings do not report 1-2 pericolic bubbles with or without free fluid."
+    },
+    {
+     "rule_id": "exc-1",
+     "label": "unknown",
+     "quote": "",
+     "reason": "The patient note does not mention whether the CT scan showed free distant bubbles in the abdomen."
+    },
+    {
+     "rule_id": "exc-2",
+     "label": "met",
+     "quote": "likely diverticular abscess",
+     "reason": "The patient note indicates a likely diverticular abscess."
+    }
+   ]
+  }
+ }
+}

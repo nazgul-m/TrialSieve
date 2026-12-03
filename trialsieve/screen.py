@@ -6,11 +6,15 @@ Order of work for each trial:
 3. Otherwise split the eligibility text into rules (cached per trial) and ask
    the judge for a verdict on each.
 4. Check every quote word for word; a decisive verdict without a real quote
-   becomes "unknown".
+   becomes "unknown". So does one that is not clear: its reason says the
+   opposite of its label, its quote negates the rule's key word, or it would
+   exclude the patient on a hedged quote ("likely", "possible").
 5. Group the trial:
    - excluded: at least one rule rules the patient out, with a quote;
-   - needs_info: nothing rules them out, but inclusion rules are still open;
-   - likely_eligible: nothing rules them out and every inclusion rule is met.
+   - needs_info: nothing rules them out, but inclusion rules are still open, or a rule
+     that a first reading said excludes the patient was left open on a closer look;
+   - likely_eligible: nothing rules them out and every inclusion rule is met (the
+     Policy sets how many open inclusion rules are allowed).
    Unknown never excludes (plan, workstream 2).
 """
 from __future__ import annotations
@@ -22,7 +26,7 @@ from dataclasses import dataclass, field
 from .criteria import SplitResult, split_trial
 from .hard_rules import run_hard_rules
 from .judge import Judge
-from .quotes import QuoteFailure, enforce_quotes
+from .quotes import QuoteFailure, VerdictProblem, check_consistency, enforce_quotes
 from .schema import Effect, Group, Kind, Label, Rule, TrialScreen, Verdict, effect
 from .trial import Trial
 
@@ -44,6 +48,7 @@ class ScreenRun:
     screens: list[TrialScreen]
     quote_failures: list[tuple[str, QuoteFailure]] = field(default_factory=list)  # (nct_id, failure)
     model_calls: int = 0
+    verdict_problems: list[tuple[str, VerdictProblem]] = field(default_factory=list)  # (nct_id, problem)
 
 
 class SplitCache:
@@ -60,7 +65,7 @@ class SplitCache:
 
 def decide(rules: list[Rule], verdicts: list[Verdict], policy: Policy) -> tuple[Group, list[str], list[str]]:
     kinds = {r.id: r for r in rules}
-    why, open_inc, open_exc = [], [], []
+    why, open_inc, open_exc, doubted = [], [], [], []
     for v in verdicts:
         rule = kinds[v.rule_id]
         eff = effect(rule.kind, v.label)
@@ -68,10 +73,12 @@ def decide(rules: list[Rule], verdicts: list[Verdict], policy: Policy) -> tuple[
             why.append(rule.display())
         elif eff == Effect.OPEN and v.source != "skipped":
             (open_inc if rule.kind == Kind.INCLUSION else open_exc).append(rule.display())
+            if v.original_label is not None and effect(rule.kind, v.original_label) == Effect.FAILS:
+                doubted.append(rule.display())  # excluded on a first reading, not clearly
     if why:
         return Group.EXCLUDED, why, []
-    to_check = open_inc + open_exc
-    if len(open_inc) > policy.max_open_inclusion or (policy.open_exclusion_blocks and open_exc):
+    to_check = doubted + [x for x in open_inc + open_exc if x not in doubted]
+    if doubted or len(open_inc) > policy.max_open_inclusion or (policy.open_exclusion_blocks and open_exc):
         return Group.NEEDS_INFO, [], to_check
     return Group.LIKELY_ELIGIBLE, [], to_check
 
@@ -94,8 +101,10 @@ def screen_trial(note: str, trial: Trial, judge: Judge, policy: Policy | None = 
             run.model_calls += 1
     rules += split.rules
     checked, failures = enforce_quotes(verdicts + model_verdicts, note)
+    checked, problems = check_consistency(checked, rules)
     if run is not None:
         run.quote_failures.extend((trial.nct_id, f) for f in failures)
+        run.verdict_problems.extend((trial.nct_id, p) for p in problems)
     group, why, to_check = decide(rules, checked, policy)
     return TrialScreen(trial.nct_id, trial.title, group, rules, checked, why, to_check, judge=judge.name)
 
@@ -123,5 +132,6 @@ def screen_patient(note: str, trials: list[Trial], judge: Judge, policy: Policy 
         for p in parts:
             run.model_calls += p.model_calls
             run.quote_failures.extend(p.quote_failures)
+            run.verdict_problems.extend(p.verdict_problems)
     run.screens.sort(key=lambda s: (GROUP_ORDER[s.group], len(s.to_check)))
     return run

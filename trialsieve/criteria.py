@@ -75,6 +75,23 @@ _TRIVIAL = {"none", "n/a", "na", "nil", "not applicable", "no exclusion criteria
 _BOILERPLATE_RE = re.compile(r"^note:?\s+(?:additional|other)\s+(?:\w+\s+)?criteria\s+may\s+apply", re.I)
 
 
+# A rule written in the negative: "No brain stem tumors", "Not pregnant or nursing",
+# "Patients must have no residual disease", "Without prior chemotherapy". "Non-" is left
+# out on purpose: "Non-small cell lung cancer" and "non-Hodgkin lymphoma" are diseases.
+_NEGATIVE_RULE_RE = re.compile(
+    r"^\W*(?:(?:patients?|subjects?|participants?|individuals?)\s+"
+    r"(?:(?:who|must|should|will|may|can)\s+)?(?:(?:have|be|has|had)\s+)?)?"
+    r"(?:no|not|without|never|neither|none\s+of|absence\s+of|free\s+of|"
+    r"(?:must|may|should|can|could|will|did|does|do)\s*not|cannot)\b",
+    re.I,
+)
+
+
+def is_negative_rule(text: str) -> bool:
+    """True when the rule itself is phrased as an absence ("No X", "Not X", "Without X")."""
+    return bool(_NEGATIVE_RULE_RE.match(text or ""))
+
+
 @dataclass
 class SplitResult:
     rules: list[Rule]

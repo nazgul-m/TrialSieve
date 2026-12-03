@@ -205,7 +205,8 @@ def cmd_trec_screen(a: argparse.Namespace) -> None:
         _write(out / f"{pid}_example_screens.json", json.dumps([s.to_dict() for s in examples], indent=1))
         _write(out / f"{pid}_worksheet.md", render(pid, run.screens, run.screens[0].judge if run.screens else "-"))
         summary[pid] = {"trials": len(run.screens), "summary": summary_line(run.screens),
-                        "model_calls": run.model_calls, "quote_failures": len(run.quote_failures)}
+                        "model_calls": run.model_calls, "quote_failures": len(run.quote_failures),
+                        "verdict_problems": len(run.verdict_problems)}
         print(pid, summary[pid])
     m = screening_metrics(pairs, n_boot=a.boot)
     m["per_patient"] = summary
