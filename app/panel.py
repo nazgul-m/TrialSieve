@@ -53,41 +53,49 @@ class Budget:
     """Refuses real model calls once the run has spent `max_usd`, and all of them after an HTTP 402.
 
     It wraps the Gemini client's HTTP transport, so cached answers, retries and the judge's
-    whole code path stay the page's own. A refused call fails like an unreachable model:
-    that trial's rules come back unknown, and the call log records the reason.
+    whole code path stay the page's own. Each call in flight has `reserve_usd` set aside, so
+    calls running side by side cannot overshoot; near the limit a call waits for those in
+    flight to finish and goes ahead if the money actually spent leaves room. A refused call
+    fails like an unreachable model: that trial's rules come back unknown, the call log
+    records the reason, and the panel flags the screen and does not record it.
     """
 
     def __init__(self, max_usd: float | None = None, reserve_usd: float = 0.02, transport=None):
         self.max_usd = max_usd
-        self.reserve_usd = reserve_usd  # set aside for each call in flight, so parallel calls cannot overshoot
+        self.reserve_usd = reserve_usd  # set aside for each call in flight (most calls cost under 1 cent)
         self.spent = 0.0
         self.calls = 0
         self.refused = 0
         self.stopped = ""
         self._in_flight = 0
-        self._lock = threading.Lock()
+        self._room = threading.Condition()
         self._send = transport or _urllib_transport
 
     def transport(self, url: str, headers: dict, body: bytes, timeout: float):
-        with self._lock:
-            if not self.stopped and self.max_usd is not None and (
-                    self.spent + (self._in_flight + 1) * self.reserve_usd > self.max_usd):
-                self.stopped = f"this run's budget of ${self.max_usd:.2f} is used up"
-            if self.stopped:
-                self.refused += 1
-                raise ModelError(f"not called: {self.stopped}", code="budget")
+        with self._room:
+            while True:
+                if self.stopped:
+                    self.refused += 1
+                    raise ModelError(f"not called: {self.stopped}", code="budget")
+                if self.max_usd is None or self.spent + (self._in_flight + 1) * self.reserve_usd <= self.max_usd:
+                    break
+                if self._in_flight == 0:
+                    self.stopped = f"this run's budget of ${self.max_usd:.2f} is used up"
+                    continue
+                self._room.wait()  # calls in flight may cost less than set aside: wait, then look again
             self._in_flight += 1
+        status, raw, out_headers = 0, b"", {}
         try:
             status, raw, out_headers = self._send(url, headers, body, timeout)
         finally:
-            with self._lock:
+            with self._room:
                 self._in_flight -= 1
-        with self._lock:
-            self.calls += 1
-            if status == 402:
-                self.stopped = "HTTP 402: the prepaid model credit is used up"
-            elif status == 200:
-                self.spent += _reply_cost(raw, self.reserve_usd)
+                self.calls += 1
+                if status == 402:
+                    self.stopped = "HTTP 402: the prepaid model credit is used up"
+                elif status == 200:
+                    self.spent += _reply_cost(raw, self.reserve_usd)
+                self._room.notify_all()
         return status, raw, out_headers
 
     def summary(self) -> dict:

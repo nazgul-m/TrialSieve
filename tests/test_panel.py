@@ -229,3 +229,34 @@ def test_no_time_is_estimated_from_answers_that_came_from_the_cache():
              "timings": {"search": 1.0, "rank": 1.0, "judge": 0.1}}]
     (row,) = panel.by_top_k(rows, 1)
     assert row["seconds_per_patient"] is None and row["list_cost_usd_per_patient"] == pytest.approx(0.01)
+
+
+def test_near_the_limit_calls_wait_for_those_in_flight_instead_of_being_refused():
+    """Dec 3: with 4 calls at a time, each with 2 cents set aside, a 5-cent limit refused calls after
+    spending 0.4 cents. Now a call waits until the calls in flight have finished and their real cost is known."""
+    import threading
+    import time
+
+    per_call = calllog.token_cost("gemini-3.5-flash-lite", 1000, 400)  # $0.0013, far under the 2 cents set aside
+    BODY = json.dumps({"generationConfig": {}}).encode()
+
+    def slow(url, headers, body, timeout):
+        time.sleep(0.05)
+        return gemini_reply()(url, headers, body, timeout)
+
+    budget = panel.Budget(max_usd=0.05, reserve_usd=0.02, transport=slow)
+    statuses = []
+    threads = [threading.Thread(target=lambda: statuses.append(budget.transport("u", {}, BODY, 1)[0]))
+               for _ in range(6)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    assert statuses == [200] * 6 and budget.refused == 0 and not budget.stopped
+    assert budget.spent == pytest.approx(6 * per_call)
+    # a call that no longer fits even alone is refused, and so is every later one
+    tight = panel.Budget(max_usd=0.025, reserve_usd=0.02, transport=gemini_reply())
+    tight.spent = 0.01
+    with pytest.raises(Exception, match="budget"):
+        tight.transport("u", {}, BODY, 1)
+    assert tight.refused == 1 and "used up" in tight.stopped
