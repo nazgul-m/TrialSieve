@@ -142,3 +142,27 @@ def test_app_keeps_distance_order_when_the_model_cannot_load(monkeypatch):
     chosen = ranker.default_ranker()
     assert chosen.name == "nearest-first"
     assert "did not load" in chosen.reason
+
+
+# --- code rules before the ranker -------------------------------------------
+
+def test_code_rules_run_before_the_ranker_so_top_k_holds_trials_the_patient_can_be_in(monkeypatch):
+    """A men-only trial nearest the patient must not take one of a woman's top_k slots: with the
+    ranker first it did, and the trial she could join was never judged (results/2026-12-03/evals)."""
+    import app.pipeline as pipeline
+
+    men_only = Trial(nct_id="NCT00000001", title="Men only", conditions=["Breast Neoplasms"],
+                     status="RECRUITING", sex="MALE")
+    open_to_her = Trial(nct_id="NCT00000002", title="Women", conditions=["Breast Neoplasms"],
+                        status="RECRUITING", sex="ALL", min_age="18 Years")
+    found = [Candidate(men_only, "Site", "Brooklyn", "New York", 1.0),
+             Candidate(open_to_her, "Site", "Brooklyn", "New York", 5.0)]
+    monkeypatch.setattr(pipeline, "find_place", lambda text: Place(zip_code="11215", city="Brooklyn", state="NY", lat=40.67, lon=-73.98))
+    monkeypatch.setattr(pipeline, "search_near", lambda *a, **k: found)
+
+    result = pipeline.screen("A 45-year-old woman with metastatic breast cancer.", "breast cancer",
+                             "11215", top_k=1, ranker=NearestFirst())
+
+    assert [s.nct_id for s in result.screens] == ["NCT00000002"]
+    assert result.searched == 2 and result.ruled_out_by_code == 1
+    assert "1 of the 2 found were ruled out by age, sex or status" in result.stats_line()

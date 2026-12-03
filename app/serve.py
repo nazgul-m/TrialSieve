@@ -255,6 +255,9 @@ def results(result, replayed: bool = False) -> str:
 
     notes = [f"Searched <b>{html.escape(result.condition)}</b> near <b>{html.escape(result.place.label())}</b>. "
              f"Ranking: <b>{html.escape(result.ranker_name)}</b>. Judge: <b>{html.escape(result.judge_name)}</b>."]
+    if result.ruled_out_by_code:
+        notes.append(f"<b>{result.ruled_out_by_code}</b> of the {result.searched} trials found were ruled out "
+                     f"by the patient's age or sex, or the trial's status, before ranking.")
     if result.judge_name == "mock":
         notes.append("The mock judge answers <b>unknown</b> to every rule, so nothing can reach "
                      "<b>likely eligible</b> yet. Code rules for age, sex and recruiting status are real.")

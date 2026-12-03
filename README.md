@@ -20,9 +20,10 @@ pasted note
                    both before screening                                app/extract.py
   -> live search   ClinicalTrials.gov: recruiting, inside the radius,
                    distance to each site measured in code               app/search.py
-  -> ranker        MiniLM embeddings keep the best N of up to 200      app/ranker.py
   -> code rules    age, sex and recruiting status from the trial's
-                   own fields, never a model                           trialsieve/hard_rules.py
+                   own fields, never a model; they run before the
+                   ranker, so its picks are trials the patient can join trialsieve/hard_rules.py
+  -> ranker        MiniLM embeddings keep the best N of the rest       app/ranker.py
   -> splitter      eligibility text into one rule per criterion        trialsieve/criteria.py
   -> judge         Gemini Flash-Lite, one call per trial: every rule
                    met / not met / unknown, with a quote                trialsieve/judge.py, gemini.py

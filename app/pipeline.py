@@ -3,8 +3,14 @@
     note + condition + place (ZIP code, or city and state)
         -> geo.find_place              the place's coordinates (cached)
         -> search.search_near          up to 200 trials recruiting now, inside the radius
-        -> ranker.rank                 keep the best top_k (Nazgul's embedding ranker)
+        -> code rules                  drop trials the patient's age or sex, or the trial's
+                                       status, rules out (code, no model)
+        -> ranker.rank                 keep the best top_k of the rest (Nazgul's embedding ranker)
         -> trialsieve.screen_patient   hard rules, then rule-by-rule judging
+
+The code rules run before the ranker so its top_k holds only trials the patient can still
+be in: on the 75 TREC dev patients that put 14% more expert-eligible trials into the top 20
+than ranking first (results/2026-12-03/evals).
         -> Result                      three groups, quotes, worksheet, cost and time
 
 Cost and time per patient come from the call log (`trialsieve/calllog.py`): the judge's
@@ -18,8 +24,9 @@ from dataclasses import asdict, dataclass, field
 
 from trialsieve import calllog
 from trialsieve.judge import MockJudge
+from trialsieve.hard_rules import run_hard_rules
 from trialsieve.quotes import QuoteFailure
-from trialsieve.schema import Group, TrialScreen
+from trialsieve.schema import Effect, Group, TrialScreen, effect
 from trialsieve.screen import Policy, screen_patient
 from trialsieve.worksheet import render
 
@@ -45,6 +52,7 @@ class Result:
     condition: str
     radius_miles: float
     searched: int  # trials the search found inside the radius
+    ruled_out_by_code: int = 0  # of those, dropped by age, sex or status before ranking
     screens: list = field(default_factory=list)  # list[TrialScreen], best group first
     sites: dict = field(default_factory=dict)  # nct_id -> "where you would go"
     quote_failures: list = field(default_factory=list)  # (nct_id, QuoteFailure)
@@ -94,8 +102,10 @@ class Result:
                       if self.cache_hits else "")
             failed = f", {self.model_errors} failed" if self.model_errors else ""
             calls = f"{self.model_calls} model calls, ${self.cost_usd:.3f}{cached}{failed}"
+        dropped = (f" {self.ruled_out_by_code} of the {self.searched} found were ruled out by age, sex or "
+                   f"status before ranking." if self.ruled_out_by_code else "")
         return (f"{len(self.screens)} trials screened in {self.seconds:.1f} seconds; {calls}. "
-                f"Searched \"{self.condition}\" within {self.radius_miles:.0f} miles.")
+                f"Searched \"{self.condition}\" within {self.radius_miles:.0f} miles.{dropped}")
 
     def worksheet(self) -> str:
         sheet = render(self.place.label(), self.screens, self.judge_name)
@@ -106,7 +116,8 @@ class Result:
     def to_dict(self) -> dict:
         return {
             "place": asdict(self.place), "condition": self.condition, "radius_miles": self.radius_miles,
-            "searched": self.searched, "screens": [s.to_dict() for s in self.screens], "sites": self.sites,
+            "searched": self.searched, "ruled_out_by_code": self.ruled_out_by_code,
+            "screens": [s.to_dict() for s in self.screens], "sites": self.sites,
             "quote_failures": [{"nct_id": nct, **asdict(f)} for nct, f in self.quote_failures],
             "judge_name": self.judge_name, "ranker_name": self.ranker_name, "ranker_note": self.ranker_note,
             "seconds": self.seconds, "trace_id": self.trace_id, "started_at": self.started_at,
@@ -117,7 +128,8 @@ class Result:
     def from_dict(cls, d: dict) -> "Result":
         return cls(
             place=Place(**d["place"]), condition=d["condition"], radius_miles=d["radius_miles"],
-            searched=d["searched"], screens=[TrialScreen.from_dict(s) for s in d["screens"]],
+            searched=d["searched"], ruled_out_by_code=d.get("ruled_out_by_code", 0),
+            screens=[TrialScreen.from_dict(s) for s in d["screens"]],
             sites=dict(d.get("sites") or {}),
             quote_failures=[(q["nct_id"], QuoteFailure(q["rule_id"], q["label"], q.get("quote"), q.get("source", "")))
                             for q in d.get("quote_failures") or []],
@@ -125,6 +137,13 @@ class Result:
             ranker_note=d.get("ranker_note", ""), seconds=d.get("seconds", 0.0),
             trace_id=d.get("trace_id", ""), started_at=d.get("started_at", ""), calls=list(d.get("calls") or []),
         )
+
+
+def code_rules_rule_out(note: str, trial) -> bool:
+    """True when a code rule (the patient's age or sex, the trial's recruiting status) rules the
+    trial out. No model call; the same rules run again, and are shown, when a trial is screened."""
+    return any(effect(r.kind, v.label) == Effect.FAILS
+               for r, v in run_hard_rules(note, trial, check_recruiting=True))
 
 
 def screen(note: str, condition: str, location: str = "", radius_miles: float = 50.0,
@@ -168,7 +187,8 @@ def screen(note: str, condition: str, location: str = "", radius_miles: float = 
     candidates: list[Candidate] = search_near(
         condition, place.lat, place.lon, radius_miles=radius_miles, limit=search_limit,
         statuses=statuses)
-    kept = ranker.rank(note, candidates, top_k=top_k)
+    open_to = [c for c in candidates if not code_rules_rule_out(note, c.trial)]
+    kept = ranker.rank(note, open_to, top_k=top_k)
 
     run = screen_patient(note, [c.trial for c in kept], judge,
                          Policy(check_recruiting=True))
@@ -178,6 +198,7 @@ def screen(note: str, condition: str, location: str = "", radius_miles: float = 
         condition=condition,
         radius_miles=radius_miles,
         searched=len(candidates),
+        ruled_out_by_code=len(candidates) - len(open_to),
         screens=run.screens,
         sites={c.trial.nct_id: c.where() for c in kept},
         quote_failures=run.quote_failures,

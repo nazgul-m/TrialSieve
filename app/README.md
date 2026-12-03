@@ -56,8 +56,11 @@ pasted note
   -> geo.py       ZIP or city to coordinates (Zippopotam.us, cached in data/zip_cache.json)
   -> search.py    ClinicalTrials.gov v2: condition + RECRUITING + radius,
                   then distance to every listed site measured in code (up to 200)
+  -> pipeline.py  the code rules drop trials the patient's age or sex, or the
+                  trial's status, rules out (no model); the page says how many
   -> ranker.py    Nazgul's MiniLM ranker keeps the best top_k ("Max trials to
-                  screen"); nearest-first when sentence-transformers is missing
+                  screen") of the rest; nearest-first when sentence-transformers
+                  is missing
   -> trialsieve   Jules's hard rules, rule splitting, judging, quote checking
   -> serve.py     three groups, evidence per rule, the screen's time, model calls
                   and cost, and a downloadable worksheet that repeats them
