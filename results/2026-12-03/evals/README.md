@@ -4,8 +4,8 @@ All numbers are on development data: TREC 2021 patients and TrialGPT's SIGIR ann
 No TREC 2022 label was read. 95% intervals come from 1,000 bootstrap resamples of
 patients. Each folder holds the command that made it (`command.txt`), every number
 (`metrics.json` or `agreement.json`), a summary, and one row per pair, criterion or case.
-Every folder was made at commit 3beb84a from the model cache, so rerunning them is free;
-the real model calls behind them are listed under "Cost".
+Every folder was made at commit 3beb84a. The Gemini ones replay answers from the model
+cache, so rerunning them is free; the real model calls behind them are listed under "Cost".
 
 ## What we ran
 
