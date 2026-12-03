@@ -6,7 +6,7 @@ It runs what the app runs, on TREC patients, with the same code:
       -> hard rules in code: age and sex            hard_rules.py (status and distance do not
                                                     apply to the 2021 snapshot)
       -> the ranker's order                         a ranking file from `trec-rank`, made by
-                                                    the app's EmbeddingRanker (app/ranker.py)
+                                                    the app's ranker (app/ranker.py MPNetRanker)
       -> the top K go to the judge                  screen.screen_patient, as trec-screen
       -> three groups                               likely eligible, needs information, excluded
 
@@ -48,6 +48,9 @@ from .schema import Effect, Group, Label, effect
 from .screen import Policy, SplitCache, screen_patient
 
 SPLITS = {"dev": 2021, "test": 2022}
+# The app's ranker's file (app/ranker.py MPNetRanker.TAG; `trec-rank` writes it). MiniLM's, the
+# app's ranker until Dec 4, is trec<year>_embeddings.csv.
+DEFAULT_RANKING = "data/shared/rankings/trec{year}_mpnet.csv"
 STAGES = ["dropped_by_hard_rules", "outside_ranker_top_n", "outside_screened_top_k",
           "excluded_by_judge", "needs_information", "likely_eligible"]
 GROUP_STAGE = {Group.EXCLUDED: "excluded_by_judge", Group.NEEDS_INFO: "needs_information",
@@ -192,7 +195,7 @@ def run(a) -> dict:
     """The evaluate command. `a` is the argparse namespace (see cli.py)."""
     year = SPLITS[a.split]
     trec_dir = Path(a.trec_dir or f"data/trec_{year}")
-    ranking_path = Path(a.ranking or f"data/shared/rankings/trec{year}_embeddings.csv")
+    ranking_path = Path(a.ranking or DEFAULT_RANKING.format(year=year))
     keyword_path = Path(a.keyword_ranking or f"data/shared/rankings/trec{year}_bm25.csv")
     command = "python -m trialsieve " + " ".join(shlex.quote(x) for x in a.argv)
     if a.split == "dev" and (a.held_out_reason or a.rerun_reason):

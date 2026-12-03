@@ -88,3 +88,43 @@ def test_embedding_ranker_breaks_ties_by_trial_id():
     assert [c.trial.nct_id for c in ranked] == [
         "NCT001", "NCT002"
     ]
+
+
+# --- the app's ranker since Dec 4: MPNet through the same code ----------------------------
+
+def test_the_app_ranks_with_mpnet_through_the_embedding_rankers_code():
+    """MPNet beat MiniLM on the dev patients (results/2026-12-04/ranking); only the model differs."""
+    from app.ranker import MPNetRanker
+
+    assert issubclass(MPNetRanker, EmbeddingRanker)
+    assert MPNetRanker.MODEL_NAME == "sentence-transformers/all-mpnet-base-v2"
+    assert MPNetRanker.name == "embeddings-mpnet"
+    found = [candidate("NCT001", "Breast cancer trial"), candidate("NCT002", "Lung cancer trial")]
+    ranked = MPNetRanker(model=FakeModel()).rank("Patient with lung cancer", found)
+    assert [c.trial.nct_id for c in ranked] == ["NCT002", "NCT001"]
+
+
+class TextHashModel:
+    """A different, fixed vector for every text, so trials get distinct scores."""
+
+    def encode(self, texts, **kwargs):
+        rows = []
+        for text in texts:
+            v = np.array([sum(ord(ch) * (i + 1) for ch in text) % 97 + 1.0 for i in range(4)])
+            rows.append(v / np.linalg.norm(v) if kwargs.get("normalize_embeddings") else v)
+        return np.array(rows)
+
+
+def test_the_evals_mpnet_ranking_is_the_apps_order(tmp_path, make_split):
+    """trec-rank's mpnet file comes from the app's own rank(), so evaluate scores what the app runs."""
+    from app.ranker import MPNetRanker
+    from trialsieve import rankers, trec
+
+    d = make_split(tmp_path / "t", with_qrels=False)  # no labels needed, as for the 2022 rankings
+    notes, cands, records = trec.load_queries(d), trec.load_candidates(d), trec.load_trial_records(d)
+    got = rankers.embedding_rankings(notes, cands, records, model=TextHashModel(), progress=False,
+                                     ranker_cls=MPNetRanker)
+    for pid, ncts in cands.items():
+        app = MPNetRanker(model=TextHashModel()).rank(
+            notes[pid], [Candidate(records[n], "", "", "", 0.0) for n in ncts], top_k=len(ncts))
+        assert [n for n, _ in got[pid]] == [c.trial.nct_id for c in app]

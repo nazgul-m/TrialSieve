@@ -5,6 +5,14 @@
 cosine similarity to the pasted note. It beat keyword search on the 75 TREC 2021
 dev patients (NDCG@10 0.59 vs 0.24).
 
+Since Dec 4 the app uses `MPNetRanker`: the same code with all-mpnet-base-v2, MiniLM's
+110M-parameter sibling trained on the same data, which reads 384 word pieces instead of
+256. It led the 21 alternatives tried on the dev patients where we chose (1-20) and it held
+on the other 55: on all 75, NDCG@10 0.655 vs 0.620, and 12.0% vs 11.1% of the
+expert-eligible trials in the top 20, rules-first. It ranks a screen of 194 trials in about
+6 seconds on a Mac's GPU (the default device there) and 15 on an M5 Pro's CPU, against
+under 2 for MiniLM (results/2026-12-04/ranking).
+
 The app calls `default_ranker()` once at start, so the model loads before the
 first patient, not during it. When sentence-transformers is not installed (it is
 optional: pyproject's "ranker" list) or the model cannot load, the app falls back
@@ -120,11 +128,19 @@ class EmbeddingRanker:
         return [candidate for candidate, _ in ranked[:top_k]]
 
 
+class MPNetRanker(EmbeddingRanker):
+    """The app's ranker: `EmbeddingRanker` with all-mpnet-base-v2 (384 word pieces; 438 MB)."""
+
+    name = "embeddings-mpnet"
+    MODEL_NAME = "sentence-transformers/all-mpnet-base-v2"
+    TAG = "mpnet"  # its evals ranking is data/shared/rankings/trec<year>_mpnet.csv (trec-rank)
+
+
 def default_ranker() -> Ranker:
-    """The embedding ranker with its model loaded, or `NearestFirst` with the reason why not."""
+    """The app's ranker with its model loaded, or `NearestFirst` with the reason why not."""
     if importlib.util.find_spec("sentence_transformers") is None:
         return NearestFirst("the embedding ranker is not installed")
-    ranker = EmbeddingRanker()
+    ranker = MPNetRanker()
     try:
         ranker.model  # load now: a few seconds once, instead of on the first patient
     except Exception as problem:  # noqa: BLE001 - e.g. offline before the first model download

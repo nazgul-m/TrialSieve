@@ -166,3 +166,15 @@ def test_code_rules_run_before_the_ranker_so_top_k_holds_trials_the_patient_can_
     assert [s.nct_id for s in result.screens] == ["NCT00000002"]
     assert result.searched == 2 and result.ruled_out_by_code == 1
     assert "1 of the 2 found were ruled out by age, sex or status" in result.stats_line()
+
+
+def test_app_ranks_with_mpnet_when_its_model_loads(monkeypatch):
+    """Since Dec 4 the app's ranker is MPNet (results/2026-12-04/ranking); the evals score its file."""
+    import app.ranker as ranker
+    from trialsieve import evaluate
+
+    monkeypatch.setattr(ranker.importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setattr(ranker.MPNetRanker, "model", property(lambda self: object()))  # no download
+    chosen = ranker.default_ranker()
+    assert isinstance(chosen, ranker.MPNetRanker) and chosen.name == "embeddings-mpnet"
+    assert evaluate.DEFAULT_RANKING.format(year=2021) == f"data/shared/rankings/trec2021_{chosen.TAG}.csv"

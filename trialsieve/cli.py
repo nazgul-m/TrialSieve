@@ -105,7 +105,7 @@ def cmd_download(a: argparse.Namespace) -> None:
 
 
 def cmd_trec_rank(a: argparse.Namespace) -> None:
-    """Rank every patient's judged candidates with keyword search and/or the app's embeddings.
+    """Rank every patient's judged candidates with keyword search and/or the app's embedding rankers.
 
     Uses no labels (qrels are never read), so it may run on the held-out 2022 patients.
     """
@@ -119,11 +119,17 @@ def cmd_trec_rank(a: argparse.Namespace) -> None:
     if missing:
         sys.exit(f"{len(missing)} candidate trials have no TrialGPT 2.0 record, e.g. {missing[:3]}")
     out = Path(a.out_dir)
-    if a.ranker in ("bm25", "both"):
+    if a.ranker in ("bm25", "both", "all"):
         ranking = {pid: rankers.bm25_ranking(notes[pid], [records[n] for n in ns]) for pid, ns in candidates.items()}
         rankers.write_ranking(out / f"trec{a.year}_bm25.csv", ranking)
         print(f"wrote {out / f'trec{a.year}_bm25.csv'}: {len(ranking)} patients")
-    if a.ranker in ("embeddings", "both"):
+    if a.ranker in ("mpnet", "both", "all"):  # the app's ranker, through its own class
+        from app.ranker import MPNetRanker
+
+        ranking = rankers.embedding_rankings(notes, candidates, records, progress=False, ranker_cls=MPNetRanker)
+        rankers.write_ranking(out / f"trec{a.year}_{MPNetRanker.TAG}.csv", ranking)
+        print(f"wrote {out / f'trec{a.year}_{MPNetRanker.TAG}.csv'}: {len(ranking)} patients")
+    if a.ranker in ("embeddings", "all"):  # MiniLM, the app's ranker until Dec 4
         ranking = rankers.embedding_rankings(notes, candidates, records, progress=False)
         rankers.write_ranking(out / f"trec{a.year}_embeddings.csv", ranking)
         print(f"wrote {out / f'trec{a.year}_embeddings.csv'}: {len(ranking)} patients")
@@ -548,7 +554,9 @@ def main(argv: list[str] | None = None) -> None:
 
     s = sub.add_parser("trec-rank", help="rank every judged candidate per patient (keyword search, embeddings); no labels")
     s.add_argument("--year", type=int, choices=[2021, 2022], default=2021)
-    s.add_argument("--ranker", choices=["bm25", "embeddings", "both"], default="both")
+    s.add_argument("--ranker", choices=["bm25", "mpnet", "embeddings", "both", "all"], default="both",
+                   help="both (default): keyword search and the app's ranker (mpnet), the two files evaluate "
+                        "reads; embeddings: MiniLM, the app's ranker until Dec 4; all: the three")
     s.add_argument("--data-dir", default="data")
     s.add_argument("--trec-dir", help="default: <data-dir>/trec_<year>")
     s.add_argument("--out-dir", default="data/shared/rankings")
@@ -594,7 +602,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--rank-cutoff", type=int, default=100, help="the funnel's ranking stage: top N after ranking")
     s.add_argument("--patients", default="all", help='comma-separated IDs, or "all" (in the TREC order)')
     s.add_argument("--max-patients", type=int, help="only the first N of --patients")
-    s.add_argument("--ranking", help="ranker CSV (default data/shared/rankings/trec<year>_embeddings.csv)")
+    s.add_argument("--ranking", help="ranker CSV (default data/shared/rankings/trec<year>_mpnet.csv, the app's ranker)")
     s.add_argument("--keyword-ranking", help="baseline CSV (default data/shared/rankings/trec<year>_bm25.csv)")
     s.add_argument("--trec-dir", help="default data/trec_<year>")
     s.add_argument("--cache", default="data/ctgov_cache")

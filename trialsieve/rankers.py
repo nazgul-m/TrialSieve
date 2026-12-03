@@ -1,12 +1,14 @@
 """Rank each TREC patient's judged candidate trials, best first, using no labels.
 
-Two rankers, both over the same candidates and the same trial text (TrialGPT 2.0's
-record for every candidate, so no trial gets a different kind of text):
+The rankers all see the same candidates and the same trial text (TrialGPT 2.0's record
+for every candidate, so no trial gets a different kind of text):
 
 - keyword search: BM25 (Okapi; k1 1.5, b 0.75, epsilon 0.25), the scores of
   rank_bm25.BM25Okapi that src/bm25_baseline.py used, in plain Python;
-- embeddings: the demo app's own ranker (app/ranker.py, MiniLM), so the eval scores
-  the ranker the app runs. Needs the optional sentence-transformers package.
+- mpnet: the demo app's own ranker since Dec 4 (app/ranker.py MPNetRanker), so the eval
+  scores the ranker the app runs, through the same class;
+- embeddings: the app's earlier ranker, MiniLM (EmbeddingRanker), kept for comparison.
+  Both embedding rankers need the optional sentence-transformers package.
 
 `python -m trialsieve trec-rank` writes one CSV per year and ranker
 (patient_id, trial_id, rank, score) to data/shared/rankings/. The evaluate command
@@ -111,17 +113,22 @@ class CachingEncoder:
 
 
 def embedding_rankings(notes: dict[str, str], candidates: dict[str, list[str]], trials: dict[str, Trial],
-                       model=None, progress: bool = True) -> dict[str, list[tuple[str, float]]]:
-    """The app's EmbeddingRanker on every patient's candidates: {patient: [(nct_id, score), ...]}."""
+                       model=None, progress: bool = True, ranker_cls=None) -> dict[str, list[tuple[str, float]]]:
+    """An app embedding ranker on every patient's candidates: {patient: [(nct_id, score), ...]}.
+
+    `ranker_cls` is the app's class (default EmbeddingRanker, MiniLM; MPNetRanker for the app's
+    ranker since Dec 4), so the ranking comes from the app's own rank().
+    """
     from app.ranker import EmbeddingRanker
     from app.search import Candidate
 
+    ranker_cls = ranker_cls or EmbeddingRanker
     if model is None:
         from sentence_transformers import SentenceTransformer
 
-        model = SentenceTransformer(EmbeddingRanker.MODEL_NAME)
+        model = SentenceTransformer(ranker_cls.MODEL_NAME)
     encoder = CachingEncoder(model)
-    ranker = EmbeddingRanker(model=encoder)
+    ranker = ranker_cls(model=encoder)
     ids = sorted({n for ns in candidates.values() for n in ns})
     wrap = {n: Candidate(trials[n], "", "", "", 0.0) for n in ids}
     # Same order and settings as src/embedding_baseline.py: trials sorted by ID, then the notes.

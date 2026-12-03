@@ -29,3 +29,23 @@ def test_rankings_are_built_without_labels(tmp_path, make_split):
     cli.main(["trec-rank", "--year", "2022", "--ranker", "bm25", "--trec-dir", str(d), "--out-dir", str(tmp_path)])
     ranking = trec.load_ranking(tmp_path / "trec2022_bm25.csv")
     assert set(ranking) == {"trec-2022901", "trec-2022902"} and all(len(v) == 3 for v in ranking.values())
+
+
+def test_trec_rank_writes_the_apps_mpnet_ranking_without_labels(tmp_path, make_split, monkeypatch):
+    """`trec-rank --ranker mpnet` loads the app's model (MPNetRanker) and needs no qrels; evaluate reads it."""
+    st = pytest.importorskip("sentence_transformers")
+    np = pytest.importorskip("numpy")
+    from trialsieve import evaluate
+
+    class Fixed:
+        def encode(self, texts, **kwargs):
+            return np.array([[len(t) % 7 + 1.0, sum(map(ord, t)) % 11 + 1.0] for t in texts])
+
+    asked = []
+    monkeypatch.setattr(st, "SentenceTransformer", lambda name, *a, **k: asked.append(name) or Fixed())
+    d = make_split(tmp_path / "t", with_qrels=False)  # no qrels file at all
+    cli.main(["trec-rank", "--year", "2022", "--ranker", "mpnet", "--trec-dir", str(d), "--out-dir", str(tmp_path)])
+    assert asked == ["sentence-transformers/all-mpnet-base-v2"]
+    ranking = trec.load_ranking(tmp_path / "trec2022_mpnet.csv")
+    assert set(ranking) == {"trec-2022901", "trec-2022902"} and all(len(v) == 3 for v in ranking.values())
+    assert evaluate.DEFAULT_RANKING.format(year=2022).endswith("trec2022_mpnet.csv")
