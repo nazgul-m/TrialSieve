@@ -4,8 +4,10 @@ All numbers are on development data: TREC 2021 patients and TrialGPT's SIGIR ann
 No TREC 2022 label was read. 95% intervals come from 1,000 bootstrap resamples of
 patients. Each folder holds the command that made it (`command.txt`), every number
 (`metrics.json` or `agreement.json`), a summary, and one row per pair, criterion or case.
-Every folder was made at commit 3beb84a. The Gemini ones replay answers from the model
-cache, so rerunning them is free; the real model calls behind them are listed under "Cost".
+Every folder was made at commit 3beb84a, except `agree_trialgpt_gemini_v3` (commit
+b4fb2e0). The dev runs rank with MiniLM, the app's ranker until MPNet replaced it later on
+Dec 3 (`../ranking`). The Gemini ones replay answers from the model cache, so rerunning
+them is free; the real model calls behind them are listed under "Cost".
 
 ## What we ran
 
@@ -16,7 +18,8 @@ cache, so rerunning them is free; the real model calls behind them are listed un
 | `dev_gemini_rules-first_top20_patients01-20` | Gemini, prompt v2, dev patients 1-20 |
 | `dev_gemini_rules-first_top20_patients11-20` | The same, patients 11-20 only: prompt v2 was written from 1-10 |
 | `dev_gemini_rank-first_top20_patients01-20` | Gemini with the ranker first; reproduces the Nov 28 numbers exactly |
-| `agree_trialgpt_gemini` | Gemini, prompt v2, on TrialGPT's 1,015 physician-labeled criteria |
+| `agree_trialgpt_gemini` | Gemini, prompt v2, on TrialGPT's 1,015 physician-labeled criteria (1,014 scored: one has no criterion text) |
+| `agree_trialgpt_gemini_v3` | The same with prompt v3 (commit b4fb2e0): 55.5% agree, and we rule a patient out where physicians do not on 5 of 981 criteria |
 | `missing_fact_gemini` | Gemini, prompt v2, on 20 dev cases with one fact deleted |
 
 ## Results against the plan's targets
@@ -98,3 +101,5 @@ top 20 of patients 1-20 (10:50 PM, $0.077), 105 for the physician criteria (10:5
 $0.186), 20 for the missing-fact cases (11:04 PM, $0.012). Total $0.275, from the logged
 tokens at $0.30 per million in and $2.50 out. Everything else came from the cache. The
 logs of those first runs, with `"cached": false` on each real call, are in `real_calls/`.
+`agree_trialgpt_gemini_v3` replays 125 cached answers: the 105 calls above and 20 check
+calls paid in the judge work (`../judge/real_calls.jsonl`).
