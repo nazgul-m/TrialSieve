@@ -13,11 +13,11 @@ that answers unknown, so everything still runs offline.
 | `schema.py` | The output format every part shares: `Rule`, `Verdict`, `TrialScreen` (JSON in and out). |
 | `criteria.py` | Splits eligibility text into rules, once, no model. Live API format and the TREC files. |
 | `patient.py`, `hard_rules.py` | Age and sex from the note (with the exact words), checked against the trial's own age and sex fields. |
-| `judge.py`, `prompts/judge_v2.txt` (default; v1 kept for comparison) | The judge interface: `MockJudge`, `RecordedJudge` (hand labels or cached answers), `LLMJudge` (prompt + strict JSON parsing; you pass the model call in). |
+| `judge.py`, `prompts/judge_v2.txt` (default), `prompts/judge_v3_check.txt` | The judge interface: `MockJudge`, `RecordedJudge` (hand labels or cached answers), `LLMJudge` (prompt + strict JSON parsing; you pass the model call in). `judge_v3` is v2 plus a second look at every rule that would exclude the patient. v1 is kept for comparison. |
 | `gemini.py` | The model call: Gemini API key or Vertex AI, JSON schema, retries, disk cache, token counts. `make_judge()` picks Gemini when set up, else the mock. |
 | `label_tool.py` | The hand-labeling page (`python -m trialsieve label`). |
-| `quotes.py` | Checks every quote word for word. A met / not met without a real quote becomes unknown, and the failure is logged first. |
-| `screen.py` | The pipeline and the three groups. Code rules first; if they exclude, the model is never called. Unknown never excludes. |
+| `quotes.py` | Checks every quote word for word. A met / not met without a real quote becomes unknown, and the failure is logged first. So does one whose reason says the opposite, whose quote negates the rule, or that would exclude on a hedged quote ("likely"). |
+| `screen.py` | The pipeline and the three groups. Code rules first; if they exclude, the model is never called. Unknown never excludes. `--likely strict` (default), `routine` or `one_open` sets how strict "likely eligible" is. |
 | `metrics.py` | Missed eligible patients, excluded trials shown as likely eligible, the excluding AUROC TrialGPT reports, rule-level agreement with hand labels; 95% intervals by patient bootstrap. |
 | `ctgov.py`, `trec.py` | ClinicalTrials.gov lookups by NCT ID (cached), and a small reader for TrialGPT's TREC files (swap for the team loader when it lands). |
 | `worksheet.py` | The one-page worksheet a coordinator reads. |
@@ -126,6 +126,22 @@ Details: `results/2026-11-20/RESULTS.md`.
 
 Pairs are patients 1-10 / 11-20; v2 was written from 1-10, so 11-20 is the fair check. About
 5 cents and 10 seconds per patient. What is left, and why: `results/2026-11-28/README.md`.
+
+## Prompt v3 (Dec 3)
+
+Why v2 still excluded eligible trials, case by case: `results/2026-12-03/judge/failure_analysis.md`.
+About half were lenient TREC labels; the rest were the model deciding rules the note does
+not settle. `--prompt judge_v3` runs v2 on every rule, then re-judges each rule that would
+exclude the patient with a stricter check prompt, and excludes only when both agree.
+
+| Patients | Judge | Eligible trials we exclude | Excluded trials caught | Excluded shown as likely eligible |
+|---|---|---|---|---|
+| 1-20 | v2 / v3 | 33.1% / 26.9% | 81.5% / 71.7% | 2.7% / 2.7% |
+| 21-75 (never looked at) | v2 / v3 | 22.9% / 15.6% | 75.6% / 70.8% | 4.9% / 4.9% |
+
+On 21-75 the paired difference in eligible trials excluded is -7.3 points (95% interval -10.1
+to -5.1). v3 costs about 0.8 cents more per patient (5.0 cents for 20 trials). Details, the
+"likely eligible" settings and a Flash comparison: `results/2026-12-03/judge/README.md`.
 
 ## Known limits
 
