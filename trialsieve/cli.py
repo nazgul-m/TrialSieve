@@ -103,6 +103,31 @@ def cmd_download(a: argparse.Namespace) -> None:
         print(f"  {name}: {state}")
 
 
+def cmd_trec_rank(a: argparse.Namespace) -> None:
+    """Rank every patient's judged candidates with keyword search and/or the app's embeddings.
+
+    Uses no labels (qrels are never read), so it may run on the held-out 2022 patients.
+    """
+    from . import rankers
+
+    trec_dir = Path(a.trec_dir or f"{a.data_dir}/trec_{a.year}")
+    notes = trec.load_queries(trec_dir)
+    candidates = trec.load_candidates(trec_dir)
+    records = trec.load_trial_records(trec_dir)
+    missing = sorted({n for ns in candidates.values() for n in ns} - set(records))
+    if missing:
+        sys.exit(f"{len(missing)} candidate trials have no TrialGPT 2.0 record, e.g. {missing[:3]}")
+    out = Path(a.out_dir)
+    if a.ranker in ("bm25", "both"):
+        ranking = {pid: rankers.bm25_ranking(notes[pid], [records[n] for n in ns]) for pid, ns in candidates.items()}
+        rankers.write_ranking(out / f"trec{a.year}_bm25.csv", ranking)
+        print(f"wrote {out / f'trec{a.year}_bm25.csv'}: {len(ranking)} patients")
+    if a.ranker in ("embeddings", "both"):
+        ranking = rankers.embedding_rankings(notes, candidates, records, progress=False)
+        rankers.write_ranking(out / f"trec{a.year}_embeddings.csv", ranking)
+        print(f"wrote {out / f'trec{a.year}_embeddings.csv'}: {len(ranking)} patients")
+
+
 def _trial_for(nct: str, snap: dict, api: dict, records: dict | None = None):
     """The 2021 text the TREC experts judged, with today's age and sex fields (trec.trial_for)."""
     try:
@@ -469,6 +494,14 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--year", type=int, choices=[2021, 2022], default=2021)
     s.add_argument("--data-dir", default="data")
     s.set_defaults(fn=cmd_download)
+
+    s = sub.add_parser("trec-rank", help="rank every judged candidate per patient (keyword search, embeddings); no labels")
+    s.add_argument("--year", type=int, choices=[2021, 2022], default=2021)
+    s.add_argument("--ranker", choices=["bm25", "embeddings", "both"], default="both")
+    s.add_argument("--data-dir", default="data")
+    s.add_argument("--trec-dir", help="default: <data-dir>/trec_<year>")
+    s.add_argument("--out-dir", default="data/shared/rankings")
+    s.set_defaults(fn=cmd_trec_rank)
 
     s = sub.add_parser("trec-hard-rules", help="score the code rules on every judged TREC pair")
     s.add_argument("--trec-dir", default="data/trec_2021")

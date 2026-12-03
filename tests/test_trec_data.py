@@ -23,3 +23,9 @@ def test_trial_for_falls_back_to_trialgpt2_records(tmp_path, make_split):
     with pytest.raises(KeyError):
         trec.trial_for("NCT99999999", {}, {}, records)
 
+
+def test_rankings_are_built_without_labels(tmp_path, make_split):
+    d = make_split(tmp_path / "t", with_qrels=False)  # no qrels file at all
+    cli.main(["trec-rank", "--year", "2022", "--ranker", "bm25", "--trec-dir", str(d), "--out-dir", str(tmp_path)])
+    ranking = trec.load_ranking(tmp_path / "trec2022_bm25.csv")
+    assert set(ranking) == {"trec-2022901", "trec-2022902"} and all(len(v) == 3 for v in ranking.values())
