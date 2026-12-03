@@ -484,6 +484,16 @@ def cmd_evaluate(a: argparse.Namespace) -> None:
         sys.exit(str(e))
 
 
+def cmd_missing_fact(a: argparse.Namespace) -> None:
+    """Delete the sentence that proves a met rule, judge that rule again: is it unknown? (missing_fact.py)"""
+    from . import missing_fact
+
+    try:
+        missing_fact.run(a)
+    except (ModelError, RuntimeError) as e:
+        sys.exit(str(e))
+
+
 def cmd_label(a: argparse.Namespace) -> None:
     from .label_tool import serve
 
@@ -620,6 +630,18 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--cache", default="data/ctgov_cache")
     s.add_argument("--out", default="results/agree")
     s.set_defaults(fn=cmd_agree)
+
+    s = sub.add_parser("missing-fact", help="20 dev cases with one fact deleted: does the judge say unknown?")
+    s.add_argument("--build", action="store_true",
+                   help="(re)make the cases from the judge's cached dev answers (no model call)")
+    s.add_argument("--cases", default="data/shared/missing_fact_cases.jsonl")
+    s.add_argument("--judge", choices=["mock", "gemini"], default="gemini")
+    s.add_argument("--prompt", default="judge_v2")
+    s.add_argument("--cache-only", action="store_true", help="model cache only, no API call")
+    s.add_argument("--max-usd", type=float, help="stop calling the model at this spend")
+    s.add_argument("--boot", type=int, default=1000)
+    s.add_argument("--out", default="results/missing_fact")
+    s.set_defaults(fn=cmd_missing_fact)
 
     s = sub.add_parser("label", help="hand-label a sheet in the browser (saves to the CSV as you go)")
     s.add_argument("--sheet", required=True, help="e.g. labels/jules_10_pairs.csv")
