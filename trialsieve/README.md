@@ -91,6 +91,51 @@ python -m trialsieve trec-screen --judge gemini --ranking data/shared/embedding_
 python -m trialsieve agree --labels labels/*_10_pairs.csv --judge gemini
 ```
 
+## Batch Mode: the evals at half price
+
+`evaluate --batch` makes every model call a run needs through Gemini Batch Mode, then scores
+the run as usual, from the cache. Batch Mode costs half the standard price: for Flash-Lite,
+$0.15 per million tokens in and $1.25 out, against $0.30 and $2.50. Google's target is an
+answer within 24 hours; small jobs usually take minutes.
+
+```bash
+# What the run still needs, and its cost. Without --max-usd nothing is sent.
+python -m trialsieve evaluate --split dev --judge gemini --batch
+# Send it, with a cap. Same results folder and files as a normal run.
+python -m trialsieve evaluate --split dev --judge gemini --batch --max-usd 2
+```
+
+How it works (`batch.py`):
+
+- A collect pass runs the evaluate code on every patient with a client that answers from
+  `data/model_cache` and writes down each request it cannot answer, exactly as a standard
+  call would send it. It reads no labels and writes no results, cache or call log.
+- The cost is estimated before anything is sent: input tokens from the requests, output
+  tokens from the average cached answer. If the estimate would take the run above
+  `--max-usd`, nothing is sent.
+- The requests go to Google as one batch job, in a file. (Not inline: on Dec 3 inline
+  requests lost the answer format and came back as empty verdicts; the same requests in a
+  file came back right.) The command waits and prints the job's state, how many requests
+  are done and the minutes waited.
+- An answer with no verdict at all is never cached; it is sent again like a failed one.
+- Each answer goes into `data/model_cache`, written exactly as a standard call writes it,
+  and into `batch_calls.jsonl` in the results folder, with tier "batch" and the batch
+  price. `cost-report` shows standard and batch spend apart.
+- Prompt v3 takes two rounds, because its check step needs the v2 answers first. A
+  request that fails is sent once more in the next round, never a third time.
+- Then the normal evaluate runs from the cache and makes no standard call. A request still
+  without an answer counts as a failed call, and the run says incomplete. With
+  `--standard-fallback`, those are made as standard calls instead, within `--max-usd`.
+
+If the command stops (Ctrl-C, a closed laptop, a lost connection), the job keeps running at
+Google. Run the same command again: the job's name is saved in `data/batch_jobs/` (git
+ignores it), so the command picks the job up instead of paying for it twice.
+
+The held-out test works the same way, and its rule holds. The collect passes read no labels
+and never touch the ledger. The scoring pass starts only when every request has an answer,
+and only that pass is recorded in `results/held_out_ledger.jsonl`. A run the ledger would
+refuse (no reason, or a second run without `--rerun-reason`) stops before anything is sent.
+
 ## Hand labels (the 30 pairs)
 
 Each of us labels 10 of the 30 pairs in `data/shared/manual_review_30.csv` (rows 1-10

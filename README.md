@@ -48,7 +48,7 @@ cd trialsieve
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt          # the tests' packages, checked by hash
 .venv/bin/python -m pip install -r requirements-ranker.txt   # optional: adds the ranker (torch, about 1 GB)
-.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 151 tests, 160 with the ranker
+.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 162 tests, 171 with the ranker
 ```
 
 The screening code and the app need nothing beyond the standard library. Without the ranker's
@@ -101,6 +101,10 @@ the Wi-Fi or the model fails.
 .venv/bin/python -m trialsieve evaluate --split dev --judge mock
 .venv/bin/python -m trialsieve evaluate --split dev --judge gemini --max-patients 20 --max-usd 1.50
 
+# The same in Gemini Batch Mode: half price, results usually within minutes (Google's target
+# is 24 hours). Without --max-usd it only prints what it would send and the estimate.
+.venv/bin/python -m trialsieve evaluate --split dev --judge gemini --batch --max-usd 2
+
 # Rule by rule against physicians: TrialGPT's 1,014 labeled criteria (SIGIR patients), about 19 cents
 .venv/bin/python -m trialsieve agree --source trialgpt --judge gemini --max-usd 0.40
 
@@ -115,10 +119,21 @@ The held-out test, `evaluate --split test --held-out-reason "..."`, runs once: t
 recorded in `results/held_out_ledger.jsonl`, and a second run is refused unless it is given a
 written reason.
 
+`--batch` makes every model call the run needs in Gemini Batch Mode first, at half price
+($0.15 per million tokens in and $1.25 out for Flash-Lite, against $0.30 and $2.50), then
+scores the run from the cache with no standard call. It estimates the cost before sending
+anything and refuses to go above `--max-usd`. The command waits for Google and prints the
+job's progress; if it stops, run the same command again and it picks up the job already
+sent (saved in `data/batch_jobs/`) instead of paying twice. On the held-out test, the
+batch step reads no labels and does not touch the ledger; only the scoring pass that
+follows is recorded, and it starts only once every request has an answer. Details:
+[trialsieve/README.md](trialsieve/README.md#batch-mode-the-evals-at-half-price).
+
 Each run writes its metrics with 95% intervals (bootstrap by patient), and for Gemini every
 model call with its trace, tokens, cost and time (the app logs its calls to
 `logs/model_calls.jsonl`). `python -m trialsieve cost-report <log or folder>` gives the median
-and 95th percentile cost and time per patient. The ranking evals (keyword search against embeddings, NDCG@10) are
+and 95th percentile cost and time per patient, and shows standard and Batch Mode spend apart
+(a `--batch` run logs its batch answers in `batch_calls.jsonl`). The ranking evals (keyword search against embeddings, NDCG@10) are
 in [README_DATA_EVALS.md](README_DATA_EVALS.md); more commands are in
 [trialsieve/README.md](trialsieve/README.md) and [app/README.md](app/README.md).
 

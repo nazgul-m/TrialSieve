@@ -124,6 +124,11 @@ python -m trialsieve evaluate --split test --judge gemini --max-usd 4 \
 - Cost: about $0.054 a patient at list price for the top 20, so about $2.70 for 50
   patients. Check the credits first: a run that stops at `--max-usd` or a 402 is
   incomplete and needs `--rerun-reason`.
+- Half price: add `--batch` to make every model call in Gemini Batch Mode first (about
+  $1.50 for the 50 patients). Its collect passes read no labels and leave the ledger
+  alone; the scoring pass that follows is the one recorded, and it starts only once every
+  request has an answer, so a batch that fails does not use up the run. See
+  `trialsieve/README.md`, "Batch Mode".
 - The guard is tested on made-up fixtures (`tests/test_evaluate.py`), never on 2022 data.
 
 ## Rule agreement with physicians

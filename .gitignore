@@ -12,5 +12,7 @@ data/zip_cache.json
 # Model access and cached model answers stay on each laptop
 .env
 data/model_cache/
+# Gemini Batch Mode jobs sent by evaluate --batch (a rerun picks them up from here)
+data/batch_jobs/
 # The app's per-call log of model calls (python -m trialsieve cost-report reads it)
 logs/
