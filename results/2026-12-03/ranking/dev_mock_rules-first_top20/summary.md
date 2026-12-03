@@ -1,6 +1,6 @@
 # evaluate: dev (TREC 2021), 75 patients, judge mock, rules-first, top 20
 
-`python -m trialsieve evaluate --split dev --judge mock --offline --out results/2026-12-04/ranking/dev_mock_rules-first_top20`
+`python -m trialsieve evaluate --split dev --judge mock --offline --out results/2026-12-03/ranking/dev_mock_rules-first_top20`
 
 Commit 46e3e7e9ba, 2026-12-03 1:42 AM EST. 95% intervals: 1000 bootstrap resamples of patients.
 

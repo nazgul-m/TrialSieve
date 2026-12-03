@@ -5,7 +5,7 @@ for every candidate, so no trial gets a different kind of text):
 
 - keyword search: BM25 (Okapi; k1 1.5, b 0.75, epsilon 0.25), the scores of
   rank_bm25.BM25Okapi that src/bm25_baseline.py used, in plain Python;
-- mpnet: the demo app's own ranker since Dec 4 (app/ranker.py MPNetRanker), so the eval
+- mpnet: the demo app's own ranker since Dec 3 (app/ranker.py MPNetRanker), so the eval
   scores the ranker the app runs, through the same class;
 - embeddings: the app's earlier ranker, MiniLM (EmbeddingRanker), kept for comparison.
   Both embedding rankers need the optional sentence-transformers package.
@@ -117,7 +117,7 @@ def embedding_rankings(notes: dict[str, str], candidates: dict[str, list[str]], 
     """An app embedding ranker on every patient's candidates: {patient: [(nct_id, score), ...]}.
 
     `ranker_cls` is the app's class (default EmbeddingRanker, MiniLM; MPNetRanker for the app's
-    ranker since Dec 4), so the ranking comes from the app's own rank().
+    ranker since Dec 3), so the ranking comes from the app's own rank().
     """
     from app.ranker import EmbeddingRanker
     from app.search import Candidate

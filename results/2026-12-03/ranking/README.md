@@ -1,4 +1,4 @@
-# Ranking: MPNet replaces MiniLM in the app and the evals (Dec 4)
+# Ranking: MPNet replaces MiniLM in the app and the evals (Dec 3)
 
 Workstream 1. Every number is on TREC 2021 dev patients, ranking only: no model calls and
 no TREC 2022 label. 95% intervals come from 1,000 bootstrap resamples of patients; each
@@ -251,21 +251,22 @@ them is used here.
 | New ranking files for 2021 and 2022, made by `trec-rank --ranker mpnet` (2022 reads no label) | `data/shared/rankings/` |
 | Tests: the app ranks with MPNet and `evaluate` reads that ranker's file; the evals' file is the app's own order; `trec-rank` builds it with the app's model and no labels | `tests/` |
 
-MiniLM's files stay as they are: the Dec 3 results and the missing-fact cases were built on
-them (`missing_fact.py` reads `trec2021_embeddings.csv`). To rerun a result from before
-Dec 4, add `--ranking data/shared/rankings/trec2021_embeddings.csv`. A Gemini run on the
-new default judges a different top 20 (9 of 20 trials in common with MiniLM's, on average),
-so more than half of its calls are new: about 3 cents a patient. The demo replay
-(`app/recordings`) was recorded with MiniLM and shows that screen as recorded until someone
-records it again.
+MiniLM's files stay as they are: the evals and judge results of Dec 3
+(`results/2026-12-03/evals`, `results/2026-12-03/judge`) and the missing-fact cases were
+built on them (`missing_fact.py` reads `trec2021_embeddings.csv`). To rerun a result made
+before this change, add `--ranking data/shared/rankings/trec2021_embeddings.csv`. A Gemini
+run on the new default judges a different top 20 (9 of 20 trials in common with MiniLM's, on
+average), so more than half of its calls are new: about 3 cents a patient. The demo replay
+(`app/recordings`) was recorded again later on Dec 3 with MPNet, by the panel run in
+`results/2026-12-03/demo-panel`.
 
 ## The pipeline with MPNet (mock judge, all 75 patients)
 
 `evaluate --split dev --judge mock` now reads MPNet's file (`dev_mock_rules-first_top20/`).
 The mock judge leaves every rule unknown, so this is the ranking stage of the missed-patients
-funnel, against the Dec 3 run with MiniLM:
+funnel, against the evals run with MiniLM (`results/2026-12-03/evals/dev_mock_rules-first_top20`):
 
-| Expert-eligible pairs (5,570) | MiniLM (Dec 3) | MPNet (now) |
+| Expert-eligible pairs (5,570) | MiniLM (evals run) | MPNet (now) |
 |---|---|---|
 | Dropped by the code rules | 67 (1.2%) | 67 (1.2%) |
 | Outside the ranker's top 100 | 2,965 (53.2%) | 2,900 (52.1%) |
@@ -296,18 +297,18 @@ From the repo root, with the ranker's packages (`requirements-ranker.txt`) and t
 # The comparison: every ranker on all 75 dev patients (no labels; embeddings and rankings
 # are cached outside git, in ../ranking-scratch), then the scores. One to two hours on an
 # M5 Pro's GPU, most of it the 110M-parameter models; about 3 GB of model weights.
-.venv/bin/python results/2026-12-04/ranking/compare.py rank
-.venv/bin/python results/2026-12-04/ranking/compare.py score --patients 1-20 --out results/2026-12-04/ranking/patients01-20
-.venv/bin/python results/2026-12-04/ranking/compare.py score --patients 21-75 --out results/2026-12-04/ranking/patients21-75
-.venv/bin/python results/2026-12-04/ranking/compare.py score --patients all --out results/2026-12-04/ranking/patients01-75
+.venv/bin/python results/2026-12-03/ranking/compare.py rank
+.venv/bin/python results/2026-12-03/ranking/compare.py score --patients 1-20 --out results/2026-12-03/ranking/patients01-20
+.venv/bin/python results/2026-12-03/ranking/compare.py score --patients 21-75 --out results/2026-12-03/ranking/patients21-75
+.venv/bin/python results/2026-12-03/ranking/compare.py score --patients all --out results/2026-12-03/ranking/patients01-75
 
 # Latency: each ranker alone, CPU only and on the Apple GPU (run nothing else meanwhile)
-.venv/bin/python results/2026-12-04/ranking/latency.py --devices cpu,mps --out results/2026-12-04/ranking/latency.json
+.venv/bin/python results/2026-12-03/ranking/latency.py --devices cpu,mps --out results/2026-12-03/ranking/latency.json
 
 # The shipped ranking files, through the app's class (2022 reads no label)
 .venv/bin/python -m trialsieve trec-rank --year 2021 --ranker mpnet
 .venv/bin/python -m trialsieve trec-rank --year 2022 --ranker mpnet
 
 # The pipeline with the new default ranking, mock judge
-.venv/bin/python -m trialsieve evaluate --split dev --judge mock --offline --out results/2026-12-04/ranking/dev_mock_rules-first_top20
+.venv/bin/python -m trialsieve evaluate --split dev --judge mock --offline --out results/2026-12-03/ranking/dev_mock_rules-first_top20
 ```

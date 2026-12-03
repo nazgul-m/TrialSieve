@@ -74,8 +74,8 @@ Every number is in `summary.json`; every model call is in `model_calls.jsonl` (`
 <!-- panel:end -->
 
 The ranks show the ranker does not sort by eligibility: 7 of the 13 likely-eligible trials
-sit at ranks 11 to 15. That fits the Dec 4 ranking results: a ranker reads the disease, not
-the eligibility (`results/2026-12-04/ranking`).
+sit at ranks 11 to 15. That fits the Dec 3 ranking results: a ranker reads the disease, not
+the eligibility (`results/2026-12-03/ranking`).
 
 ## How many trials to judge (top_k)
 

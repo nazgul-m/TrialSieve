@@ -6,8 +6,8 @@ ones the code rules keep for her (194), as app/pipeline.py does. Each ranker run
 process: the import and model-load times are what the app pays once at start; the first
 ranking includes warm-up, the median of the next three is a steady screen.
 
-    python results/2026-12-04/ranking/latency.py --devices cpu,mps --out results/2026-12-04/ranking/latency.json
-    python results/2026-12-04/ranking/latency.py --one minilm --device cpu     # one measurement, JSON
+    python results/2026-12-03/ranking/latency.py --devices cpu,mps --out results/2026-12-03/ranking/latency.json
+    python results/2026-12-03/ranking/latency.py --one minilm --device cpu     # one measurement, JSON
 
 mps is the Apple GPU, the device the app's models use by default on a Mac.
 """

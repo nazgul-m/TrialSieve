@@ -129,7 +129,7 @@ def cmd_trec_rank(a: argparse.Namespace) -> None:
         ranking = rankers.embedding_rankings(notes, candidates, records, progress=False, ranker_cls=MPNetRanker)
         rankers.write_ranking(out / f"trec{a.year}_{MPNetRanker.TAG}.csv", ranking)
         print(f"wrote {out / f'trec{a.year}_{MPNetRanker.TAG}.csv'}: {len(ranking)} patients")
-    if a.ranker in ("embeddings", "all"):  # MiniLM, the app's ranker until Dec 4
+    if a.ranker in ("embeddings", "all"):  # MiniLM, the app's ranker until Dec 3
         ranking = rankers.embedding_rankings(notes, candidates, records, progress=False)
         rankers.write_ranking(out / f"trec{a.year}_embeddings.csv", ranking)
         print(f"wrote {out / f'trec{a.year}_embeddings.csv'}: {len(ranking)} patients")
@@ -557,7 +557,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--year", type=int, choices=[2021, 2022], default=2021)
     s.add_argument("--ranker", choices=["bm25", "mpnet", "embeddings", "both", "all"], default="both",
                    help="both (default): keyword search and the app's ranker (mpnet), the two files evaluate "
-                        "reads; embeddings: MiniLM, the app's ranker until Dec 4; all: the three")
+                        "reads; embeddings: MiniLM, the app's ranker until Dec 3; all: the three")
     s.add_argument("--data-dir", default="data")
     s.add_argument("--trec-dir", help="default: <data-dir>/trec_<year>")
     s.add_argument("--out-dir", default="data/shared/rankings")

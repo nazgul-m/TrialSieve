@@ -47,17 +47,18 @@ Each patient's full list of judged trials is ranked and saved in
 `data/shared/rankings/trec<year>_{bm25,mpnet,embeddings}.csv` (committed):
 
 - keyword search (`bm25`): BM25 in plain Python, the same scores as the `rank_bm25` package;
-- `mpnet`: the app's own ranker since Dec 4 (`app/ranker.py` `MPNetRanker`,
+- `mpnet`: the app's own ranker since Dec 3 (`app/ranker.py` `MPNetRanker`,
   all-mpnet-base-v2), through the app's own class, so the eval scores what the app runs.
   `evaluate` reads it by default. Building it needs sentence-transformers (about 11 minutes
   a year on an M5 Pro's GPU); reading the files does not;
-- `embeddings`: MiniLM, the app's ranker until Dec 4 (`--ranker embeddings`), kept for
-  comparison and for the Nov 26 to Dec 3 results, which used it.
+- `embeddings`: MiniLM, the app's ranker until Dec 3 (`--ranker embeddings`), kept for
+  comparison and for the results that used it: Nov 26 to Nov 28, and the Dec 3 evals and
+  judge results.
 
 The keyword and MiniLM files reproduce the Nov 21 work exactly: per-patient NDCG@10 matches
 for all 75 dev patients (0.594 and 0.241), and every patient's top 20 is the same list in
 the same order. Why MPNet replaced MiniLM, and the 21 rankers tried, are in
-`results/2026-12-04/ranking/README.md`.
+`results/2026-12-03/ranking/README.md`.
 
 ## One command for any version: evaluate
 
@@ -74,10 +75,11 @@ python -m trialsieve evaluate --split dev --judge gemini --max-patients 20 --max
 
 For each patient it runs what the app runs, with the same code: the hard rules in code (age
 and sex) on every judged trial, then the ranker's order, then the judge on the top K
-(`--top 20`, the app's top_k), then the three groups (`screen.py`). `--order rank-first`
-ranks before the hard rules, as `app/pipeline.py` did until Dec 2. `--prompt` picks the
-judge's prompt; `--ranking` scores another ranker's file. The default is MPNet's file since
-Dec 4; runs before then used MiniLM's, so add
+(`--top 20`; the app judges 15 by default), then the three groups (`screen.py`).
+`--order rank-first` ranks before the hard rules, as `app/pipeline.py` did until Dec 2.
+`--prompt` picks the judge's prompt; `--ranking` scores another ranker's file. The default
+has been MPNet's file since Dec 3; earlier runs, including the Dec 3 evals and judge
+results, used MiniLM's, so add
 `--ranking data/shared/rankings/trec2021_embeddings.csv` to reproduce them. Their judge
 answers are cached for MiniLM's top 20; MPNet's top 20 shares 9 trials with it on average,
 so a Gemini run on the new default makes new calls. Answers are cached in

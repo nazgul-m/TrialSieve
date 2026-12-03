@@ -169,7 +169,7 @@ def test_code_rules_run_before_the_ranker_so_top_k_holds_trials_the_patient_can_
 
 
 def test_app_ranks_with_mpnet_when_its_model_loads(monkeypatch):
-    """Since Dec 4 the app's ranker is MPNet (results/2026-12-04/ranking); the evals score its file."""
+    """Since Dec 3 the app's ranker is MPNet (results/2026-12-03/ranking); the evals score its file."""
     import app.ranker as ranker
     from trialsieve import evaluate
 

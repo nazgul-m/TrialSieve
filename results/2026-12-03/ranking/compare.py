@@ -1,11 +1,11 @@
-"""Ranking experiments (Dec 4): which ranker puts the most expert-eligible trials in front of the judge?
+"""Ranking experiments (Dec 3): which ranker puts the most expert-eligible trials in front of the judge?
 
 Every candidate ranks each TREC 2021 dev patient's judged trials, with the trial text from
 TrialGPT 2.0's records, as `python -m trialsieve trec-rank` does. Ranking reads no labels.
 `score` reads the experts' labels of the patients it is asked for, and no others.
 
-    python results/2026-12-04/ranking/compare.py rank  [--rankers a,b,...]   # all 75 patients, no labels
-    python results/2026-12-04/ranking/compare.py score --patients 1-20 [--rankers a,b,...] [--out DIR]
+    python results/2026-12-03/ranking/compare.py rank  [--rankers a,b,...]   # all 75 patients, no labels
+    python results/2026-12-03/ranking/compare.py score --patients 1-20 [--rankers a,b,...] [--out DIR]
 
 Patients are numbered in the TREC order (1 = trec-20211 ... 75 = trec-202175), as in the judge
 work. Rankings are cached as CSVs in --cache-dir (embeddings too), outside git.

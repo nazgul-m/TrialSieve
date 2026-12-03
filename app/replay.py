@@ -18,7 +18,7 @@ the real pipeline on them with the mock judge.
 
 `demo_patient.json` and `demo_patient_ctgov.json.gz` are the Dec 2 recording of the old
 five-sentence note (prompt v2, MiniLM). The replay no longer serves them by default; they
-stay because results/2026-12-04/ranking/latency.py times the rankers on their 200 trials
+stay because results/2026-12-03/ranking/latency.py times the rankers on their 200 trials
 (`load()` and `load_ctgov()` with no argument).
 """
 from __future__ import annotations

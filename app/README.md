@@ -91,7 +91,7 @@ pasted note
                   200 up to 1,000 trials, then distance to every listed site measured in code
   -> pipeline.py  the code rules drop trials the patient's age or sex, or the
                   trial's status, rules out (no model); the page says how many
-  -> ranker.py    Nazgul's embedding ranker, with MPNet since Dec 4, keeps the
+  -> ranker.py    Nazgul's embedding ranker, with MPNet since Dec 3, keeps the
                   best top_k ("Max trials to screen", 15 by default) of the rest; each
                   trial's embedding is kept in data/embedding_cache/; nearest-first
                   when sentence-transformers is missing
@@ -190,7 +190,7 @@ The Dec 3 run, a first run with Gemini (`results/2026-12-03/demo-panel`):
   a second page (Brooklyn breast cancer: 272 trials, of which one page held 200).
 - **Ranking: each trial embedded once.** MPNet embedded the 261 breast cancer trials the
   code rules kept in 4.2 s on an M5 Pro's GPU. At that rate a full 1,000 takes about 16 s,
-  and on a laptop CPU over a minute (from the Dec 4 CPU timing, 15 s for 194 trials). So
+  and on a laptop CPU over a minute (from the Dec 3 CPU timing, 15 s for 194 trials). So
   the app keeps each trial's embedding in `data/embedding_cache/` (git ignores it), keyed
   by NCT ID, the trial's last update and the text embedded: a trial is embedded again only
   when it changes, and with the cache a screen ranks in 0.1 s. Reading every page added
@@ -268,7 +268,7 @@ trial so the worksheet can say where the patient would go.
 | `extract.py` | 247 | Reading the condition and place from the note: model step, checks, offline rules |
 | `geo.py` | 199 | ZIP and city lookup with cache, haversine distance |
 | `search.py` | 125 | Live search, every page up to 1,000 trials, nearest site, distance filter |
-| `ranker.py` | 208 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 4) with the embedding cache, the nearest-first fallback |
+| `ranker.py` | 208 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 3) with the embedding cache, the nearest-first fallback |
 | `pipeline.py` | 267 | One screen end to end, with its time, model calls, cost, ranks and each trial's cost |
 | `serve.py` | 643 | The web page and its picker, replay mode, the command line |
 | `panel.py` | 477 | `python -m app --panel`: every example patient, the table, the summary, the spending guard |

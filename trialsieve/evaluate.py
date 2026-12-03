@@ -56,7 +56,7 @@ from .screen import Policy, SplitCache, screen_patient
 
 SPLITS = {"dev": 2021, "test": 2022}
 # The app's ranker's file (app/ranker.py MPNetRanker.TAG; `trec-rank` writes it). MiniLM's, the
-# app's ranker until Dec 4, is trec<year>_embeddings.csv.
+# app's ranker until Dec 3, is trec<year>_embeddings.csv.
 DEFAULT_RANKING = "data/shared/rankings/trec{year}_mpnet.csv"
 STAGES = ["dropped_by_hard_rules", "outside_ranker_top_n", "outside_screened_top_k",
           "excluded_by_judge", "needs_information", "likely_eligible"]

@@ -90,10 +90,10 @@ def test_embedding_ranker_breaks_ties_by_trial_id():
     ]
 
 
-# --- the app's ranker since Dec 4: MPNet through the same code ----------------------------
+# --- the app's ranker since Dec 3: MPNet through the same code ----------------------------
 
 def test_the_app_ranks_with_mpnet_through_the_embedding_rankers_code():
-    """MPNet beat MiniLM on the dev patients (results/2026-12-04/ranking); only the model differs."""
+    """MPNet beat MiniLM on the dev patients (results/2026-12-03/ranking); only the model differs."""
     from app.ranker import MPNetRanker
 
     assert issubclass(MPNetRanker, EmbeddingRanker)

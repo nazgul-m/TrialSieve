@@ -5,13 +5,13 @@
 cosine similarity to the pasted note. It beat keyword search on the 75 TREC 2021
 dev patients (NDCG@10 0.59 vs 0.24).
 
-Since Dec 4 the app uses `MPNetRanker`: the same code with all-mpnet-base-v2, MiniLM's
+Since Dec 3 the app uses `MPNetRanker`: the same code with all-mpnet-base-v2, MiniLM's
 110M-parameter sibling trained on the same data, which reads 384 word pieces instead of
 256. It led the 21 alternatives tried on the dev patients where we chose (1-20) and it held
 on the other 55: on all 75, NDCG@10 0.655 vs 0.620, and 12.0% vs 11.1% of the
 expert-eligible trials in the top 20, rules-first. It ranks a screen of 194 trials in about
 6 seconds on a Mac's GPU (the default device there) and 15 on an M5 Pro's CPU, against
-under 2 for MiniLM (results/2026-12-04/ranking).
+under 2 for MiniLM (results/2026-12-03/ranking).
 
 The app calls `default_ranker()` once at start, so the model loads before the
 first patient, not during it. When sentence-transformers is not installed (it is
