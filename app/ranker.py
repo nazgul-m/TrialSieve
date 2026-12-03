@@ -22,13 +22,27 @@ Why top_k matters: every trial that survives ranking costs one model call, and
 live cancer trials run 10 to 150 rules each (42 on average for the demo patient's
 top 15). top_k is the dial for cost and time; the whole candidate list would blow
 both.
+
+Since the search reads every nearby trial (up to 1,000, not one page of 200), the
+app's ranker keeps each trial's embedding on disk (`data/embedding_cache/`, git
+ignores it), keyed by NCT ID, the trial's last update on ClinicalTrials.gov and a
+hash of the text embedded. A trial is embedded once until it changes; the note is
+embedded every time (one short text).
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import os
+import re
+import threading
+import time
+from pathlib import Path
 from typing import Protocol
 
 from .search import Candidate
+
+EMBED_CACHE = Path(__file__).resolve().parent.parent / "data" / "embedding_cache"
 
 
 class Ranker(Protocol):
@@ -65,8 +79,10 @@ class EmbeddingRanker:
     name = "embeddings-minilm"
     MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-    def __init__(self, model=None):
+    def __init__(self, model=None, cache_dir: str | Path | None = None):
         self._model = model
+        self.cache_dir = Path(cache_dir) if cache_dir else None  # None: embed every trial every time
+        self.last = {}  # the last rank(): trials embedded now, trials from the cache, seconds
 
     @property
     def model(self):
@@ -102,12 +118,8 @@ class EmbeddingRanker:
         if not candidates or top_k <= 0:
             return []
 
-        trial_embeddings = self.model.encode(
-            [self.trial_text(c) for c in candidates],
-            batch_size=32,
-            normalize_embeddings=True,
-            show_progress_bar=False,
-        )
+        started = time.perf_counter()
+        trial_embeddings = self.trial_vectors(candidates)
 
         patient_embedding = self.model.encode(
             [note],
@@ -124,8 +136,56 @@ class EmbeddingRanker:
                 item[0].trial.nct_id,
             ),
         )
+        self.last["seconds"] = round(time.perf_counter() - started, 3)
 
         return [candidate for candidate, _ in ranked[:top_k]]
+
+    # ---- trial embeddings, cached on disk -------------------------------------------
+    def _encode(self, texts: list[str]):
+        return self.model.encode(texts, batch_size=32, normalize_embeddings=True, show_progress_bar=False)
+
+    def cache_path(self, candidate: Candidate, text: str) -> Path:
+        """<cache>/<model>/<NCT ID>_<last update>_<hash of the text>.npy"""
+        trial = candidate.trial
+        updated = re.sub(r"[^0-9A-Za-z-]", "", trial.last_update or "") or "none"
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+        return self.cache_dir / self.MODEL_NAME.replace("/", "--") / f"{trial.nct_id}_{updated}_{digest}.npy"
+
+    def trial_vectors(self, candidates: list[Candidate]):
+        """One normalized embedding per candidate, from the cache when it has one."""
+        texts = [self.trial_text(c) for c in candidates]
+        if self.cache_dir is None:
+            self.last = {"embedded": len(texts), "from_cache": 0}
+            return self._encode(texts)
+        import numpy as np
+
+        paths = [self.cache_path(c, t) for c, t in zip(candidates, texts)]
+        vectors: list = [None] * len(paths)
+        for i, path in enumerate(paths):
+            try:
+                vectors[i] = np.load(path, allow_pickle=False)
+            except Exception:  # noqa: BLE001 - not cached yet, or a damaged file: embed it again
+                pass
+        missing = [i for i, v in enumerate(vectors) if v is None]
+        if missing:
+            for i, vector in zip(missing, self._encode([texts[i] for i in missing])):
+                vectors[i] = vector
+                self._save(paths[i], vector)
+        self.last = {"embedded": len(missing), "from_cache": len(paths) - len(missing)}
+        return np.stack(vectors)
+
+    @staticmethod
+    def _save(path: Path, vector) -> None:
+        import numpy as np
+
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+            with open(tmp, "wb") as f:
+                np.save(f, np.asarray(vector, dtype=np.float32), allow_pickle=False)
+            os.replace(tmp, path)
+        except OSError:
+            pass  # a full or read-only disk must not stop a screen
 
 
 class MPNetRanker(EmbeddingRanker):
@@ -140,7 +200,7 @@ def default_ranker() -> Ranker:
     """The app's ranker with its model loaded, or `NearestFirst` with the reason why not."""
     if importlib.util.find_spec("sentence_transformers") is None:
         return NearestFirst("the embedding ranker is not installed")
-    ranker = MPNetRanker()
+    ranker = MPNetRanker(cache_dir=EMBED_CACHE)
     try:
         ranker.model  # load now: a few seconds once, instead of on the first patient
     except Exception as problem:  # noqa: BLE001 - e.g. offline before the first model download

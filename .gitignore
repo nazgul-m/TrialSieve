@@ -12,5 +12,7 @@ data/zip_cache.json
 # Model access and cached model answers stay on each laptop
 .env
 data/model_cache/
+# The app ranker's trial embeddings (app/ranker.py), remade when missing
+data/embedding_cache/
 # The app's per-call log of model calls (python -m trialsieve cost-report reads it)
 logs/
