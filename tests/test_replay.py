@@ -16,7 +16,7 @@ from app import panel, replay
 from app.examples import load as load_examples
 from app.pipeline import Result
 from app.ranker import NearestFirst
-from app.serve import load_replays, make_server
+from app.serve import DEFAULT_TOP_K, load_replays, make_server
 
 from test_panel import offline  # noqa: F401 - the fixture: made-up ClinicalTrials.gov answers, no network
 from test_smoke import field, get, post, tiles
@@ -112,3 +112,24 @@ def test_a_recording_keeps_everything_the_page_and_worksheet_show(recorded):
         assert {r["trace_id"] for r in result.calls} <= {result.trace_id}
     assert replay.load_all(recorded)[0].example_id == CHOSEN[0].id
     assert DEC2.example_id == ""  # the old file loads, and belongs to no example
+
+
+def test_every_example_patient_has_a_recording_for_demo_day(serve_replays, no_network):
+    """The Demo Day backup: each example patient screened live with the final setup, complete, and served."""
+    recordings = replay.load_all()
+    assert [r.example_id for r in recordings] == [e.id for e in load_examples()]
+    for rec in recordings:
+        result = rec.result
+        assert result.judge_name == "model:gemini-3.5-flash-lite" and result.ranker_name == "embeddings-mpnet"
+        assert {c["prompt_version"] for c in result.calls if c["step"] != "extract"} == {"judge_v3", "judge_v3_check"}
+        assert result.model_errors == 0 and len(result.screens) == rec.inputs["top_k"] == DEFAULT_TOP_K
+        assert rec.title == next(e.title for e in load_examples() if e.id == rec.example_id)
+    base = serve_replays(recordings)
+    assert f"{len(recordings)} example patients" in get(base + "/")
+    for rec in recordings:
+        page = post(base + "/", note=rec.note, condition=rec.inputs["condition"], location=rec.inputs["location"],
+                    radius="50", top_k=str(rec.inputs["top_k"]))
+        assert "<b>REPLAY</b>" in page and int(tiles(page)["screened"]) == len(rec.result.screens)
+    brooklyn = post(base + "/", note=recordings[0].note)
+    assert "cut off at the model's output limit" in brooklyn  # its 150-rule trial (Dec 3)
+    assert no_network == []

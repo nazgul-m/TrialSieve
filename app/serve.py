@@ -321,6 +321,11 @@ def results(result, replayed: bool = False) -> str:
     if result.model_errors:
         notes.append(f"<b>{result.model_errors}</b> model calls failed (network or quota), so those trials "
                      f"show every rule as unknown. Try again in a minute.")
+    cut = sum(1 for c in result.calls if c.get("outcome") == "incomplete")
+    if cut:
+        notes.append(f"<b>{cut}</b> {'answer was' if cut == 1 else 'answers were'} cut off at the model's output "
+                     f"limit (a trial with very many rules), so {'that trial shows' if cut == 1 else 'those trials show'} "
+                     f"its rules as unknown.")
     if result.quote_failures:
         notes.append(f"<b>{len(result.quote_failures)}</b> quotes could not be found in the note and "
                      f"were downgraded to unknown.")
