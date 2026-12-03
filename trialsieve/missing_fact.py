@@ -41,7 +41,7 @@ from .quotes import enforce_quotes, normalize, quote_in_note
 from .schema import Kind, Label, Rule
 from .trial import Trial
 
-CASES = Path("data/shared/missing_fact_cases.jsonl")
+CASES = Path(__file__).resolve().parent.parent / "data" / "shared" / "missing_fact_cases.jsonl"
 SEED = 0
 N_CASES = 20
 COMMON = set("""
