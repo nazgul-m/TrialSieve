@@ -12,7 +12,7 @@ from trialsieve.screen import screen_patient
 from trialsieve.trial import Trial
 from trialsieve.judge import DEFAULT_PROMPT
 
-PRICE_IN, PRICE_OUT = calllog.PRICES["gemini-3.5-flash-lite"]
+PRICE_IN, PRICE_OUT = calllog.PRICES["gemini-3.5-flash-lite"]["standard"]
 TRIAL = Trial("NCT00000001", "Example", ["Breast cancer"], criteria_text=(
     "Inclusion Criteria:\n\n* HER2-positive breast cancer\n\nExclusion Criteria:\n\n* Prior trastuzumab\n"))
 NOTE = "A 58-year-old woman with HER2-positive breast cancer. She has never received trastuzumab."
@@ -106,6 +106,28 @@ def test_prices_come_from_one_table():
     assert calllog.token_cost("gemini-3.5-flash-lite", 1_000_000, 0) == PRICE_IN
     assert calllog.token_cost("gemini-3.5-flash-lite-001", 0, 1_000_000) == PRICE_OUT  # a pinned version
     assert calllog.token_cost("some-new-model", 10, 10) is None  # unknown: no made-up price
+
+
+def test_batch_mode_is_half_price_and_says_so_in_the_log():
+    # Google's pricing page, Dec 3, 2026: Flash-Lite in Batch Mode is $0.15 in and $1.25 out.
+    assert calllog.price_for("gemini-3.5-flash-lite", "batch") == (0.15, 1.25)
+    for model in calllog.PRICES:
+        assert calllog.token_cost(model, 1000, 300, 50, tier="batch") == pytest.approx(
+            calllog.token_cost(model, 1000, 300, 50) / 2)
+    with pytest.raises(ValueError, match="flex"):
+        calllog.price_for("gemini-3.5-flash-lite", "flex")  # not a tier we use
+    common = dict(trace_id="t", model="gemini-3.5-flash-lite", prompt_version="judge_v2", step="judge",
+                  ts="2026-12-03T17:00:00.000Z", input_tokens=2000, output_tokens=700, thinking_tokens=0)
+    standard = calllog.record(latency_ms=900, **common)
+    batch = calllog.record(latency_ms=None, tier="batch", attempts=1, **common)
+    assert tuple(batch) == calllog.FIELDS and (standard["tier"], batch["tier"]) == ("standard", "batch")
+    assert batch["cost_usd"] == pytest.approx(standard["cost_usd"] / 2)
+    assert calllog.list_cost(batch) == pytest.approx(standard["cost_usd"])  # list price is the standard price
+    old = {k: v for k, v in standard.items() if k != "tier"}  # a line written before Dec 3
+    t = calllog.totals([old, batch])
+    assert t["by_tier"]["standard"]["calls"] == t["by_tier"]["batch"]["calls"] == 1
+    assert t["cost_usd"] == pytest.approx(1.5 * standard["cost_usd"])
+    assert "1 in Batch Mode" in calllog.summary_line([old, batch])
 
 
 def test_one_screen_shares_one_trace_and_a_failure_still_marks_rules_unknown():
