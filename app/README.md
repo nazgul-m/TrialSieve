@@ -44,8 +44,9 @@ top of each remakes it exactly from `pyproject.toml`.
 .venv/bin/python -m app --replay         # the recorded demo patient: no network, no key
 ```
 
-On start the server loads the ranker's model (10 to 30 seconds; about 90 MB to download
-the first time) and prints which ranker and judge it uses and where it logs model calls.
+On start the server loads the ranker's model (MPNet: about 4 seconds on an M5 Pro with
+torch's import, 438 MB to download the first time) and prints which ranker and judge it
+uses and where it logs model calls.
 
 ## A screen, step by step
 
@@ -58,9 +59,9 @@ pasted note
                   then distance to every listed site measured in code (up to 200)
   -> pipeline.py  the code rules drop trials the patient's age or sex, or the
                   trial's status, rules out (no model); the page says how many
-  -> ranker.py    Nazgul's MiniLM ranker keeps the best top_k ("Max trials to
-                  screen") of the rest; nearest-first when sentence-transformers
-                  is missing
+  -> ranker.py    Nazgul's embedding ranker, with MPNet since Dec 4, keeps the
+                  best top_k ("Max trials to screen") of the rest; nearest-first
+                  when sentence-transformers is missing
   -> trialsieve   Jules's hard rules, rule splitting, judging, quote checking
   -> serve.py     three groups, evidence per rule, the screen's time, model calls
                   and cost, and a downloadable worksheet that repeats them
@@ -165,7 +166,7 @@ trial so the worksheet can say where the patient would go.
 | `extract.py` | 245 | Reading the condition and place from the note: model step, checks, offline rules |
 | `geo.py` | 199 | ZIP and city lookup with cache, haversine distance |
 | `search.py` | 97 | Live search, nearest site, distance filter |
-| `ranker.py` | 132 | The `Ranker` protocol, Nazgul's embedding ranker, the nearest-first fallback |
+| `ranker.py` | 148 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 4), the nearest-first fallback |
 | `pipeline.py` | 191 | One screen end to end, with its time, model calls and cost |
 | `serve.py` | 537 | The web page, the command line, recording the demo |
 | `replay.py` | 154 | Saving and loading a recorded screen |
