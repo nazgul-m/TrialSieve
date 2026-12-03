@@ -173,6 +173,56 @@ def test_headings_in_other_words_switch_the_section_and_name_the_group():
     french = split_criteria("Inclusion criteria:\n\n* Adults\n\nNon-inclusion criteria:\n\n* Pregnancy")
     assert [r.kind for r in french.rules] == [Kind.INCLUSION, Kind.EXCLUSION]
     # Under a usual heading, a named heading of the same kind stays a line of context, as before.
-    usual = split_criteria("Exclusion Criteria:\n\n* Prior stroke\n\nAngiographic exclusion criteria:\n\n* Left main disease")
+    usual = split_criteria("Exclusion Criteria:\n\n* Prior stroke\n\n"
+                           "Angiographic exclusion criteria:\n\n* Left main disease")
     assert [(r.kind, r.context) for r in usual.rules] == [
         (Kind.EXCLUSION, None), (Kind.EXCLUSION, "Angiographic exclusion criteria:")]
+
+
+# Dec 3 panel, NCT05390892 (shortened): "active smoking" is one of three risk features a patient
+# needs one of, and ASCVD is defined by one of three diseases; both lists were split into rules.
+RISK_FEATURES = """Inclusion Criteria:
+
+* Type 2 diabetes
+* Secondary prevention cohort:
+
+  * Age 40 to 80 years
+  * Evidence of established atherosclerotic cardiovascular disease (ASCVD), as defined by one or more of the following
+  * Coronary heart disease defined by at least one of the following: prior myocardial infarction, or stenosis;
+  * Cerebrovascular disease defined by at least one of the following: prior ischemic stroke;
+  * Symptomatic peripheral artery disease defined by at least one of the following: an ABI of 0.9 or less.
+* Primary prevention cohort:
+
+  * Age 60-80 years and at least 1 additional high-risk feature:
+  * Cardiovascular risk factors/high-risk features:
+  * Active smoking (combustible tobacco or marijuana)
+  * HbA1c of 8% or more measured within 12 months prior to screening. The most recent value available at the time of screening will be used for screening and to determine eligibility.
+  * Stage 3a CKD, eGFR 45-59 ml/min/1.73m2 measured within 12 months prior to screening. The most recent value available at screening will be used for screening and to determine eligibility.
+* Willingness to be randomly assigned to medication class
+"""
+
+
+def test_alternatives_said_in_other_words_stay_one_rule():
+    rules = split_criteria(RISK_FEATURES).rules
+    assert [(r.group, r.text[:26]) for r in rules] == [
+        (None, "Type 2 diabetes"),
+        (None, "Age 40 to 80 years"),
+        ("any", "Evidence of established at"),
+        ("any", "Age 60-80 years and at lea"),
+        (None, "Willingness to be randomly"),
+    ]
+    assert "(3) Symptomatic peripheral artery disease" in rules[2].text
+    assert all(f"({k}) {w}" in rules[3].text for k, w in ((1, "Active smoking"), (2, "HbA1c"), (3, "Stage 3a")))
+    template = ("Inclusion Criteria:\n\n* A female participant is eligible to participate if she is not pregnant, not "
+                "breastfeeding, and at least one of the following conditions applies:\n\n  * Is not a woman of "
+                "childbearing potential (WOCBP)\n  * Is a WOCBP and using a highly effective contraceptive method\n")
+    assert [r.group for r in split_criteria(template).rules] == ["any"]
+
+
+def test_lists_that_need_every_item_or_several_are_not_alternatives():
+    for intro in ("Must not have any of the following:",
+                  "Patient presenting with at least one thyroid nodule with no signs of malignancy:",
+                  "At least 5 of the following symptoms, with at least one of the main symptoms:",
+                  "Patients must meet at least 1 of the above inclusion criteria and the following:"):
+        text = f"Inclusion Criteria:\n\n* {intro}\n  * Benign cytology on biopsy\n  * Normal serum calcitonin\n"
+        assert [r.group for r in split_criteria(text).rules] == [None, None], intro

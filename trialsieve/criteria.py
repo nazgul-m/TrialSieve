@@ -13,8 +13,9 @@ Choices that matter for missed patients:
   ("Participants are excluded from the study if any of the following criteria apply:").
   Otherwise a trial's exclusions would be judged as inclusions.
 - an inclusion line that lists alternatives ("one of the following:",
-  "either:") stays ONE rule with its sub-items. Splitting it would make the
-  patient fail every alternative they do not have.
+  "either:", "at least 1 additional high-risk feature:", "as defined by one or
+  more of the following") stays ONE rule with its sub-items. Splitting it would
+  make the patient fail every alternative they do not have.
 - an exclusion line with sub-items ("any of the following:") is split: each
   sub-item excludes on its own.
 - a header line ("Adequate organ function:") is kept as context for the
@@ -129,6 +130,41 @@ _ANY_RE = re.compile(
     r"|\bone\s+of\s*:",
     re.I,
 )
+# Other ways to say it (Dec 3 panel, NCT05390892: "Age 60-80 years and at least 1 additional
+# high-risk feature:" was split into required rules): "one of the three following", "at least 1
+# criterion", and "at least one <kind of thing>:" or "one or more <kind of thing>:" on a line that
+# ends with a colon. These count only when the line does not ask for several options (see
+# `_SEVERAL_RE`) or point at the list above.
+_ANY_MORE_RE = re.compile(
+    r"\b(?:one|any|either|at\s+least\s+(?:one|1)|1)\s+(?:or\s+more\s+)?(?:of\s+)?(?:the\s+)?"
+    r"(?:(?:two|three|four|five|2|3|4|5)\s+)?(?:following|below|these|criteria|criterion)\b",
+    re.I,
+)
+_ANY_NOUN_RE = re.compile(
+    r"\b(?:at\s+least\s+(?:one|1)|a\s+minimum\s+of\s+(?:one|1)|one\s+or\s+more)\s+(?:of\s+(?:the\s+)?)?"
+    r"(?:(?!(?:with|without|no|not|for|in|on|at|by|from|that|which|who|whose|than|to)\b)[\w()/-]+\s+){0,4}?"
+    r"(?:features?|factors?|criteri(?:on|a)|conditions?|characteristics?|signs?|symptoms?|findings?|"
+    r"indicators?|items?)\b[^:]*:\s*$",
+    re.I,
+)
+# Lines that need more than one option ("At least 5 of the following symptoms ..., with at least
+# one of the main symptoms:", "in three of the four following categories", "at least one
+# criterion from each list") or that point elsewhere ("at least 1 of the above ... and the
+# following:").
+_SEVERAL_RE = re.compile(
+    r"\b(?:at\s+least|a\s+minimum\s+of|any)\s+(?:two|three|four|five|six|seven|eight|nine|ten|[2-9]|\d\d)\b"
+    r"|\bmore\s+than\s+(?:one|1)\b|\b(?:two|2)\s+or\s+more\b"
+    r"|\b(?:two|three|four|five|six|[2-6])\s+of\s+(?:the|these)\b"
+    r"|\b(?:from|in)\s+each\b|\babove\b|\band\s+the\s+following\b",
+    re.I,
+)
+# An alternatives line whose options follow it without a colon: "as defined by one or more of
+# the following".
+_ANY_END_RE = re.compile(
+    r"\b(?:one|any|either|at\s+least\s+(?:one|1)|1)\s+(?:or\s+more\s+)?(?:of\s+)?(?:the\s+)?"
+    r"(?:(?:two|three|four|five|2|3|4|5)\s+)?(?:following|below)(?:\s+[\w()/-]+){0,3}\s*[.;]?\s*$",
+    re.I,
+)
 # A header that only introduces the list ("must meet all of the following").
 _PREAMBLE_RE = re.compile(
     r"following\s+(?:inclusion\s+|exclusion\s+|eligibility\s+)?criteria"
@@ -213,6 +249,7 @@ class _Item:
     section: int = 0  # index of the section this item belongs to
     context: str | None = None  # section qualifier, e.g. "(Part B)"
     children: list["_Item"] = field(default_factory=list)
+    alternatives: bool = False  # took its options with a title line (`_subtitle`)
 
 
 _DASH_ITEM_RE = re.compile(r"^([ \t]*)(-{2,3})(?=[A-Za-z(<>])", re.M)
@@ -409,14 +446,27 @@ def _ends_with_colon(text: str) -> bool:
 
 
 _ALL_OF_RE = re.compile(r"\ball\s+(?:of\s+)?the\s+following\b", re.I)
-# "must not have any of the following" means none of them, not "one is enough"
-_NEG_ANY_RE = re.compile(r"\b(?:not|no|none|without|free\s+of)\b[^:]{0,40}\b(?:any|either|one)\b", re.I)
+# "must not have any of the following" means none of them, not "one is enough". A "not" in an
+# earlier clause does not count: "... if she is not pregnant, not breastfeeding, and at least one
+# of the following conditions applies:" lists alternatives.
+_NEG_ANY_RE = re.compile(
+    r"\b(?:not|no|none|without|free\s+of)\b(?:(?!,\s*(?:and|or)\b)[^:]){0,40}?\b(?:any|either|one)\b", re.I)
+_NEG_ANY_BEFORE_DEC3_RE = re.compile(r"\b(?:not|no|none|without|free\s+of)\b[^:]{0,40}\b(?:any|either|one)\b", re.I)
 
 
-def _header_type(text: str, kind: Kind) -> str:
-    """"any" (alternatives), "preamble", "header" (context) or "criterion"."""
-    if (kind == Kind.INCLUSION and _ANY_RE.search(text) and not _ALL_OF_RE.search(text)
-            and not _NEG_ANY_RE.search(text)):
+def _header_type(text: str, kind: Kind, wider: bool = True) -> str:
+    """"any" (alternatives), "preamble", "header" (context) or "criterion".
+
+    `wider=False` reads alternatives as before Dec 3 (`_ANY_RE` only). A line with no options
+    under it is read that way, so the wider wording never turns a lone title into a rule.
+    """
+    if wider:
+        alternatives = _ANY_RE.search(text) or (
+            (_ANY_MORE_RE.search(text) or _ANY_NOUN_RE.search(text)) and not _SEVERAL_RE.search(text))
+        negated = _NEG_ANY_RE.search(text)
+    else:
+        alternatives, negated = _ANY_RE.search(text), _NEG_ANY_BEFORE_DEC3_RE.search(text)
+    if kind == Kind.INCLUSION and alternatives and not _ALL_OF_RE.search(text) and not negated:
         return "any"
     if _PREAMBLE_RE.search(text):
         return "preamble"
@@ -425,8 +475,42 @@ def _header_type(text: str, kind: Kind) -> str:
     return "criterion"
 
 
-def _looks_like_subitem(text: str) -> bool:
-    return len(text) <= 100 and not _NEW_CRITERION_RE.match(text.strip())
+def _looks_like_subitem(text: str, limit: int = 100) -> bool:
+    return len(text) <= limit and not _NEW_CRITERION_RE.match(text.strip())
+
+
+def _opens_list(it: _Item) -> bool:
+    """A line whose items follow it: it ends with a colon, or it is an inclusion line of
+    alternatives that ends with "the following" (no colon)."""
+    if _ends_with_colon(it.text):
+        return True
+    return (bool(_ANY_END_RE.search(it.text)) and not _SEVERAL_RE.search(it.text)
+            and _header_type(it.text, it.kind) == "any")
+
+
+_PLAIN_TITLE_WORDS = frozenset(
+    "following including defined with from that this have must should will least more participants "
+    "patients subjects criteria criterion list below these those each both either".split())
+
+
+def _title_words(text: str) -> set[str]:
+    words = (w.rstrip("s") for w in re.findall(r"[a-z]+", text.lower()) if len(w) >= 4)
+    return {w for w in words if w not in _PLAIN_TITLE_WORDS}
+
+
+def _subtitle(items: list[_Item], i: int) -> bool:
+    """items[i + 1] is a short title line between an alternatives line and its options, naming
+    the same thing: "Age 60-80 years and at least 1 additional high-risk feature:" then
+    "Cardiovascular risk factors/high-risk features:" then the features. A title that names
+    something else ("Primary Arm:", a group whose rules all apply) is not taken."""
+    if i + 2 >= len(items):
+        return False
+    head, sub, after = items[i], items[i + 1], items[i + 2]
+    return (sub.section == head.section and sub.level == head.level and after.level == head.level
+            and after.section == head.section and sub.bulleted == after.bulleted and len(sub.text) <= 80
+            and _ends_with_colon(sub.text) and not _ends_with_colon(after.text)
+            and _header_type(sub.text, sub.kind) == "header"
+            and bool(_title_words(head.text) & _title_words(sub.text)))
 
 
 def _capture_headers(items: list[_Item]) -> None:
@@ -437,18 +521,25 @@ def _capture_headers(items: list[_Item]) -> None:
     """
     n = len(items)
     i = 0
+    drop: set[int] = set()
     while i < n:
         head = items[i]
         nxt = items[i + 1] if i + 1 < n else None
-        if not (_ends_with_colon(head.text) and nxt and nxt.section == head.section and nxt.level <= head.level):
+        if not (nxt and nxt.section == head.section and nxt.level <= head.level and _opens_list(head)):
             i += 1
             continue
         htype = _header_type(head.text, head.kind)
         preamble = htype == "preamble"
         alternatives = htype == "any"
-        first = items[i + 1]
+        j, own_text = i + 1, head.text
+        if alternatives and _subtitle(items, i):
+            head.text = f"{head.text} {items[i + 1].text}"
+            drop.add(i + 1)
+            j = i + 2
+        first = items[j]
+        # Options can be long in a nested list (they end with the list): "Stage 3a CKD, eGFR ..."
+        limit = 400 if head.level > 0 and first.bulleted else 100
         taken = 0
-        j = i + 1
         while j < n:
             it = items[j]
             if it.section != head.section or it.level < head.level:
@@ -464,14 +555,20 @@ def _capture_headers(items: list[_Item]) -> None:
             if taken and not preamble:
                 prev = items[j - 1].text
                 if alternatives:
-                    if taken >= 2 and not _CONNECTOR_END_RE.search(prev) and not _looks_like_subitem(it.text):
+                    if (taken >= 2 and not _CONNECTOR_END_RE.search(prev)
+                            and not _looks_like_subitem(it.text, limit)):
                         break
                 elif not _looks_like_subitem(it.text):
                     break
             it.level += 1
             taken += 1
             j += 1
+        if not taken:  # nothing followed after all: leave the title line as it was
+            head.text = own_text
+            drop.discard(i + 1)
+        head.alternatives = bool(taken) and i + 1 in drop
         i = j if taken else i + 1
+    items[:] = [it for k, it in enumerate(items) if k not in drop]
 
 
 def _tree(items: list[_Item]) -> list[_Item]:
@@ -503,7 +600,7 @@ def _join_ctx(ctx: str | None, text: str) -> str:
 
 def _emit(node: _Item, ctx: str | None, out: list[tuple[Kind, str, str | None, str | None]]) -> int:
     """Append (kind, text, context, group) tuples; return merged-group count."""
-    htype = _header_type(node.text, node.kind)
+    htype = "any" if node.alternatives else _header_type(node.text, node.kind, wider=bool(node.children))
     if not node.children:
         if htype in ("header", "preamble") and len(node.text) <= 80:
             return 0  # a bare heading such as "PATIENT CHARACTERISTICS:" is not a rule
