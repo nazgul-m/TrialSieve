@@ -287,14 +287,16 @@ class BatchAPI:
     def get(self, name: str) -> dict:
         return json.loads(self._call("GET", f"{self.base}/{name}", timeout=300)[1])
 
-    def find(self, display_name: str, pages: int = 5) -> dict | None:
-        """The newest job with this display name that has not failed, if Google lists one."""
+    def find(self, display_name: str, skip: set | frozenset = frozenset(), pages: int = 5) -> dict | None:
+        """The newest job with this display name that has not failed and is not in `skip`, if
+        Google lists one."""
         token, found = "", []
         for _ in range(pages):
             url = f"{self.base}/batches?pageSize=100" + (f"&pageToken={token}" if token else "")
             data = json.loads(self._call("GET", url)[1])
             found += [op for op in data.get("operations") or []
                       if (op.get("metadata") or {}).get("displayName") == display_name
+                      and op.get("name") not in skip
                       and job_state(op) not in ("FAILED", "CANCELLED", "EXPIRED")]
             token = data.get("nextPageToken") or ""
             if not token:
@@ -641,12 +643,14 @@ class BatchRun:
         display = f"trialsieve-{self.tag or 'eval'}-{len(keys)}req-{digest}"
         meta = {p.key: [p.step, p.prompt_version, p.patient_id] for p in group}
         api = self.api
-        try:  # the same requests sent before, by a run that stopped before saving the job's name
-            op = api.find(display)
+        # The same requests sent before, by a run that stopped before saving the job's name. A
+        # job already written is skipped: these requests are back because its answers failed
+        # or are not kept in the cache, so they are asked again.
+        collected = {j.name for j in load_jobs(self.state_dir) if j.status == "collected"}
+        try:
+            op = api.find(display, skip=collected)
         except BatchError:
             op = None
-        if op is not None and op.get("name") in {j.name for j in load_jobs(self.state_dir)}:
-            op = None  # a job already written (answers the cache does not keep, or failures): ask again
         found = op is not None
         if found:
             source, size = "found", 0

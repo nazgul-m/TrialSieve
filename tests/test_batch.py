@@ -386,3 +386,21 @@ def test_a_job_google_made_despite_an_error_is_not_sent_twice():
     api = batch.BatchAPI("test-key", transport=transport, sleep=lambda s: None)
     op, _, _ = api.create(MODEL, "trialsieve-once", [("k1", {"contents": []})])
     assert op["name"] == "batches/job1" and len(google.creates) == 1
+
+
+def test_a_job_whose_name_was_never_saved_is_found_by_its_display_name(env, make_split, monkeypatch):
+    d = make_split(env / "split", prefix="trec-2021")
+    google = use(monkeypatch, FakeGoogle())
+    real_save = batch.Job.save
+
+    def killed(self, state_dir):  # the run dies right after Google made the job
+        monkeypatch.setattr(batch.Job, "save", real_save)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(batch.Job, "save", killed)
+    with pytest.raises(KeyboardInterrupt):
+        evaluate(d, env / "r", "--batch", "--max-usd", "1")
+    assert len(google.creates) == 1 and not (env / "batch_jobs").exists()
+    m = evaluate(d, env / "r", "--batch", "--max-usd", "1")
+    assert len(google.creates) == 2  # round 1 found at Google by its display name; round 2 sent once
+    assert m["cost_and_time"]["batch"]["answered"] == 9 and m["cost_and_time"]["budget"]["real_calls"] == 0
