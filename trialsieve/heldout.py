@@ -64,9 +64,9 @@ def _append(entry: dict, ledger: Path) -> None:
         f.flush()
 
 
-def start_run(command: str, reason: str | None, rerun_reason: str | None, ledger: Path | None = None,
-              data: dict | None = None) -> dict:
-    """Check the rules and record the run before any test label is read. Raises HeldOutRefused."""
+def check_run(reason: str | None, rerun_reason: str | None, ledger: Path | None = None) -> list[dict]:
+    """The rules for a held-out run, checked without recording anything (`evaluate --batch`
+    checks them before it spends anything). Raises HeldOutRefused; returns the earlier runs."""
     ledger = Path(ledger or LEDGER)
     if not reason or len(reason.strip()) < MIN_REASON:
         raise HeldOutRefused(
@@ -80,6 +80,14 @@ def start_run(command: str, reason: str | None, rerun_reason: str | None, ledger
                 f"The held-out test already ran {len(earlier)} time(s); last on {last.get('time_et')} "
                 f"at commit {str(last.get('commit'))[:10]} ({last.get('reason')!r}). A second run needs "
                 f"--rerun-reason \"...\" saying why (at least {MIN_REASON} characters); it is recorded in {ledger}.")
+    return earlier
+
+
+def start_run(command: str, reason: str | None, rerun_reason: str | None, ledger: Path | None = None,
+              data: dict | None = None) -> dict:
+    """Check the rules and record the run before any test label is read. Raises HeldOutRefused."""
+    ledger = Path(ledger or LEDGER)
+    earlier = check_run(reason, rerun_reason, ledger)
     entry = {
         "event": "started",
         "run_id": uuid.uuid4().hex[:12],

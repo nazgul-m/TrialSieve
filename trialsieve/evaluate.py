@@ -26,6 +26,13 @@ reproduces the Nov 26 numbers.
 --split dev is TREC 2021 (75 patients). --split test is TREC 2022 (50 patients), held
 out: it needs --held-out-reason, is recorded in results/held_out_ledger.jsonl, and runs
 once (heldout.py).
+
+--batch (with --judge gemini) makes every model call missing from the cache through
+Gemini Batch Mode, at half price, before scoring (batch.py). Its collect passes run this
+same code on every patient with no labels (an empty set of expert labels) and a client
+that only records what it would ask; then the normal run scores from the cache with
+standard calls refused. On --split test only that scoring run is recorded in the ledger,
+and it starts only once every request has an answer.
 """
 from __future__ import annotations
 
@@ -38,10 +45,10 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import ctgov, heldout, trec
+from . import batch, ctgov, heldout, trec
 from .costs import PRICES_PER_MILLION, make_metered_judge, trace_cost
 from .hard_rules import run_hard_rules
-from .judge import MockJudge
+from .judge import TWO_STEP, LLMJudge, MockJudge
 from .metrics import (PairResult, category_shares, mean_with_ci, ndcg_at_k, paired_with_ci, rate_with_ci,
                       screening_metrics)
 from .schema import Effect, Group, Label, effect
@@ -64,6 +71,11 @@ TARGETS = {
     "seconds_per_patient": "under 120 s",
     "dropped_by_hard_rules": "0",
 }
+
+
+# Why the scoring pass of --batch refuses a standard call (what the batch could not answer).
+BATCH_REFUSAL = ("not answered in Batch Mode (it failed twice): run the same command again to send it again, "
+                 "or add --standard-fallback to make it as a standard call")
 
 
 class EvalError(RuntimeError):
@@ -102,6 +114,27 @@ def _api_records(ids: set[str], cache: str, offline: bool) -> dict:
             print(f"warning: ClinicalTrials.gov lookup failed for {len(missing)} trials ({e}); "
                   "using TrialGPT 2.0 records for them", file=sys.stderr)
     return have
+
+
+def _load_trials(ids: set[str], trec_dir: Path, a) -> dict:
+    """The trial as the judge sees it, for every candidate (trec.trial_for). Reads no labels."""
+    snap = trec.load_snapshot_trials(trec_dir)
+    api = _api_records(ids, a.cache, a.offline)
+    no_api = {n for n in ids if n not in api}
+    records = trec.load_trial_records(trec_dir, no_api) if no_api else {}
+    return {n: trec.trial_for(n, snap, api, records) for n in ids}
+
+
+def _collect_pass(collector, wanted: list[str], notes: dict, ranking: dict, keyword: dict, trials: dict, a) -> None:
+    """One collect pass of --batch: the evaluate path on every patient, with an empty set of
+    labels and a client that answers from the cache and records each miss (batch.Collector).
+    Nothing it makes is kept: no results, no cache, no call log, no ledger."""
+    judge = LLMJudge(collector, model=collector.model, prompt_version=a.prompt)
+    split_cache = SplitCache()
+    for pid in wanted:
+        collector.patient_id = pid
+        evaluate_patient(pid, notes[pid], ranking[pid], keyword[pid], {}, trials, judge, a.top, a.rank_cutoff,
+                         a.order, split_cache)
 
 
 def _code_fails(note: str, trial) -> bool:
@@ -204,6 +237,12 @@ def run(a) -> dict:
         raise EvalError("--cache-only applies to --judge gemini")
     if a.cache_only and a.split == "test":
         raise EvalError("--cache-only would leave the one held-out run incomplete: the cache has no test answers")
+    if a.batch and a.judge != "gemini":
+        raise EvalError("--batch applies to --judge gemini")
+    if a.batch and (a.cache_only or a.no_cache):
+        raise EvalError("--batch answers through the model cache: leave out --cache-only and --no-cache")
+    if a.standard_fallback and not a.batch:
+        raise EvalError("--standard-fallback goes with --batch")
     for path, what in ((ranking_path, "ranking"), (keyword_path, "keyword ranking")):
         if not path.exists():
             raise EvalError(f"no {what} file {path}: run `python -m trialsieve trec-rank --year {year}` first")
@@ -215,11 +254,10 @@ def run(a) -> dict:
             print(f"warning: {trec_dir / name} differs from the pinned download (SHA-256)", file=sys.stderr)
 
     metered = None
-    if a.judge == "gemini":  # before the held-out record, so a missing key does not use up the one run
+    judge = MockJudge()
+    if a.judge == "gemini" and not a.batch:  # before the held-out record, so a missing key does not use up the one run
         judge, metered = make_metered_judge(a.prompt, cache_only=a.cache_only, max_usd=a.max_usd,
                                             no_cache=a.no_cache)
-    else:
-        judge = MockJudge()
 
     notes = trec.load_queries(trec_dir)
     ranking = trec.load_ranking(ranking_path)
@@ -236,6 +274,29 @@ def run(a) -> dict:
     if not wanted:
         raise EvalError("no patients to score")
 
+    out = Path(a.out or f"results/evals/{a.split}_{a.judge}_{a.order}_top{a.top}")
+    ids = {n for p in wanted for n in ranking[p]}
+    trials = None
+    batch_report = None
+    if a.batch:  # every request through Batch Mode first; no label is read and the ledger is not touched
+        if a.split == "test":  # a run the ledger would refuse must not spend anything first
+            heldout.check_run(a.held_out_reason, a.rerun_reason)
+        trials = _load_trials(ids, trec_dir, a)
+        batch_report = batch.fill_cache(
+            lambda collector: _collect_pass(collector, wanted, notes, ranking, keyword, trials, a),
+            max_usd=a.max_usd, log_path=out / "batch_calls.jsonl", two_step=a.prompt in TWO_STEP,
+            tag=a.split, command=command, collector_kw={"prompt_version": a.prompt})
+        if batch_report.leftover and not a.standard_fallback:
+            if a.split == "test":
+                raise EvalError(f"{len(batch_report.leftover)} requests still have no answer, so the held-out run "
+                                "did not start and is not recorded. Run the same command again to send them "
+                                "again, or add --standard-fallback to make them as standard calls.")
+            print(f"warning: {len(batch_report.leftover)} requests have no answer after Batch Mode; they count as "
+                  "failed calls and the run will say incomplete", file=sys.stderr)
+        left = None if a.max_usd is None else max(0.0, a.max_usd - batch_report.spent_usd)
+        judge, metered = make_metered_judge(a.prompt, max_usd=left, held=batch_report.held,
+                                            refuse=None if a.standard_fallback else BATCH_REFUSAL)
+
     ledger_entry = None
     if a.split == "test":
         ledger_entry = heldout.start_run(command, a.held_out_reason, a.rerun_reason,
@@ -250,12 +311,8 @@ def run(a) -> dict:
     for p in wanted:
         if set(ranking[p]) != judged[p] or set(keyword[p]) != judged[p]:
             raise EvalError(f"{p}: the ranking files do not hold exactly the judged trials of this patient")
-    ids = {n for p in wanted for n in ranking[p]}
-    snap = trec.load_snapshot_trials(trec_dir)
-    api = _api_records(ids, a.cache, a.offline)
-    no_api = {n for n in ids if n not in api}
-    records = trec.load_trial_records(trec_dir, no_api) if no_api else {}
-    trials = {n: trec.trial_for(n, snap, api, records) for n in ids}
+    if trials is None:
+        trials = _load_trials(ids, trec_dir, a)
 
     split_cache = SplitCache()
     started = time.perf_counter()
@@ -270,8 +327,8 @@ def run(a) -> dict:
                   + (f", spent ${metered.spent:.3f}" if metered else ""), flush=True)
     wall = time.perf_counter() - started
 
-    out = Path(a.out or f"results/evals/{a.split}_{a.judge}_{a.order}_top{a.top}")
-    m = summarize(runs, a, year, trec_dir, ranking_path, keyword_path, files, command, metered, wall)
+    m = summarize(runs, a, year, trec_dir, ranking_path, keyword_path, files, command, metered, wall,
+                  batch_report=batch_report)
     write_outputs(out, runs, m)
     if ledger_entry:
         heldout.finish_run(ledger_entry, str(out), m["headline"])
@@ -280,7 +337,7 @@ def run(a) -> dict:
 
 
 def summarize(runs: list[PatientRun], a, year, trec_dir, ranking_path, keyword_path, files, command, metered,
-              wall) -> dict:
+              wall, batch_report=None) -> dict:
     boot = a.boot
     pairs = [p for r in runs for p in r.pairs]
     patients = [r.patient_id for r in runs]
@@ -350,6 +407,10 @@ def summarize(runs: list[PatientRun], a, year, trec_dir, ranking_path, keyword_p
     }
     if metered:
         cost_time["budget"] = metered.summary()
+    if batch_report is not None:
+        cost_time["batch"] = batch_report.to_dict()
+        cost_time["note"] += (" With --batch, the model calls were made in Gemini Batch Mode (half price) before "
+                              "this pass, which answered from the cache: 'batch' has what they cost.")
     complete = cost_time["failed_calls"] == 0
     r = screening.get("rates", {})
     headline = {
@@ -368,7 +429,7 @@ def summarize(runs: list[PatientRun], a, year, trec_dir, ranking_path, keyword_p
             "data_files": files, "ranking": str(ranking_path), "keyword_ranking": str(keyword_path),
             "judge": a.judge, "prompt": a.prompt if a.judge == "gemini" else None, "top_k": a.top,
             "order": a.order, "rank_cutoff": a.rank_cutoff, "patients": patients, "bootstrap_resamples": boot,
-            "complete": complete,
+            "batch": bool(getattr(a, "batch", False)), "complete": complete,
         },
         "headline": headline,
         "targets": TARGETS,
@@ -491,6 +552,19 @@ def summary_markdown(m: dict) -> str:
          f"Mock judge: every rule is unknown, so only the code rules can exclude and nothing costs money. "
          f"A real judge would make {ct['judge_calls']} calls here."),
         "",
+    ]
+    b = ct.get("batch")
+    if b:
+        lines += [
+            f"Batch Mode, before this pass: {b['answered']:,} answers in {len(b['jobs'])} jobs ({b['failed']} failed "
+            f"requests, {b['unanswered']} left without an answer), spent ${b['spent_usd']:.4f} "
+            f"(${b['standard_price_usd']:.4f} at the standard price; estimate ${b['estimate_usd']:.4f}), "
+            f"{b['wait_minutes']:.0f} minutes of waiting. This pass made "
+            f"{(ct.get('budget') or {}).get('real_calls', 0)} standard calls. Every Batch Mode answer is in "
+            "`batch_calls.jsonl`.",
+            "",
+        ]
+    lines += [
         "## Missed patients: where every expert-eligible pair ends",
         "",
         f"Hard rules first, then the ranker's top {run['rank_cutoff']}, then the {k} trials screened, then the judge."

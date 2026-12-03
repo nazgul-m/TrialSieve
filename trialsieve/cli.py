@@ -497,11 +497,12 @@ def cmd_cost_report(a: argparse.Namespace) -> None:
 def cmd_evaluate(a: argparse.Namespace) -> None:
     """Score the whole pipeline on TREC dev or (once) test; see trialsieve/evaluate.py."""
     from . import evaluate
+    from .batch import BatchError
     from .heldout import HeldOutRefused
 
     try:
         evaluate.run(a)
-    except (evaluate.EvalError, HeldOutRefused, trec.HeldOutError, ModelError) as e:
+    except (evaluate.EvalError, BatchError, HeldOutRefused, trec.HeldOutError, ModelError) as e:
         sys.exit(str(e))
 
 
@@ -609,8 +610,18 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--offline", action="store_true", help="never call ClinicalTrials.gov; use the cache and TrialGPT 2.0")
     s.add_argument("--cache-only", action="store_true",
                    help="gemini: answer only from data/model_cache and never call the API (free; no key needed)")
-    s.add_argument("--max-usd", type=float, help="gemini: stop calling the model once this run has spent this much")
+    s.add_argument("--max-usd", type=float, help="gemini: stop calling the model once this run has spent this "
+                                                  "much; with --batch, no batch is sent whose estimate would pass it")
     s.add_argument("--no-cache", action="store_true", help="gemini: always call the model, even for a seen prompt")
+    s.add_argument("--batch", action="store_true",
+                   help="gemini: make every model call missing from the cache in Gemini Batch Mode (half price; "
+                        "usually minutes, Google's target is 24 hours), then score from the cache with no standard "
+                        "call. "
+                        "Without --max-usd it only prints the estimate. Run the same command again to pick up a "
+                        "job already sent (state in data/batch_jobs/)")
+    s.add_argument("--standard-fallback", action="store_true",
+                   help="with --batch: make requests the batch could not answer (after one retry) as standard "
+                        "calls, within --max-usd")
     s.add_argument("--boot", type=int, default=1000, help="bootstrap resamples for the 95%% intervals")
     s.add_argument("--out", help="results folder (default results/evals/<split>_<judge>_<order>_top<K>)")
     s.add_argument("--held-out-reason", help="--split test only: why the held-out set runs now (recorded)")
