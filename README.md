@@ -48,7 +48,7 @@ cd trialsieve
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt          # the tests' packages, checked by hash
 .venv/bin/python -m pip install -r requirements-ranker.txt   # optional: adds the ranker (torch, about 1 GB)
-.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 162 tests, 171 with the ranker
+.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 163 tests, 172 with the ranker
 ```
 
 The screening code and the app need nothing beyond the standard library. Without the ranker's
