@@ -1,0 +1,2254 @@
+{
+ "patients": "1-20",
+ "patient_ids": [
+  "trec-20211",
+  "trec-20212",
+  "trec-20213",
+  "trec-20214",
+  "trec-20215",
+  "trec-20216",
+  "trec-20217",
+  "trec-20218",
+  "trec-20219",
+  "trec-202110",
+  "trec-202111",
+  "trec-202112",
+  "trec-202113",
+  "trec-202114",
+  "trec-202115",
+  "trec-202116",
+  "trec-202117",
+  "trec-202118",
+  "trec-202119",
+  "trec-202120"
+ ],
+ "baseline": "minilm",
+ "bootstrap_resamples": 1000,
+ "rankers": {
+  "minilm": {
+   "ndcg10": {
+    "value": 0.5896982616929378,
+    "ci95": [
+     0.5043,
+     0.6674
+    ]
+   },
+   "recall20": {
+    "value": 0.08947368421052632,
+    "ci95": [
+     0.0716,
+     0.1127
+    ]
+   },
+   "recall100": {
+    "value": 0.4072368421052632,
+    "ci95": [
+     0.3607,
+     0.461
+    ]
+   },
+   "ndcg10_full": {
+    "value": 0.5720012165422095,
+    "ci95": [
+     0.4866,
+     0.6502
+    ]
+   },
+   "relevant_in_top20": {
+    "value": 15.8,
+    "ci95": [
+     14.45,
+     17.1
+    ]
+   },
+   "eligible_in_top20": {
+    "value": 6.8,
+    "ci95": [
+     5.15,
+     8.4
+    ]
+   }
+  },
+  "bm25_patient": {
+   "ndcg10": {
+    "value": 0.2832599921019539,
+    "ci95": [
+     0.1907,
+     0.3757
+    ],
+    "minus_baseline": {
+     "value": -0.3064382695909839,
+     "ci95": [
+      -0.4096,
+      -0.1936
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 17
+   },
+   "recall20": {
+    "value": 0.04144736842105263,
+    "ci95": [
+     0.0286,
+     0.0536
+    ],
+    "minus_baseline": {
+     "value": -0.04802631578947369,
+     "ci95": [
+      -0.0782,
+      -0.027
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 15
+   },
+   "recall100": {
+    "value": 0.20592105263157895,
+    "ci95": [
+     0.1666,
+     0.2473
+    ],
+    "minus_baseline": {
+     "value": -0.20131578947368423,
+     "ci95": [
+      -0.2667,
+      -0.1382
+     ]
+    },
+    "patients_better": 1,
+    "patients_worse": 18
+   },
+   "ndcg10_full": {
+    "value": 0.27638640037341894,
+    "ci95": [
+     0.182,
+     0.3706
+    ],
+    "minus_baseline": {
+     "value": -0.29561481616879054,
+     "ci95": [
+      -0.3989,
+      -0.1839
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 17
+   },
+   "relevant_in_top20": {
+    "value": 8.1,
+    "ci95": [
+     5.8,
+     10.65
+    ],
+    "minus_baseline": {
+     "value": -7.700000000000001,
+     "ci95": [
+      -9.85,
+      -5.35
+     ]
+    },
+    "patients_better": 2,
+    "patients_worse": 18
+   },
+   "eligible_in_top20": {
+    "value": 3.15,
+    "ci95": [
+     1.8,
+     4.55
+    ],
+    "minus_baseline": {
+     "value": -3.65,
+     "ci95": [
+      -5.1,
+      -2.2
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 15
+   }
+  },
+  "bm25_global": {
+   "ndcg10": {
+    "value": 0.38198695724585946,
+    "ci95": [
+     0.2826,
+     0.4753
+    ],
+    "minus_baseline": {
+     "value": -0.20771130444707836,
+     "ci95": [
+      -0.313,
+      -0.1097
+     ]
+    },
+    "patients_better": 4,
+    "patients_worse": 16
+   },
+   "recall20": {
+    "value": 0.05394736842105263,
+    "ci95": [
+     0.0382,
+     0.0696
+    ],
+    "minus_baseline": {
+     "value": -0.035526315789473684,
+     "ci95": [
+      -0.0632,
+      -0.0154
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 16
+   },
+   "recall100": {
+    "value": 0.27631578947368424,
+    "ci95": [
+     0.2319,
+     0.3223
+    ],
+    "minus_baseline": {
+     "value": -0.13092105263157894,
+     "ci95": [
+      -0.1876,
+      -0.0813
+     ]
+    },
+    "patients_better": 2,
+    "patients_worse": 17
+   },
+   "ndcg10_full": {
+    "value": 0.36851784012653155,
+    "ci95": [
+     0.2752,
+     0.4649
+    ],
+    "minus_baseline": {
+     "value": -0.20348337641567793,
+     "ci95": [
+      -0.3045,
+      -0.1149
+     ]
+    },
+    "patients_better": 2,
+    "patients_worse": 18
+   },
+   "relevant_in_top20": {
+    "value": 11.9,
+    "ci95": [
+     9.45,
+     14.25
+    ],
+    "minus_baseline": {
+     "value": -3.9000000000000004,
+     "ci95": [
+      -5.9,
+      -2.0
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 14
+   },
+   "eligible_in_top20": {
+    "value": 4.1,
+    "ci95": [
+     2.5,
+     5.85
+    ],
+    "minus_baseline": {
+     "value": -2.7,
+     "ci95": [
+      -4.1,
+      -1.3
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 16
+   }
+  },
+  "rrf_bm25g_minilm": {
+   "ndcg10": {
+    "value": 0.5346307874604482,
+    "ci95": [
+     0.4588,
+     0.6145
+    ],
+    "minus_baseline": {
+     "value": -0.05506747423248959,
+     "ci95": [
+      -0.1175,
+      0.008
+     ]
+    },
+    "patients_better": 8,
+    "patients_worse": 11
+   },
+   "recall20": {
+    "value": 0.07302631578947369,
+    "ci95": [
+     0.0572,
+     0.0928
+    ],
+    "minus_baseline": {
+     "value": -0.016447368421052627,
+     "ci95": [
+      -0.0268,
+      -0.0071
+     ]
+    },
+    "patients_better": 2,
+    "patients_worse": 15
+   },
+   "recall100": {
+    "value": 0.35723684210526313,
+    "ci95": [
+     0.32,
+     0.4043
+    ],
+    "minus_baseline": {
+     "value": -0.050000000000000044,
+     "ci95": [
+      -0.0777,
+      -0.0242
+     ]
+    },
+    "patients_better": 4,
+    "patients_worse": 14
+   },
+   "ndcg10_full": {
+    "value": 0.5285384656484184,
+    "ci95": [
+     0.4533,
+     0.6096
+    ],
+    "minus_baseline": {
+     "value": -0.043462750893791036,
+     "ci95": [
+      -0.1013,
+      0.0155
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 10
+   },
+   "relevant_in_top20": {
+    "value": 14.8,
+    "ci95": [
+     13.0,
+     16.6
+    ],
+    "minus_baseline": {
+     "value": -1.0,
+     "ci95": [
+      -1.95,
+      0.05
+     ]
+    },
+    "patients_better": 8,
+    "patients_worse": 11
+   },
+   "eligible_in_top20": {
+    "value": 5.55,
+    "ci95": [
+     4.0,
+     7.05
+    ],
+    "minus_baseline": {
+     "value": -1.25,
+     "ci95": [
+      -1.9,
+      -0.55
+     ]
+    },
+    "patients_better": 2,
+    "patients_worse": 15
+   }
+  },
+  "minilm_tcs": {
+   "ndcg10": {
+    "value": 0.546552991891658,
+    "ci95": [
+     0.457,
+     0.633
+    ],
+    "minus_baseline": {
+     "value": -0.04314526980127986,
+     "ci95": [
+      -0.0958,
+      0.0143
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 13
+   },
+   "recall20": {
+    "value": 0.09473684210526316,
+    "ci95": [
+     0.0769,
+     0.1203
+    ],
+    "minus_baseline": {
+     "value": 0.005263157894736845,
+     "ci95": [
+      -0.0099,
+      0.0191
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 7
+   },
+   "recall100": {
+    "value": 0.4039473684210526,
+    "ci95": [
+     0.3602,
+     0.4508
+    ],
+    "minus_baseline": {
+     "value": -0.0032894736842105643,
+     "ci95": [
+      -0.028,
+      0.0225
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 10
+   },
+   "ndcg10_full": {
+    "value": 0.5373923364426221,
+    "ci95": [
+     0.4493,
+     0.623
+    ],
+    "minus_baseline": {
+     "value": -0.0346088800995874,
+     "ci95": [
+      -0.0851,
+      0.02
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 13
+   },
+   "relevant_in_top20": {
+    "value": 14.25,
+    "ci95": [
+     12.75,
+     15.65
+    ],
+    "minus_baseline": {
+     "value": -1.5500000000000007,
+     "ci95": [
+      -2.4,
+      -0.8
+     ]
+    },
+    "patients_better": 2,
+    "patients_worse": 13
+   },
+   "eligible_in_top20": {
+    "value": 7.2,
+    "ci95": [
+     5.55,
+     8.9
+    ],
+    "minus_baseline": {
+     "value": 0.40000000000000036,
+     "ci95": [
+      -0.75,
+      1.5
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 7
+   }
+  },
+  "minilm_512": {
+   "ndcg10": {
+    "value": 0.5680599345780267,
+    "ci95": [
+     0.4943,
+     0.6392
+    ],
+    "minus_baseline": {
+     "value": -0.021638327114911093,
+     "ci95": [
+      -0.0706,
+      0.0336
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 12
+   },
+   "recall20": {
+    "value": 0.0861842105263158,
+    "ci95": [
+     0.0692,
+     0.1117
+    ],
+    "minus_baseline": {
+     "value": -0.0032894736842105227,
+     "ci95": [
+      -0.0122,
+      0.0076
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 10
+   },
+   "recall100": {
+    "value": 0.38026315789473686,
+    "ci95": [
+     0.3278,
+     0.4392
+    ],
+    "minus_baseline": {
+     "value": -0.026973684210526316,
+     "ci95": [
+      -0.0481,
+      -0.009
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 15
+   },
+   "ndcg10_full": {
+    "value": 0.5523616700757179,
+    "ci95": [
+     0.4753,
+     0.6256
+    ],
+    "minus_baseline": {
+     "value": -0.019639546466491575,
+     "ci95": [
+      -0.0713,
+      0.0401
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 12
+   },
+   "relevant_in_top20": {
+    "value": 15.15,
+    "ci95": [
+     13.35,
+     16.8
+    ],
+    "minus_baseline": {
+     "value": -0.6500000000000004,
+     "ci95": [
+      -1.15,
+      -0.2
+     ]
+    },
+    "patients_better": 1,
+    "patients_worse": 8
+   },
+   "eligible_in_top20": {
+    "value": 6.55,
+    "ci95": [
+     4.95,
+     8.25
+    ],
+    "minus_baseline": {
+     "value": -0.25,
+     "ci95": [
+      -0.95,
+      0.55
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 10
+   }
+  },
+  "minilm_chunkmax": {
+   "ndcg10": {
+    "value": 0.5364166602163588,
+    "ci95": [
+     0.4707,
+     0.5973
+    ],
+    "minus_baseline": {
+     "value": -0.05328160147657901,
+     "ci95": [
+      -0.1252,
+      0.0231
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 15
+   },
+   "recall20": {
+    "value": 0.07302631578947369,
+    "ci95": [
+     0.0575,
+     0.0963
+    ],
+    "minus_baseline": {
+     "value": -0.016447368421052627,
+     "ci95": [
+      -0.0266,
+      -0.005
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 13
+   },
+   "recall100": {
+    "value": 0.3684210526315789,
+    "ci95": [
+     0.3263,
+     0.4174
+    ],
+    "minus_baseline": {
+     "value": -0.03881578947368425,
+     "ci95": [
+      -0.0579,
+      -0.0185
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 14
+   },
+   "ndcg10_full": {
+    "value": 0.5368530799949319,
+    "ci95": [
+     0.4699,
+     0.5965
+    ],
+    "minus_baseline": {
+     "value": -0.03514813654727755,
+     "ci95": [
+      -0.1109,
+      0.0425
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 11
+   },
+   "relevant_in_top20": {
+    "value": 15.25,
+    "ci95": [
+     13.65,
+     16.7
+    ],
+    "minus_baseline": {
+     "value": -0.5500000000000007,
+     "ci95": [
+      -1.3,
+      0.15
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 8
+   },
+   "eligible_in_top20": {
+    "value": 5.55,
+    "ci95": [
+     4.1,
+     7.05
+    ],
+    "minus_baseline": {
+     "value": -1.25,
+     "ci95": [
+      -2.05,
+      -0.35
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 13
+   }
+  },
+  "rrf_minilm_tcs": {
+   "ndcg10": {
+    "value": 0.5880547235469799,
+    "ci95": [
+     0.4989,
+     0.6735
+    ],
+    "minus_baseline": {
+     "value": -0.0016435381459579679,
+     "ci95": [
+      -0.038,
+      0.0347
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 10
+   },
+   "recall20": {
+    "value": 0.09473684210526316,
+    "ci95": [
+     0.0781,
+     0.1172
+    ],
+    "minus_baseline": {
+     "value": 0.005263157894736845,
+     "ci95": [
+      -0.0022,
+      0.0133
+     ]
+    },
+    "patients_better": 8,
+    "patients_worse": 6
+   },
+   "recall100": {
+    "value": 0.40657894736842104,
+    "ci95": [
+     0.3652,
+     0.4535
+    ],
+    "minus_baseline": {
+     "value": -0.0006578947368421351,
+     "ci95": [
+      -0.0167,
+      0.0138
+     ]
+    },
+    "patients_better": 8,
+    "patients_worse": 7
+   },
+   "ndcg10_full": {
+    "value": 0.5705211637397324,
+    "ci95": [
+     0.4817,
+     0.6569
+    ],
+    "minus_baseline": {
+     "value": -0.0014800528024770943,
+     "ci95": [
+      -0.0385,
+      0.0353
+     ]
+    },
+    "patients_better": 8,
+    "patients_worse": 12
+   },
+   "relevant_in_top20": {
+    "value": 14.9,
+    "ci95": [
+     13.3,
+     16.35
+    ],
+    "minus_baseline": {
+     "value": -0.9000000000000004,
+     "ci95": [
+      -1.75,
+      -0.2
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 8
+   },
+   "eligible_in_top20": {
+    "value": 7.2,
+    "ci95": [
+     5.65,
+     8.75
+    ],
+    "minus_baseline": {
+     "value": 0.40000000000000036,
+     "ci95": [
+      -0.15,
+      1.0
+     ]
+    },
+    "patients_better": 8,
+    "patients_worse": 6
+   }
+  },
+  "minilm_l12": {
+   "ndcg10": {
+    "value": 0.5933808587388609,
+    "ci95": [
+     0.529,
+     0.6581
+    ],
+    "minus_baseline": {
+     "value": 0.0036825970459231083,
+     "ci95": [
+      -0.0765,
+      0.0807
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 10
+   },
+   "recall20": {
+    "value": 0.09144736842105264,
+    "ci95": [
+     0.0765,
+     0.1119
+    ],
+    "minus_baseline": {
+     "value": 0.001973684210526322,
+     "ci95": [
+      -0.0131,
+      0.0145
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 8
+   },
+   "recall100": {
+    "value": 0.4151315789473684,
+    "ci95": [
+     0.3747,
+     0.4654
+    ],
+    "minus_baseline": {
+     "value": 0.007894736842105232,
+     "ci95": [
+      -0.0052,
+      0.0214
+     ]
+    },
+    "patients_better": 12,
+    "patients_worse": 5
+   },
+   "ndcg10_full": {
+    "value": 0.5713555774725949,
+    "ci95": [
+     0.505,
+     0.6331
+    ],
+    "minus_baseline": {
+     "value": -0.0006456390696145675,
+     "ci95": [
+      -0.079,
+      0.0768
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 10
+   },
+   "relevant_in_top20": {
+    "value": 15.6,
+    "ci95": [
+     14.0,
+     17.1
+    ],
+    "minus_baseline": {
+     "value": -0.20000000000000107,
+     "ci95": [
+      -1.15,
+      0.75
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 10
+   },
+   "eligible_in_top20": {
+    "value": 6.95,
+    "ci95": [
+     5.1,
+     8.75
+    ],
+    "minus_baseline": {
+     "value": 0.15000000000000036,
+     "ci95": [
+      -0.85,
+      1.2
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 8
+   }
+  },
+  "mpnet": {
+   "ndcg10": {
+    "value": 0.6050147140754664,
+    "ci95": [
+     0.5328,
+     0.675
+    ],
+    "minus_baseline": {
+     "value": 0.015316452382528545,
+     "ci95": [
+      -0.0446,
+      0.0859
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 9
+   },
+   "recall20": {
+    "value": 0.1006578947368421,
+    "ci95": [
+     0.0794,
+     0.1308
+    ],
+    "minus_baseline": {
+     "value": 0.011184210526315783,
+     "ci95": [
+      -0.0028,
+      0.0272
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 6
+   },
+   "recall100": {
+    "value": 0.42697368421052634,
+    "ci95": [
+     0.3823,
+     0.4845
+    ],
+    "minus_baseline": {
+     "value": 0.019736842105263164,
+     "ci95": [
+      -0.0141,
+      0.0543
+     ]
+    },
+    "patients_better": 13,
+    "patients_worse": 5
+   },
+   "ndcg10_full": {
+    "value": 0.5930281459977033,
+    "ci95": [
+     0.5171,
+     0.6681
+    ],
+    "minus_baseline": {
+     "value": 0.02102692945549378,
+     "ci95": [
+      -0.0414,
+      0.0934
+     ]
+    },
+    "patients_better": 12,
+    "patients_worse": 8
+   },
+   "relevant_in_top20": {
+    "value": 15.95,
+    "ci95": [
+     14.55,
+     17.15
+    ],
+    "minus_baseline": {
+     "value": 0.14999999999999858,
+     "ci95": [
+      -0.8,
+      1.1
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 8
+   },
+   "eligible_in_top20": {
+    "value": 7.65,
+    "ci95": [
+     5.85,
+     9.4
+    ],
+    "minus_baseline": {
+     "value": 0.8500000000000005,
+     "ci95": [
+      -0.2,
+      1.95
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 6
+   }
+  },
+  "minilm_mpnet50": {
+   "ndcg10": {
+    "value": 0.5856711305939233,
+    "ci95": [
+     0.5186,
+     0.6521
+    ],
+    "minus_baseline": {
+     "value": -0.004027131099014536,
+     "ci95": [
+      -0.0547,
+      0.046
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 8
+   },
+   "recall20": {
+    "value": 0.09276315789473684,
+    "ci95": [
+     0.0727,
+     0.1202
+    ],
+    "minus_baseline": {
+     "value": 0.0032894736842105227,
+     "ci95": [
+      -0.0063,
+      0.0155
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 7
+   },
+   "recall100": {
+    "value": 0.4072368421052632,
+    "ci95": [
+     0.3607,
+     0.461
+    ],
+    "minus_baseline": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "patients_better": 0,
+    "patients_worse": 0
+   },
+   "ndcg10_full": {
+    "value": 0.5856711305939233,
+    "ci95": [
+     0.5186,
+     0.6521
+    ],
+    "minus_baseline": {
+     "value": 0.013669914051713805,
+     "ci95": [
+      -0.0376,
+      0.0616
+     ]
+    },
+    "patients_better": 12,
+    "patients_worse": 7
+   },
+   "relevant_in_top20": {
+    "value": 15.9,
+    "ci95": [
+     14.5,
+     17.25
+    ],
+    "minus_baseline": {
+     "value": 0.09999999999999964,
+     "ci95": [
+      -0.65,
+      0.95
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 11
+   },
+   "eligible_in_top20": {
+    "value": 7.05,
+    "ci95": [
+     5.45,
+     8.65
+    ],
+    "minus_baseline": {
+     "value": 0.25,
+     "ci95": [
+      -0.55,
+      1.05
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 7
+   }
+  },
+  "minilm_mpnet100": {
+   "ndcg10": {
+    "value": 0.5962347830320842,
+    "ci95": [
+     0.5267,
+     0.6647
+    ],
+    "minus_baseline": {
+     "value": 0.006536521339146395,
+     "ci95": [
+      -0.0545,
+      0.0719
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 8
+   },
+   "recall20": {
+    "value": 0.09671052631578947,
+    "ci95": [
+     0.0756,
+     0.1259
+    ],
+    "minus_baseline": {
+     "value": 0.007236842105263153,
+     "ci95": [
+      -0.0054,
+      0.0218
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 6
+   },
+   "recall100": {
+    "value": 0.4072368421052632,
+    "ci95": [
+     0.3607,
+     0.461
+    ],
+    "minus_baseline": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "patients_better": 0,
+    "patients_worse": 0
+   },
+   "ndcg10_full": {
+    "value": 0.5962347830320842,
+    "ci95": [
+     0.5267,
+     0.6647
+    ],
+    "minus_baseline": {
+     "value": 0.024233566489874736,
+     "ci95": [
+      -0.0354,
+      0.088
+     ]
+    },
+    "patients_better": 12,
+    "patients_worse": 7
+   },
+   "relevant_in_top20": {
+    "value": 15.9,
+    "ci95": [
+     14.4,
+     17.25
+    ],
+    "minus_baseline": {
+     "value": 0.09999999999999964,
+     "ci95": [
+      -0.9,
+      1.05
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 9
+   },
+   "eligible_in_top20": {
+    "value": 7.35,
+    "ci95": [
+     5.7,
+     9.0
+    ],
+    "minus_baseline": {
+     "value": 0.5499999999999998,
+     "ci95": [
+      -0.4,
+      1.5
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 6
+   }
+  },
+  "multiqa_minilm": {
+   "ndcg10": {
+    "value": 0.5234100761231261,
+    "ci95": [
+     0.4334,
+     0.6241
+    ],
+    "minus_baseline": {
+     "value": -0.06628818556981175,
+     "ci95": [
+      -0.1695,
+      0.0305
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 11
+   },
+   "recall20": {
+    "value": 0.08486842105263158,
+    "ci95": [
+     0.0702,
+     0.102
+    ],
+    "minus_baseline": {
+     "value": -0.004605263157894737,
+     "ci95": [
+      -0.0292,
+      0.0133
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 8
+   },
+   "recall100": {
+    "value": 0.34342105263157896,
+    "ci95": [
+     0.3006,
+     0.3911
+    ],
+    "minus_baseline": {
+     "value": -0.06381578947368421,
+     "ci95": [
+      -0.0982,
+      -0.0337
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 15
+   },
+   "ndcg10_full": {
+    "value": 0.5111316928578904,
+    "ci95": [
+     0.4213,
+     0.6106
+    ],
+    "minus_baseline": {
+     "value": -0.06086952368431908,
+     "ci95": [
+      -0.1685,
+      0.0369
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 11
+   },
+   "relevant_in_top20": {
+    "value": 13.7,
+    "ci95": [
+     11.35,
+     15.85
+    ],
+    "minus_baseline": {
+     "value": -2.1000000000000014,
+     "ci95": [
+      -3.9,
+      -0.5
+     ]
+    },
+    "patients_better": 4,
+    "patients_worse": 12
+   },
+   "eligible_in_top20": {
+    "value": 6.45,
+    "ci95": [
+     4.55,
+     8.3
+    ],
+    "minus_baseline": {
+     "value": -0.34999999999999964,
+     "ci95": [
+      -1.95,
+      1.05
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 8
+   }
+  },
+  "bge_small": {
+   "ndcg10": {
+    "value": 0.5153578870483964,
+    "ci95": [
+     0.445,
+     0.5872
+    ],
+    "minus_baseline": {
+     "value": -0.07434037464454146,
+     "ci95": [
+      -0.1698,
+      0.0158
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 13
+   },
+   "recall20": {
+    "value": 0.07763157894736843,
+    "ci95": [
+     0.0665,
+     0.09
+    ],
+    "minus_baseline": {
+     "value": -0.01184210526315789,
+     "ci95": [
+      -0.0304,
+      0.0025
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 11
+   },
+   "recall100": {
+    "value": 0.3894736842105263,
+    "ci95": [
+     0.3446,
+     0.437
+    ],
+    "minus_baseline": {
+     "value": -0.01776315789473687,
+     "ci95": [
+      -0.045,
+      0.0062
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 11
+   },
+   "ndcg10_full": {
+    "value": 0.5097314678344398,
+    "ci95": [
+     0.4359,
+     0.5842
+    ],
+    "minus_baseline": {
+     "value": -0.06226974870776969,
+     "ci95": [
+      -0.1571,
+      0.0292
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 13
+   },
+   "relevant_in_top20": {
+    "value": 14.15,
+    "ci95": [
+     12.25,
+     15.8
+    ],
+    "minus_baseline": {
+     "value": -1.6500000000000004,
+     "ci95": [
+      -2.85,
+      -0.5
+     ]
+    },
+    "patients_better": 2,
+    "patients_worse": 12
+   },
+   "eligible_in_top20": {
+    "value": 5.9,
+    "ci95": [
+     4.5,
+     7.45
+    ],
+    "minus_baseline": {
+     "value": -0.8999999999999995,
+     "ci95": [
+      -2.05,
+      0.2
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 11
+   }
+  },
+  "bge_base": {
+   "ndcg10": {
+    "value": 0.5325474889347676,
+    "ci95": [
+     0.4623,
+     0.6043
+    ],
+    "minus_baseline": {
+     "value": -0.057150772758170265,
+     "ci95": [
+      -0.1257,
+      0.0089
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 11
+   },
+   "recall20": {
+    "value": 0.08421052631578947,
+    "ci95": [
+     0.0678,
+     0.102
+    ],
+    "minus_baseline": {
+     "value": -0.005263157894736845,
+     "ci95": [
+      -0.0236,
+      0.01
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 10
+   },
+   "recall100": {
+    "value": 0.3828947368421053,
+    "ci95": [
+     0.3409,
+     0.4362
+    ],
+    "minus_baseline": {
+     "value": -0.024342105263157887,
+     "ci95": [
+      -0.0535,
+      0.0087
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 10
+   },
+   "ndcg10_full": {
+    "value": 0.5220439588089114,
+    "ci95": [
+     0.4567,
+     0.5837
+    ],
+    "minus_baseline": {
+     "value": -0.049957257733298066,
+     "ci95": [
+      -0.1177,
+      0.0163
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 11
+   },
+   "relevant_in_top20": {
+    "value": 14.8,
+    "ci95": [
+     13.4,
+     16.15
+    ],
+    "minus_baseline": {
+     "value": -1.0,
+     "ci95": [
+      -2.05,
+      0.05
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 12
+   },
+   "eligible_in_top20": {
+    "value": 6.4,
+    "ci95": [
+     4.6,
+     8.15
+    ],
+    "minus_baseline": {
+     "value": -0.39999999999999947,
+     "ci95": [
+      -1.65,
+      0.8
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 10
+   }
+  },
+  "medcpt": {
+   "ndcg10": {
+    "value": 0.45730769988569947,
+    "ci95": [
+     0.3599,
+     0.5603
+    ],
+    "minus_baseline": {
+     "value": -0.13239056180723835,
+     "ci95": [
+      -0.2209,
+      -0.0445
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 14
+   },
+   "recall20": {
+    "value": 0.07236842105263158,
+    "ci95": [
+     0.056,
+     0.0884
+    ],
+    "minus_baseline": {
+     "value": -0.017105263157894735,
+     "ci95": [
+      -0.0394,
+      -0.0028
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 11
+   },
+   "recall100": {
+    "value": 0.3506578947368421,
+    "ci95": [
+     0.3134,
+     0.3896
+    ],
+    "minus_baseline": {
+     "value": -0.05657894736842106,
+     "ci95": [
+      -0.0944,
+      -0.0225
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 13
+   },
+   "ndcg10_full": {
+    "value": 0.44066639705480154,
+    "ci95": [
+     0.3509,
+     0.5426
+    ],
+    "minus_baseline": {
+     "value": -0.13133481948740794,
+     "ci95": [
+      -0.2236,
+      -0.0447
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 14
+   },
+   "relevant_in_top20": {
+    "value": 13.0,
+    "ci95": [
+     10.8,
+     14.9
+    ],
+    "minus_baseline": {
+     "value": -2.8000000000000007,
+     "ci95": [
+      -4.5,
+      -1.4
+     ]
+    },
+    "patients_better": 2,
+    "patients_worse": 15
+   },
+   "eligible_in_top20": {
+    "value": 5.5,
+    "ci95": [
+     3.7,
+     7.4
+    ],
+    "minus_baseline": {
+     "value": -1.2999999999999998,
+     "ci95": [
+      -2.45,
+      -0.25
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 11
+   }
+  },
+  "rrf_minilm_medcpt": {
+   "ndcg10": {
+    "value": 0.5558526633427334,
+    "ci95": [
+     0.4732,
+     0.6457
+    ],
+    "minus_baseline": {
+     "value": -0.0338455983502044,
+     "ci95": [
+      -0.1131,
+      0.0419
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 10
+   },
+   "recall20": {
+    "value": 0.07894736842105263,
+    "ci95": [
+     0.0644,
+     0.0965
+    ],
+    "minus_baseline": {
+     "value": -0.01052631578947369,
+     "ci95": [
+      -0.0254,
+      0.0
+     ]
+    },
+    "patients_better": 4,
+    "patients_worse": 10
+   },
+   "recall100": {
+    "value": 0.3881578947368421,
+    "ci95": [
+     0.3412,
+     0.4389
+    ],
+    "minus_baseline": {
+     "value": -0.019078947368421084,
+     "ci95": [
+      -0.0359,
+      -0.0047
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 13
+   },
+   "ndcg10_full": {
+    "value": 0.559045231079038,
+    "ci95": [
+     0.4697,
+     0.6536
+    ],
+    "minus_baseline": {
+     "value": -0.012955985463171449,
+     "ci95": [
+      -0.0964,
+      0.0638
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 8
+   },
+   "relevant_in_top20": {
+    "value": 14.85,
+    "ci95": [
+     13.25,
+     16.45
+    ],
+    "minus_baseline": {
+     "value": -0.9500000000000011,
+     "ci95": [
+      -1.95,
+      -0.05
+     ]
+    },
+    "patients_better": 4,
+    "patients_worse": 10
+   },
+   "eligible_in_top20": {
+    "value": 6.0,
+    "ci95": [
+     4.45,
+     7.65
+    ],
+    "minus_baseline": {
+     "value": -0.7999999999999998,
+     "ci95": [
+      -1.7,
+      0.0
+     ]
+    },
+    "patients_better": 4,
+    "patients_worse": 10
+   }
+  },
+  "medcpt_ce_all": {
+   "ndcg10": {
+    "value": 0.5706150614834783,
+    "ci95": [
+     0.4832,
+     0.6568
+    ],
+    "minus_baseline": {
+     "value": -0.019083200209459528,
+     "ci95": [
+      -0.0956,
+      0.0569
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 10
+   },
+   "recall20": {
+    "value": 0.09078947368421053,
+    "ci95": [
+     0.0705,
+     0.1171
+    ],
+    "minus_baseline": {
+     "value": 0.0013157894736842146,
+     "ci95": [
+      -0.0144,
+      0.0165
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 7
+   },
+   "recall100": {
+    "value": 0.4105263157894737,
+    "ci95": [
+     0.3503,
+     0.4824
+    ],
+    "minus_baseline": {
+     "value": 0.003289473684210509,
+     "ci95": [
+      -0.0353,
+      0.0432
+     ]
+    },
+    "patients_better": 8,
+    "patients_worse": 8
+   },
+   "ndcg10_full": {
+    "value": 0.5713102718959184,
+    "ci95": [
+     0.4867,
+     0.6587
+    ],
+    "minus_baseline": {
+     "value": -0.0006909446462910473,
+     "ci95": [
+      -0.0728,
+      0.0696
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 9
+   },
+   "relevant_in_top20": {
+    "value": 15.35,
+    "ci95": [
+     13.5,
+     16.9
+    ],
+    "minus_baseline": {
+     "value": -0.45000000000000107,
+     "ci95": [
+      -1.8,
+      0.85
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 8
+   },
+   "eligible_in_top20": {
+    "value": 6.9,
+    "ci95": [
+     5.0,
+     9.0
+    ],
+    "minus_baseline": {
+     "value": 0.10000000000000053,
+     "ci95": [
+      -1.05,
+      1.25
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 7
+   }
+  },
+  "minilm_ce50": {
+   "ndcg10": {
+    "value": 0.6004455466632928,
+    "ci95": [
+     0.5255,
+     0.6796
+    ],
+    "minus_baseline": {
+     "value": 0.010747284970354931,
+     "ci95": [
+      -0.0647,
+      0.0928
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 11
+   },
+   "recall20": {
+    "value": 0.09407894736842105,
+    "ci95": [
+     0.0728,
+     0.1229
+    ],
+    "minus_baseline": {
+     "value": 0.004605263157894737,
+     "ci95": [
+      -0.0084,
+      0.0193
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 7
+   },
+   "recall100": {
+    "value": 0.4072368421052632,
+    "ci95": [
+     0.3607,
+     0.461
+    ],
+    "minus_baseline": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "patients_better": 0,
+    "patients_worse": 0
+   },
+   "ndcg10_full": {
+    "value": 0.6004455466632928,
+    "ci95": [
+     0.5255,
+     0.6796
+    ],
+    "minus_baseline": {
+     "value": 0.028444330121083272,
+     "ci95": [
+      -0.0478,
+      0.1045
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 9
+   },
+   "relevant_in_top20": {
+    "value": 16.1,
+    "ci95": [
+     14.55,
+     17.4
+    ],
+    "minus_baseline": {
+     "value": 0.3000000000000007,
+     "ci95": [
+      -0.75,
+      1.45
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 8
+   },
+   "eligible_in_top20": {
+    "value": 7.15,
+    "ci95": [
+     5.4,
+     9.05
+    ],
+    "minus_baseline": {
+     "value": 0.35000000000000053,
+     "ci95": [
+      -0.6,
+      1.4
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 7
+   }
+  },
+  "minilm_ce100": {
+   "ndcg10": {
+    "value": 0.609493622195811,
+    "ci95": [
+     0.5376,
+     0.6829
+    ],
+    "minus_baseline": {
+     "value": 0.019795360502873227,
+     "ci95": [
+      -0.0529,
+      0.096
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 9
+   },
+   "recall20": {
+    "value": 0.09342105263157895,
+    "ci95": [
+     0.0745,
+     0.12
+    ],
+    "minus_baseline": {
+     "value": 0.00394736842105263,
+     "ci95": [
+      -0.0107,
+      0.018
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 8
+   },
+   "recall100": {
+    "value": 0.4072368421052632,
+    "ci95": [
+     0.3607,
+     0.461
+    ],
+    "minus_baseline": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "patients_better": 0,
+    "patients_worse": 0
+   },
+   "ndcg10_full": {
+    "value": 0.609493622195811,
+    "ci95": [
+     0.5376,
+     0.6829
+    ],
+    "minus_baseline": {
+     "value": 0.03749240565360157,
+     "ci95": [
+      -0.0361,
+      0.1147
+     ]
+    },
+    "patients_better": 12,
+    "patients_worse": 8
+   },
+   "relevant_in_top20": {
+    "value": 16.0,
+    "ci95": [
+     14.35,
+     17.4
+    ],
+    "minus_baseline": {
+     "value": 0.1999999999999993,
+     "ci95": [
+      -1.1,
+      1.7
+     ]
+    },
+    "patients_better": 9,
+    "patients_worse": 8
+   },
+   "eligible_in_top20": {
+    "value": 7.1,
+    "ci95": [
+     5.25,
+     9.1
+    ],
+    "minus_baseline": {
+     "value": 0.2999999999999998,
+     "ci95": [
+      -0.75,
+      1.4
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 8
+   }
+  },
+  "msmarco_ce_all": {
+   "ndcg10": {
+    "value": 0.4365257481456677,
+    "ci95": [
+     0.3439,
+     0.5325
+    ],
+    "minus_baseline": {
+     "value": -0.15317251354727013,
+     "ci95": [
+      -0.2913,
+      -0.0201
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 14
+   },
+   "recall20": {
+    "value": 0.07631578947368421,
+    "ci95": [
+     0.0635,
+     0.0918
+    ],
+    "minus_baseline": {
+     "value": -0.013157894736842105,
+     "ci95": [
+      -0.0422,
+      0.0106
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 10
+   },
+   "recall100": {
+    "value": 0.34539473684210525,
+    "ci95": [
+     0.3027,
+     0.397
+    ],
+    "minus_baseline": {
+     "value": -0.06184210526315792,
+     "ci95": [
+      -0.1258,
+      -0.0068
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 11
+   },
+   "ndcg10_full": {
+    "value": 0.4162190243206811,
+    "ci95": [
+     0.3213,
+     0.5135
+    ],
+    "minus_baseline": {
+     "value": -0.1557821922215284,
+     "ci95": [
+      -0.2905,
+      -0.0173
+     ]
+    },
+    "patients_better": 6,
+    "patients_worse": 14
+   },
+   "relevant_in_top20": {
+    "value": 12.7,
+    "ci95": [
+     10.4,
+     14.9
+    ],
+    "minus_baseline": {
+     "value": -3.1000000000000014,
+     "ci95": [
+      -5.05,
+      -1.3
+     ]
+    },
+    "patients_better": 4,
+    "patients_worse": 15
+   },
+   "eligible_in_top20": {
+    "value": 5.8,
+    "ci95": [
+     4.15,
+     7.65
+    ],
+    "minus_baseline": {
+     "value": -1.0,
+     "ci95": [
+      -2.8,
+      0.85
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 10
+   }
+  },
+  "minilm_msce50": {
+   "ndcg10": {
+    "value": 0.5186757213411014,
+    "ci95": [
+     0.4393,
+     0.5962
+    ],
+    "minus_baseline": {
+     "value": -0.07102254035183642,
+     "ci95": [
+      -0.1715,
+      0.0278
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 12
+   },
+   "recall20": {
+    "value": 0.09078947368421053,
+    "ci95": [
+     0.0765,
+     0.1099
+    ],
+    "minus_baseline": {
+     "value": 0.0013157894736842146,
+     "ci95": [
+      -0.0093,
+      0.0102
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 6
+   },
+   "recall100": {
+    "value": 0.4072368421052632,
+    "ci95": [
+     0.3607,
+     0.461
+    ],
+    "minus_baseline": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "patients_better": 0,
+    "patients_worse": 0
+   },
+   "ndcg10_full": {
+    "value": 0.5186757213411014,
+    "ci95": [
+     0.4393,
+     0.5962
+    ],
+    "minus_baseline": {
+     "value": -0.053325495201108075,
+     "ci95": [
+      -0.1579,
+      0.0483
+     ]
+    },
+    "patients_better": 11,
+    "patients_worse": 8
+   },
+   "relevant_in_top20": {
+    "value": 14.45,
+    "ci95": [
+     12.7,
+     16.0
+    ],
+    "minus_baseline": {
+     "value": -1.3500000000000014,
+     "ci95": [
+      -2.4,
+      -0.35
+     ]
+    },
+    "patients_better": 3,
+    "patients_worse": 13
+   },
+   "eligible_in_top20": {
+    "value": 6.9,
+    "ci95": [
+     5.45,
+     8.45
+    ],
+    "minus_baseline": {
+     "value": 0.10000000000000053,
+     "ci95": [
+      -0.65,
+      0.75
+     ]
+    },
+    "patients_better": 10,
+    "patients_worse": 6
+   }
+  },
+  "minilm_msce100": {
+   "ndcg10": {
+    "value": 0.45399226454681985,
+    "ci95": [
+     0.3614,
+     0.5503
+    ],
+    "minus_baseline": {
+     "value": -0.13570599714611797,
+     "ci95": [
+      -0.258,
+      -0.0202
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 12
+   },
+   "recall20": {
+    "value": 0.07697368421052632,
+    "ci95": [
+     0.0637,
+     0.0915
+    ],
+    "minus_baseline": {
+     "value": -0.012499999999999997,
+     "ci95": [
+      -0.0343,
+      0.0055
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 12
+   },
+   "recall100": {
+    "value": 0.4072368421052632,
+    "ci95": [
+     0.3607,
+     0.461
+    ],
+    "minus_baseline": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "patients_better": 0,
+    "patients_worse": 0
+   },
+   "ndcg10_full": {
+    "value": 0.45399226454681985,
+    "ci95": [
+     0.3614,
+     0.5503
+    ],
+    "minus_baseline": {
+     "value": -0.11800895199538963,
+     "ci95": [
+      -0.2411,
+      0.0022
+     ]
+    },
+    "patients_better": 7,
+    "patients_worse": 12
+   },
+   "relevant_in_top20": {
+    "value": 13.75,
+    "ci95": [
+     11.7,
+     15.55
+    ],
+    "minus_baseline": {
+     "value": -2.0500000000000007,
+     "ci95": [
+      -3.55,
+      -0.7
+     ]
+    },
+    "patients_better": 4,
+    "patients_worse": 12
+   },
+   "eligible_in_top20": {
+    "value": 5.85,
+    "ci95": [
+     4.2,
+     7.5
+    ],
+    "minus_baseline": {
+     "value": -0.9500000000000002,
+     "ci95": [
+      -2.4,
+      0.45
+     ]
+    },
+    "patients_better": 5,
+    "patients_worse": 12
+   }
+  }
+ },
+ "descriptions": {
+  "minilm": "Current: MiniLM, title + conditions + summary + criteria, first 256 word pieces",
+  "bm25_patient": "Keyword search, one index per patient (the committed baseline file)",
+  "bm25_global": "Keyword search, one index over all 26,162 trials",
+  "rrf_bm25g_minilm": "Reciprocal rank fusion (k 60) of bm25_global and minilm",
+  "minilm_tcs": "MiniLM, title + conditions + summary only (no criteria)",
+  "minilm_512": "MiniLM, current text, 512 word pieces instead of 256",
+  "minilm_chunkmax": "MiniLM, best of title + conditions + each 150-word window",
+  "rrf_minilm_tcs": "Reciprocal rank fusion (k 60) of minilm and minilm_tcs (two views of the trial)",
+  "minilm_l12": "all-MiniLM-L12-v2 (33M, 12 layers, same training as the current model), current text, 256",
+  "mpnet": "all-mpnet-base-v2 (110M, same training data), current text, 384 word pieces",
+  "minilm_mpnet50": "minilm, then its top 50 reordered by mpnet",
+  "minilm_mpnet100": "minilm, then its top 100 reordered by mpnet",
+  "multiqa_minilm": "multi-qa-MiniLM-L6-cos-v1 (22M, trained for question to passage search), current text, 512",
+  "bge_small": "BGE small v1.5 (33M), current text, 512 word pieces",
+  "bge_base": "BGE base v1.5 (110M), current text, 512 word pieces",
+  "medcpt": "MedCPT query encoder (note) and article encoder (title; conditions, summary, criteria), 512 word pieces",
+  "rrf_minilm_medcpt": "Reciprocal rank fusion (k 60) of minilm and medcpt",
+  "medcpt_ce_all": "MedCPT cross-encoder on every candidate (note, trial text), 512",
+  "minilm_ce50": "minilm, then its top 50 reranked by MedCPT's cross-encoder",
+  "minilm_ce100": "minilm, then its top 100 reranked by MedCPT's cross-encoder",
+  "msmarco_ce_all": "MS MARCO MiniLM-L6 cross-encoder (22M, web search) on every candidate, 512",
+  "minilm_msce50": "minilm, then its top 50 reranked by the MS MARCO cross-encoder",
+  "minilm_msce100": "minilm, then its top 100 reranked by the MS MARCO cross-encoder"
+ }
+}
