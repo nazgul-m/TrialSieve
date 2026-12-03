@@ -1,18 +1,25 @@
-"""Demo safety: record the demo patient's screen once, and replay it with no network and no key.
+"""Demo safety: record each example patient's screen once, and replay them with no network and no key.
 
-    python -m app --record-demo     # live: reads the note, searches, ranks, judges; saves both files
-    python -m app --replay          # serves the saved screen, clearly labeled as a replay
+    python -m app --panel           # live: screens every example patient and records each one
+    python -m app --replay          # serves every recorded example, clearly labeled as a replay
+    python -m app --replay FILE     # serves one recording
 
-The recording keeps what the page needs: the note, what was read from it, the inputs, and
+A recording keeps what the page needs: the note, what was read from it, the inputs, and
 the whole result (every trial, rule, verdict and quote, the worksheet's content, and the
 screen's model calls with their cost and time). Replay shows exactly that; it does not
 rerun the judge, so a later prompt or code change cannot break it. Record again after
-such a change so the replay shows the current version (about 5 cents with Gemini, or
-nothing when the answers are already in data/model_cache).
+such a change so the replay shows the current version (free when the answers are
+already in data/model_cache).
 
-The same session also keeps every ClinicalTrials.gov answer the search got (trimmed to
-the fields the app reads, and to sites near the patient), so the offline smoke test can
-run the real pipeline on them with the mock judge.
+Each example has two files in recordings/, both gzipped JSON: `<id>.json.gz`, the screen,
+and `<id>_ctgov.json.gz`, every ClinicalTrials.gov answer its search got (trimmed to the
+fields the app reads, and to sites near the patient), so the offline smoke test can run
+the real pipeline on them with the mock judge.
+
+`demo_patient.json` and `demo_patient_ctgov.json.gz` are the Dec 2 recording of the old
+five-sentence note (prompt v2, MiniLM). The replay no longer serves them by default; they
+stay because results/2026-12-04/ranking/latency.py times the rankers on their 200 trials
+(`load()` and `load_ctgov()` with no argument).
 """
 from __future__ import annotations
 
@@ -32,9 +39,18 @@ from .geo import miles_between
 from .pipeline import Result
 
 HERE = Path(__file__).resolve().parent
-DEMO = HERE / "recordings" / "demo_patient.json"
-DEMO_CTGOV = HERE / "recordings" / "demo_patient_ctgov.json.gz"
+RECORDINGS = HERE / "recordings"
+DEMO = RECORDINGS / "demo_patient.json"  # the Dec 2 recording (see above)
+DEMO_CTGOV = RECORDINGS / "demo_patient_ctgov.json.gz"
 FORMAT = "trialsieve-replay-1"
+
+
+def recording_path(example_id: str, folder: Path = RECORDINGS) -> Path:
+    return Path(folder) / f"{example_id}.json.gz"
+
+
+def ctgov_path(example_id: str, folder: Path = RECORDINGS) -> Path:
+    return Path(folder) / f"{example_id}_ctgov.json.gz"
 
 
 @dataclass
@@ -45,23 +61,59 @@ class Recording:
     result: Result
     recorded_at: str  # UTC
     code_version: str = ""
+    example_id: str = ""  # the example patient (app/examples.json), when it is one
+    title: str = ""
 
     def matches(self, note: str) -> bool:
         return " ".join((note or "").split()) == " ".join(self.note.split())
 
     def to_dict(self) -> dict:
         return {"format": FORMAT, "recorded_at": self.recorded_at, "code_version": self.code_version,
+                "example_id": self.example_id, "title": self.title,
                 "note": self.note, "inputs": self.inputs, "extraction": self.extraction.to_dict(),
                 "result": self.result.to_dict()}
 
 
+def _read_json(path: str | Path) -> dict:
+    path = Path(path)
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    return json.loads(path.read_text())
+
+
+def _write_json_gz(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as f:
+        f.write(json.dumps(data, separators=(",", ":")).encode())
+
+
 def load(path: str | Path = DEMO) -> Recording:
-    d = json.loads(Path(path).read_text())
+    d = _read_json(path)
     if d.get("format") != FORMAT:
         raise ValueError(f"{path} is not a TrialSieve replay recording ({FORMAT})")
     return Recording(note=d["note"], inputs=d["inputs"], extraction=Extracted(**d["extraction"]),
                      result=Result.from_dict(d["result"]), recorded_at=d["recorded_at"],
-                     code_version=d.get("code_version", ""))
+                     code_version=d.get("code_version", ""), example_id=d.get("example_id", ""),
+                     title=d.get("title", ""))
+
+
+def load_all(folder: str | Path = RECORDINGS) -> list[Recording]:
+    """Every example patient's recording in the folder, in the examples' order (app/examples.json).
+
+    The Dec 2 recording, which belongs to no example, is left out; replay it by name.
+    """
+    from .examples import load as load_examples
+
+    order = {e.id: i for i, e in enumerate(load_examples())}
+    found = []
+    for path in sorted(Path(folder).glob("*.json.gz")):
+        if path.name.endswith("_ctgov.json.gz"):
+            continue
+        rec = load(path)
+        if rec.example_id:
+            found.append(rec)
+    return sorted(found, key=lambda r: (order.get(r.example_id, len(order)), r.example_id))
 
 
 def eastern(ts: str) -> str:
@@ -125,30 +177,32 @@ def _code_version() -> str:
 
 
 def record(note: str, inputs: dict, extraction: Extracted, judge, ranker, call_log: calllog.CallLog,
-           trace_id: str, out: Path = DEMO, ctgov_out: Path = DEMO_CTGOV) -> Recording:
-    """Run one live screen and save it for replay, plus the ClinicalTrials.gov answers."""
+           trace_id: str, out: Path | None = None, ctgov_out: Path | None = None, example_id: str = "",
+           title: str = "") -> Recording:
+    """Run one live screen; save it for replay (`out`) and its ClinicalTrials.gov answers
+    (`ctgov_out`), each when given. Both are gzipped JSON."""
     from .pipeline import screen
 
     with keep_ctgov_answers() as answers:
         result = screen(note, inputs["condition"], inputs["location"], radius_miles=inputs["radius_miles"],
                         top_k=inputs["top_k"], judge=judge, ranker=ranker, call_log=call_log, trace_id=trace_id)
     rec = Recording(note=note, inputs=inputs, extraction=extraction, result=result,
-                    recorded_at=result.started_at, code_version=_code_version())
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(rec.to_dict(), indent=1) + "\n")
-    keep_miles = inputs["radius_miles"] + 25
-    pages = [{"url": url, "answer": {**{k: v for k, v in answer.items() if k != "studies"},
-                                      "studies": [_trim_study(s, result.place.lat, result.place.lon, keep_miles)
-                                                  for s in answer.get("studies", [])]}}
-             for url, answer in answers]
-    saved = {"recorded_at": result.started_at, "place": rec.to_dict()["result"]["place"],
-             "inputs": inputs, "note": f"Sites kept within {keep_miles:.0f} miles; contact details removed.",
-             "pages": pages}
-    with open(ctgov_out, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as f:
-        f.write(json.dumps(saved).encode())
+                    recorded_at=result.started_at, code_version=_code_version(), example_id=example_id,
+                    title=title)
+    if out is not None:
+        _write_json_gz(Path(out), rec.to_dict())
+    if ctgov_out is not None:
+        keep_miles = inputs["radius_miles"] + 25
+        pages = [{"url": url, "answer": {**{k: v for k, v in answer.items() if k != "studies"},
+                                          "studies": [_trim_study(s, result.place.lat, result.place.lon,
+                                                                  keep_miles)
+                                                      for s in answer.get("studies", [])]}}
+                 for url, answer in answers]
+        _write_json_gz(Path(ctgov_out), {
+            "recorded_at": result.started_at, "place": rec.to_dict()["result"]["place"], "inputs": inputs,
+            "note": f"Sites kept within {keep_miles:.0f} miles; contact details removed.", "pages": pages})
     return rec
 
 
 def load_ctgov(path: str | Path = DEMO_CTGOV) -> dict:
-    with gzip.open(path, "rt", encoding="utf-8") as f:
-        return json.load(f)
+    return _read_json(path)

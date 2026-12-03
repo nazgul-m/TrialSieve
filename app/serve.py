@@ -4,8 +4,11 @@ Run it:
 
     python -m app                  # live: ClinicalTrials.gov, the ranker, Gemini when set up
     python -m app --judge mock     # the same with no model calls (every rule stays unknown)
-    python -m app --replay         # the recorded demo patient: no network, no key
-    python -m app --record-demo    # record that demo patient again (live)
+    python -m app --replay         # every recorded example patient: no network, no key
+    python -m app --panel          # screen every example patient live, print a table, record each
+
+The page offers eight made-up example patients (app/examples.json) in a picker; choosing
+one fills the note and reads the condition and place from it, as pasting a note does.
 
 Python's own http.server, no web framework, so a clean checkout runs on any machine with
 Python 3.10 or newer. The whole project keeps this property: `trialsieve` has no
@@ -36,14 +39,21 @@ from trialsieve.schema import Group
 
 from . import extract as reading
 from . import replay as replaying
+from .examples import by_id
+from .examples import load as load_examples
 from .pipeline import screen
 
 HOST, PORT = "127.0.0.1", 8000
 APP_LOG = REPO_ROOT / "logs" / "model_calls.jsonl"  # TRIALSIEVE_CALL_LOG overrides it
 
-EXAMPLE = ("45-year-old woman with HER2-positive metastatic breast cancer, diagnosed 2024. "
-           "ECOG performance status 1. Prior treatment with trastuzumab and pertuzumab. "
-           "No brain metastases. Lives in Brooklyn, NY 11215.")
+# Trials judged per screen unless the form says otherwise ("Max trials to screen"); the
+# panel uses it too. Why this number: results/2026-12-03/demo-panel/README.md.
+DEFAULT_TOP_K = 15
+MAX_TOP_K = 40
+
+EXAMPLES = load_examples()  # the made-up patients the picker offers (app/examples.json)
+PLACEHOLDER = ("Paste a de-identified referral or consult summary: age and sex, diagnosis, treatment so far, "
+               "recent labs and tests, and the city, state and ZIP code where the patient lives.")
 
 GROUP_TITLE = {
     Group.LIKELY_ELIGIBLE: "Likely eligible",
@@ -72,6 +82,10 @@ label:first-child{margin-top:0}
 textarea,input,select{width:100%;padding:9px 11px;border:1px solid #d6d4cd;border-radius:6px;
   font:inherit;background:#fff;color:inherit}
 textarea{min-height:120px;resize:vertical}
+#pick{display:none}
+.pick{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #efeee9}
+.pickrow{display:flex;gap:8px;align-items:center}.pickrow select{flex:1;min-width:0}
+.pickrow button{margin-top:0}
 .row{display:flex;flex-wrap:wrap;gap:12px}.row>div{flex:1;min-width:150px}
 button{margin-top:18px;padding:10px 20px;background:#23221f;color:#fff;border:0;border-radius:6px;
   font:inherit;font-weight:600;cursor:pointer}
@@ -80,7 +94,6 @@ button.ghost{margin-top:8px;padding:6px 14px;background:#fff;color:#23221f;borde
 button.ghost:hover{background:#f3f1ea}
 .readrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:4px}
 .hint{font-size:12px;color:#8a8880;font-weight:400}
-.try{font-size:12px;margin-left:8px;color:#6b6963}
 .bar{display:flex;flex-wrap:wrap;gap:20px;background:#fff;border:1px solid #e3e1db;border-radius:10px;
   padding:14px 18px;margin-bottom:8px;font-size:13px}
 .bar b{display:block;font-size:17px;font-weight:600}
@@ -149,21 +162,43 @@ JS = """
   }
   note.addEventListener('paste', function () { setTimeout(read, 0); });
   note.addEventListener('change', read);
-  var example = document.getElementById('example');
-  if (example) example.addEventListener('click', function (e) {
-    e.preventDefault(); note.value = example.dataset.note; read();
-  });
+  // The example picker: choosing a patient fills the note and reads it, with no reload.
+  var pick = document.getElementById('example'), use = document.getElementById('use');
+  if (pick) {
+    if (use) use.hidden = true;
+    pick.addEventListener('change', function () {
+      var o = pick.options[pick.selectedIndex];
+      if (!o || !o.value) return;
+      note.value = o.getAttribute('data-note');
+      [cond, loc].forEach(function (el) { el.value = ''; delete el.dataset.typed; });
+      last = '';
+      read();
+    });
+  }
 })();
 """
 
 
-def page(body: str, replay: replaying.Recording | None = None) -> bytes:
-    banner = ""
-    if replay is not None:
-        banner = (f"<div class=replay><b>REPLAY</b> &middot; a screen recorded on "
-                  f"{html.escape(replaying.eastern(replay.recorded_at))}. Nothing on this page uses the network "
-                  f"or a model: the trials, verdicts, time and cost are the recorded ones.</div>")
-    title = "TrialSieve (replay)" if replay is not None else "TrialSieve"
+def replay_banner(recordings: list) -> str:
+    """REPLAY and when: one recording's time, or the span of several, in Eastern time."""
+    if len(recordings) == 1:
+        rec = recordings[0]
+        who = f"{html.escape(rec.title)}, " if rec.title else ""
+        return (f"<div class=replay><b>REPLAY</b> &middot; {who}a screen recorded on "
+                f"{html.escape(replaying.eastern(rec.recorded_at))}. Nothing on this page uses the network "
+                f"or a model: the trials, verdicts, time and cost are the recorded ones.</div>")
+    times = sorted(r.recorded_at for r in recordings)
+    first, last = replaying.eastern(times[0]), replaying.eastern(times[-1])
+    day, _, start = first.partition(" at ")
+    day2, _, end = last.partition(" at ")
+    span = f"on {first}" if first == last else (
+        f"on {day} between {start.removesuffix(' ET')} and {end}" if day == day2 else f"between {first} and {last}")
+    return (f"<div class=replay><b>REPLAY</b> &middot; {len(recordings)} example patients, screened and "
+            f"recorded {html.escape(span)}. Choose one: nothing here uses the network or a model.</div>")
+
+
+def page(body: str, banner: str = "", replay: bool = False) -> bytes:
+    title = "TrialSieve (replay)" if replay else "TrialSieve"
     return (f"<!doctype html><html lang=en><meta charset=utf-8>"
             f"<meta name=viewport content='width=device-width,initial-scale=1'>"
             f"<title>{title}</title><style>{CSS}</style>"
@@ -173,18 +208,34 @@ def page(body: str, replay: replaying.Recording | None = None) -> bytes:
             f"</div><script>{JS}</script></body></html>").encode()
 
 
-def form(values: dict, hint: str = "") -> str:
+def picker(choices: list, selected: str = "") -> str:
+    """The example patients, as (id, title, note). Works without JavaScript: Use reloads the page."""
+    if not choices:
+        return ""
+    options = "".join(
+        f"<option value=\"{html.escape(cid)}\" data-note=\"{html.escape(note)}\""
+        f"{' selected' if cid == selected else ''}>{html.escape(title)}</option>"
+        for cid, title, note in choices)
+    return (f"<div class=pick><label for=example>Example patients (made up)</label>"
+            f"<div class=pickrow><select id=example name=example form=pick>"
+            f"<option value=\"\">Choose one to fill in its note</option>{options}</select>"
+            f"<button type=submit form=pick class=ghost id=use>Use</button></div></div>")
+
+
+def form(values: dict, hint: str = "", choices: list | None = None) -> str:
     g = lambda k, d="": html.escape(str(values.get(k) or d))
     radius = str(values.get("radius") or "50")
     options = "".join(
         f"<option value={m}{' selected' if radius == m else ''}>{m} miles</option>"
         for m in ("10", "25", "50", "100"))
-    example = ("" if values.get("note") else
-               f"<a id=example class=try href='/?example=1' data-note=\"{html.escape(EXAMPLE)}\">"
-               f"use the example note</a>")
-    return f"""<form class=screen method=post action=/>
-<label for=note>Patient summary <span class=hint>de-identified; no names, no MRN</span>{example}</label>
-<textarea id=note name=note placeholder="{html.escape(EXAMPLE)}">{g('note')}</textarea>
+    choices = [(e.id, e.title, e.note) for e in EXAMPLES] if choices is None else choices
+    note = " ".join(str(values.get("note") or "").split())
+    selected = values.get("example") or next((cid for cid, _, text in choices if " ".join(text.split()) == note), "")
+    return f"""<form id=pick method=get action=/></form>
+<form class=screen method=post action=/>
+{picker(choices, selected)}
+<label for=note>Patient summary <span class=hint>de-identified; no names, no MRN</span></label>
+<textarea id=note name=note rows=12 placeholder="{html.escape(PLACEHOLDER)}">{g('note')}</textarea>
 <div class=readrow><button type=submit class=ghost formaction=/extract>Read the note</button>
   <span id=readhint class=hint>{html.escape(hint)}</span></div>
 <div class=row>
@@ -194,7 +245,7 @@ def form(values: dict, hint: str = "") -> str:
     <input id=location name=location value="{g('location')}" placeholder="11215 or Brooklyn, NY"></div>
   <div><label for=radius>Within</label><select id=radius name=radius>{options}</select></div>
   <div><label for=top_k>Max trials to screen</label>
-    <input id=top_k name=top_k value="{g('top_k', '15')}" inputmode=numeric></div>
+    <input id=top_k name=top_k value="{g('top_k', str(DEFAULT_TOP_K))}" inputmode=numeric></div>
 </div>
 <input type=hidden name=trace value="{g('trace')}">
 <button type=submit>Screen this patient</button></form>"""
@@ -255,6 +306,9 @@ def results(result, replayed: bool = False) -> str:
 
     notes = [f"Searched <b>{html.escape(result.condition)}</b> near <b>{html.escape(result.place.label())}</b>. "
              f"Ranking: <b>{html.escape(result.ranker_name)}</b>. Judge: <b>{html.escape(result.judge_name)}</b>."]
+    if result.search_capped and result.search_total:
+        notes.append(f"The search read the first <b>{result.searched}</b> of the {result.search_total} trials "
+                     f"ClinicalTrials.gov matched.")
     if result.ruled_out_by_code:
         notes.append(f"<b>{result.ruled_out_by_code}</b> of the {result.searched} trials found were ruled out "
                      f"by the patient's age or sex, or the trial's status, before ranking.")
@@ -327,8 +381,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _page(self, body: str, code: int = 200) -> None:
-        self._send(page(body, self.server.replay), code)
+    def _page(self, body: str, code: int = 200, shown=None) -> None:
+        """A page; in replay mode with the REPLAY banner for `shown` (one recording), or for all."""
+        replays = self.server.replays
+        banner = replay_banner([shown] if shown is not None else replays) if replays else ""
+        self._send(page(body, banner, replay=bool(replays)), code)
+
+    def _choices(self) -> list:
+        """What the picker offers: the example patients, or in replay mode the recorded ones."""
+        if self.server.replays:
+            return [(r.example_id or str(i), r.title or f"Recorded patient {i + 1}", r.note)
+                    for i, r in enumerate(self.server.replays)]
+        return [(e.id, e.title, e.note) for e in EXAMPLES]
+
+    def _form(self, values: dict, hint: str = "") -> str:
+        return form(values, hint, self._choices())
 
     def _values(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
@@ -338,10 +405,13 @@ class Handler(BaseHTTPRequestHandler):
         values["trace"] = values.get("trace", "") if TRACE_RE.match(values.get("trace", "")) else calllog.new_id()
         return values
 
+    def _recording_for(self, note: str):
+        return next((r for r in self.server.replays if r.matches(note)), None)
+
     def _read_note(self, note: str, trace: str) -> tuple[reading.Extracted, str]:
-        rec = self.server.replay
-        if rec is not None:
-            if rec.matches(note):
+        if self.server.replays:
+            rec = self._recording_for(note)
+            if rec is not None:
                 return rec.extraction, reading_hint(rec.extraction, replayed=True)
             return reading.extract_by_rules(note), reading_hint(reading.extract_by_rules(note))
         client = None
@@ -355,17 +425,16 @@ class Handler(BaseHTTPRequestHandler):
         if path not in ("/", "/index.html"):
             self._page("<p class=err>Not found.</p>", 404)
             return
-        rec = self.server.replay
-        if rec is not None:
-            values = {"note": rec.note, "condition": rec.inputs["condition"], "location": rec.inputs["location"],
-                      "radius": str(int(rec.inputs["radius_miles"])), "top_k": str(rec.inputs["top_k"])}
-            self._page(form(values, reading_hint(rec.extraction, replayed=True)))
+        chosen = (urllib.parse.parse_qs(query).get("example") or [""])[0]
+        if self.server.replays:
+            self._replay_home(chosen)
             return
         values, hint = {"trace": calllog.new_id()}, ""
-        if "example=1" in query.split("&"):
-            ex, hint = self._read_note(EXAMPLE, values["trace"])
-            values.update(note=EXAMPLE, condition=ex.condition, location=ex.location())
-        self._page(form(values, hint))
+        example = by_id(EXAMPLES, chosen) or (EXAMPLES[0] if chosen == "1" and EXAMPLES else None)
+        if example is not None:  # the picker without JavaScript, or a link to one example
+            ex, hint = self._read_note(example.note, values["trace"])
+            values.update(note=example.note, condition=ex.condition, location=ex.location(), example=example.id)
+        self._page(self._form(values, hint))
 
     def do_POST(self) -> None:
         path = self.path.partition("?")[0]
@@ -378,24 +447,24 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/extract":
             if not note.strip():
-                self._page("<div class=err>Paste a patient summary first.</div>" + form(values))
+                self._page("<div class=err>Paste a patient summary first.</div>" + self._form(values))
                 return
             ex, hint = self._read_note(note, values["trace"])
             values.update(condition=ex.condition or values.get("condition", ""),
                           location=ex.location() or values.get("location", ""))
-            self._page(form(values, hint))
+            self._page(self._form(values, hint))
             return
         if path not in ("/", "/index.html"):
             self._page("<p class=err>Not found.</p>", 404)
             return
-        if self.server.replay is not None:
+        if self.server.replays:
             self._replay(values)
             return
         if note.strip() and not values.get("condition", "").strip():
             ex, hint = self._read_note(note, values["trace"])
             values.update(condition=ex.condition, location=values.get("location") or ex.location())
             self._page("<div class=ok>Check the condition and the place read from the note, then press "
-                       "<b>Screen this patient</b>.</div>" + form(values, hint))
+                       "<b>Screen this patient</b>.</div>" + self._form(values, hint))
             return
         self._screen(values)
 
@@ -407,9 +476,9 @@ class Handler(BaseHTTPRequestHandler):
             self.server.screened.add(trace)
         values["trace"] = calllog.new_id()  # for the next screen from this form
         try:
-            top_k = max(1, min(40, int(values.get("top_k") or 15)))
+            top_k = max(1, min(MAX_TOP_K, int(values.get("top_k") or DEFAULT_TOP_K)))
         except ValueError:
-            top_k = 15
+            top_k = DEFAULT_TOP_K
         try:
             radius = float(values.get("radius") or 50)
         except ValueError:
@@ -419,42 +488,67 @@ class Handler(BaseHTTPRequestHandler):
                             radius_miles=radius, top_k=top_k, judge=make_judge(self.server.judge_pref),
                             ranker=self.server.ranker, call_log=self.server.call_log, trace_id=trace)
         except ValueError as problem:
-            self._page(f"<div class=err>{html.escape(str(problem))}</div>" + form(values))
+            self._page(f"<div class=err>{html.escape(str(problem))}</div>" + self._form(values))
             return
         except ModelError as problem:
-            self._page(f"<div class=err>Model access: {html.escape(str(problem))}</div>" + form(values), 500)
+            self._page(f"<div class=err>Model access: {html.escape(str(problem))}</div>" + self._form(values), 500)
             return
         except Exception as problem:  # a demo should explain itself, not show a stack trace
             self._page(f"<div class=err>Search failed: {html.escape(str(problem))}. If the network is down, "
-                       f"<code>python -m app --replay</code> shows the recorded demo patient.</div>"
-                       + form(values), 500)
+                       f"<code>python -m app --replay</code> shows the recorded example patients.</div>"
+                       + self._form(values), 500)
             return
         print(f"screen {result.trace_id}: {result.stats_line()}", flush=True)
-        self._page(form(values) + results(result))
+        self._page(self._form(values) + results(result))
+
+    # ---- replay mode ---------------------------------------------------------------------
+    @staticmethod
+    def _shown(rec) -> dict:
+        return {"note": rec.note, "condition": rec.inputs["condition"], "location": rec.inputs["location"],
+                "radius": str(int(rec.inputs["radius_miles"])), "top_k": str(rec.inputs["top_k"]),
+                "example": rec.example_id}
+
+    def _replay_home(self, chosen: str) -> None:
+        replays = self.server.replays
+        rec = next((r for r in replays if chosen and r.example_id == chosen), None)
+        if rec is None and chosen.isdigit() and 0 < int(chosen) <= len(replays):
+            rec = replays[int(chosen) - 1]
+        if rec is None and len(replays) == 1:
+            rec = replays[0]  # one recording: show it straight away, as before
+        if rec is None:
+            self._page(self._form({}))
+            return
+        self._page(self._form(self._shown(rec), reading_hint(rec.extraction, replayed=True)), shown=rec)
 
     def _replay(self, values: dict) -> None:
-        rec = self.server.replay
-        shown = {"note": rec.note, "condition": rec.inputs["condition"], "location": rec.inputs["location"],
-                 "radius": str(int(rec.inputs["radius_miles"])), "top_k": str(rec.inputs["top_k"])}
+        replays = self.server.replays
+        rec = self._recording_for(values.get("note", ""))
         changed = ""
-        if values.get("note", "").strip() and not rec.matches(values["note"]):
-            changed = ("<div class=warn>The replay has one recorded patient, so it shows that one: the note "
-                       "you entered is not the recorded note.</div>")
-        self._page(changed + form(shown, reading_hint(rec.extraction, replayed=True))
-                   + results(rec.result, replayed=True))
+        if rec is None and len(replays) == 1:
+            rec = replays[0]
+            if values.get("note", "").strip():
+                changed = ("<div class=warn>The replay has one recorded patient, so it shows that one: the note "
+                           "you entered is not the recorded note.</div>")
+        if rec is None:
+            self._page("<div class=warn>This note was not recorded. The replay has the recorded screens of the "
+                       "example patients only: choose one above.</div>" + self._form({}))
+            return
+        self._page(changed + self._form(self._shown(rec), reading_hint(rec.extraction, replayed=True))
+                   + results(rec.result, replayed=True), shown=rec)
 
     def log_message(self, fmt: str, *args) -> None:
         pass  # keep the console clean; each screen prints one line, and model calls go to the call log
 
 
 def make_server(host: str = HOST, port: int = PORT, judge_pref: str = "auto", ranker=None,
-                replay: replaying.Recording | None = None, call_log: calllog.CallLog | None = None):
+                replay=None, call_log: calllog.CallLog | None = None):
+    """The app's server. `replay`: one recording or a list of them (replay mode), or None (live)."""
     import threading
 
     server = ThreadingHTTPServer((host, port), Handler)
     server.judge_pref = judge_pref
     server.ranker = ranker
-    server.replay = replay
+    server.replays = [replay] if isinstance(replay, replaying.Recording) else list(replay or [])
     server.call_log = call_log if call_log is not None else calllog.CallLog(
         os.environ.get("TRIALSIEVE_CALL_LOG") or APP_LOG)
     server.screened = set()
@@ -462,32 +556,10 @@ def make_server(host: str = HOST, port: int = PORT, judge_pref: str = "auto", ra
     return server
 
 
-def record_demo(judge_pref: str, top_k: int, out: Path, ctgov_out: Path, fresh: bool = False) -> None:
-    """Screen the example note live and save it for the replay mode.
-
-    fresh: ask the model again instead of using cached answers, so the recorded time and
-    cost are those of a first run (about 5 cents with Gemini).
-    """
-    from trialsieve.gemini import DEFAULT_CACHE
-
-    from .ranker import default_ranker
-
-    log = calllog.CallLog(os.environ.get("TRIALSIEVE_CALL_LOG") or APP_LOG)
-    trace = calllog.new_id()
-    client = reading.model_client(log, trace) if judge_pref != "mock" else None
-    if client is not None and fresh:
-        client.cache_dir = None
-    ex = reading.extract(EXAMPLE, client)
-    inputs = {"condition": ex.condition or "breast cancer", "location": ex.location() or "11215",
-              "radius_miles": 50.0, "top_k": top_k}
-    judge = make_judge(judge_pref, cache_dir=None if fresh else DEFAULT_CACHE)
-    ranker = default_ranker()
-    print(f"Recording the example note: {inputs}; judge {judge.name}; ranker {ranker.name}", flush=True)
-    if judge.name == "mock":
-        print("Warning: the mock judge answers unknown to every rule; the replay will show that.", flush=True)
-    rec = replaying.record(EXAMPLE, inputs, ex, judge, ranker, log, trace, out, ctgov_out)
-    print(f"{rec.result.stats_line()}\nSaved {out} and {ctgov_out}")
-    print(calllog.summary_line(rec.result.calls))
+def load_replays(where: str) -> list:
+    """Recordings to serve: every recorded example (no argument), a folder of them, or one file."""
+    path = Path(where) if where else replaying.RECORDINGS
+    return replaying.load_all(path) if path.is_dir() else [replaying.load(path)]
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -496,27 +568,54 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--port", type=int, default=PORT)
     p.add_argument("--judge", choices=["auto", "gemini", "mock"], default="auto",
                    help="auto: Gemini when a key is set up, else the mock (default)")
-    p.add_argument("--replay", nargs="?", const=str(replaying.DEMO), metavar="FILE",
-                   help="serve a recorded screen with no network and no key (default: the demo patient)")
-    p.add_argument("--record-demo", action="store_true", help="screen the example note live and save it for --replay")
-    p.add_argument("--top-k", type=int, default=10, help="trials to judge when recording (default 10)")
+    p.add_argument("--replay", nargs="?", const="", metavar="FILE_OR_FOLDER",
+                   help="serve recorded screens with no network and no key (default: every recorded example "
+                        "patient in app/recordings)")
+    p.add_argument("--panel", action="store_true",
+                   help="screen every example patient as the page does, print a table, write "
+                        "results/<date>/demo-panel/ and record each screen for --replay")
+    p.add_argument("--record-demo", action="store_true", help=argparse.SUPPRESS)  # the old name of --panel
+    p.add_argument("--only", metavar="IDS", help="--panel: only these example patients (ids, comma-separated)")
+    p.add_argument("--top-k", type=int, default=DEFAULT_TOP_K,
+                   help=f"--panel: trials to judge per patient (default {DEFAULT_TOP_K}, as on the page)")
+    p.add_argument("--max-usd", type=float, help="--panel: no real model call once the run has spent this")
+    p.add_argument("--out", metavar="FOLDER",
+                   help="--panel: where summary.json, README.md and the call log go (default results/<date>/demo-panel)")
+    p.add_argument("--no-record", action="store_true", help="--panel: do not record the screens for --replay")
     p.add_argument("--no-cache", action="store_true",
-                   help="when recording, ask the model again so time and cost are a first run's")
+                   help="--panel: ask the model again, so time and cost are a first run's (costs money)")
     a = p.parse_args(argv)
 
     if a.judge == "gemini" and not configured():
         sys.exit("No model access: run `python -m trialsieve set-key`, or use --judge mock.")
-    if a.record_demo:
-        record_demo(a.judge, a.top_k, replaying.DEMO, replaying.DEMO_CTGOV, fresh=a.no_cache)
+    if a.panel or a.record_demo:
+        from . import panel
+
+        chosen = EXAMPLES
+        if a.only:
+            wanted = [x.strip() for x in a.only.split(",") if x.strip()]
+            unknown = [x for x in wanted if by_id(EXAMPLES, x) is None]
+            if unknown:
+                sys.exit(f"No example patient {', '.join(unknown)}; the ids are: {', '.join(e.id for e in EXAMPLES)}")
+            chosen = [by_id(EXAMPLES, x) for x in wanted]
+        if not 1 <= a.top_k <= MAX_TOP_K:
+            sys.exit(f"--top-k must be between 1 and {MAX_TOP_K}")
+        panel.main(chosen, a.judge, a.top_k, Path(a.out) if a.out else panel.default_out(), a.max_usd,
+                   record=not a.no_record, no_cache=a.no_cache)
         return
-    if a.replay:
+    if a.replay is not None:
         try:
-            rec = replaying.load(a.replay)
+            replays = load_replays(a.replay)
         except (OSError, ValueError, KeyError) as e:
-            sys.exit(f"Cannot replay {a.replay}: {e}")
-        server = make_server(a.host, a.port, replay=rec)
-        print(f"Replay of the screen recorded {replaying.eastern(rec.recorded_at)} ({a.replay}): "
-              f"no network, no model calls.")
+            sys.exit(f"Cannot replay {a.replay or replaying.RECORDINGS}: {e}")
+        if not replays:
+            sys.exit(f"No recorded example patients in {a.replay or replaying.RECORDINGS}: run "
+                     f"`python -m app --panel` first.")
+        server = make_server(a.host, a.port, replay=replays)
+        when = sorted(r.recorded_at for r in replays)
+        print(f"Replay of {len(replays)} recorded screen{'s' if len(replays) > 1 else ''} "
+              f"({replaying.eastern(when[0])}"
+              + (f" to {replaying.eastern(when[-1])}" if len(when) > 1 else "") + "): no network, no model calls.")
     else:
         from .ranker import default_ranker
 

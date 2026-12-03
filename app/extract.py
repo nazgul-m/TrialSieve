@@ -55,14 +55,16 @@ class Extracted:
 
 
 # ---- the model ------------------------------------------------------------------------
-def model_client(call_log=None, trace_id: str | None = None):
-    """A Gemini client set up for this step, or None when there is no model access."""
+def model_client(call_log=None, trace_id: str | None = None, **client_kwargs):
+    """A Gemini client set up for this step, or None when there is no model access.
+
+    `client_kwargs` go to GeminiClient (the panel passes its spending guard's transport)."""
     from trialsieve.gemini import GeminiClient, configured
 
     if not configured():
         return None
     return GeminiClient(schema=SCHEMA, max_output_tokens=256, call_log=call_log, trace_id=trace_id,
-                        prompt_version=PROMPT_VERSION, step="extract")
+                        prompt_version=PROMPT_VERSION, step="extract", **client_kwargs)
 
 
 def build_prompt(note: str) -> str:
