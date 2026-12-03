@@ -2,7 +2,8 @@
 
     note + condition + place (ZIP code, or city and state)
         -> geo.find_place              the place's coordinates (cached)
-        -> search.search_near          up to 200 trials recruiting now, inside the radius
+        -> search.search_near          every trial recruiting now inside the radius, page by
+                                       page (up to 1,000)
         -> code rules                  drop trials the patient's age or sex, or the trial's
                                        status, rules out (code, no model)
         -> ranker.rank                 keep the best top_k of the rest (Nazgul's embedding ranker)
@@ -15,7 +16,10 @@ than ranking first (results/2026-12-03/evals).
 
 Cost and time per patient come from the call log (`trialsieve/calllog.py`): the judge's
 client writes one record per model call under the screen's trace ID, and the Result
-keeps that screen's records, so the page and the worksheet can say what it cost.
+keeps that screen's records, so the page and the worksheet can say what it cost. The
+Result also keeps where the time went (search, ranking, judging), the ranker's order of
+the trials it kept, and each judged trial's calls and cost, so the panel
+(`python -m app --panel`) can say at which ranks the useful trials land.
 """
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ import time
 from dataclasses import asdict, dataclass, field
 
 from trialsieve import calllog
+from trialsieve.costs import cost_usd
 from trialsieve.judge import MockJudge
 from trialsieve.hard_rules import run_hard_rules
 from trialsieve.quotes import QuoteFailure
@@ -33,7 +38,7 @@ from trialsieve.worksheet import render
 from .extract import extract_by_rules, zip_by_rules
 from .geo import Place, find_place, parse_location
 from .ranker import NearestFirst, Ranker
-from .search import OPEN_NOW, Candidate, search_near
+from .search import OPEN_NOW, SEARCH_CAP, Candidate, search_near
 
 
 def zip_from_note(note: str) -> str | None:
@@ -63,6 +68,12 @@ class Result:
     trace_id: str = ""
     started_at: str = ""  # UTC
     calls: list = field(default_factory=list)  # this screen's call-log records
+    search_total: int | None = None  # trials ClinicalTrials.gov matched, by its own count
+    search_pages: int = 0  # pages of 200 the search read
+    search_capped: bool = False  # nearby trials left unread because of the search cap
+    timings: dict = field(default_factory=dict)  # seconds: search, rank, judge; trials embedded, from cache
+    ranked: list = field(default_factory=list)  # NCT IDs of the judged trials, in the ranker's order
+    per_trial: dict = field(default_factory=dict)  # nct_id -> calls, rules, cost, list cost, seconds
 
     # ---- what the page and the worksheet show ------------------------------------------
     @property
@@ -104,8 +115,14 @@ class Result:
             calls = f"{self.model_calls} model calls, ${self.cost_usd:.3f}{cached}{failed}"
         dropped = (f" {self.ruled_out_by_code} of the {self.searched} found were ruled out by age, sex or "
                    f"status before ranking." if self.ruled_out_by_code else "")
+        capped = (f" The search stopped at {self.searched} of the {self.search_total} trials it matched."
+                  if self.search_capped and self.search_total else "")
         return (f"{len(self.screens)} trials screened in {self.seconds:.1f} seconds; {calls}. "
-                f"Searched \"{self.condition}\" within {self.radius_miles:.0f} miles.{dropped}")
+                f"Searched \"{self.condition}\" within {self.radius_miles:.0f} miles.{dropped}{capped}")
+
+    def rank_of(self) -> dict[str, int]:
+        """Each judged trial's place in the ranker's order, from 1."""
+        return {nct: i + 1 for i, nct in enumerate(self.ranked)}
 
     def worksheet(self) -> str:
         sheet = render(self.place.label(), self.screens, self.judge_name)
@@ -121,7 +138,9 @@ class Result:
             "quote_failures": [{"nct_id": nct, **asdict(f)} for nct, f in self.quote_failures],
             "judge_name": self.judge_name, "ranker_name": self.ranker_name, "ranker_note": self.ranker_note,
             "seconds": self.seconds, "trace_id": self.trace_id, "started_at": self.started_at,
-            "calls": self.calls,
+            "calls": self.calls, "search_total": self.search_total, "search_pages": self.search_pages,
+            "search_capped": self.search_capped, "timings": self.timings, "ranked": self.ranked,
+            "per_trial": self.per_trial,
         }
 
     @classmethod
@@ -136,6 +155,9 @@ class Result:
             judge_name=d.get("judge_name", ""), ranker_name=d.get("ranker_name", ""),
             ranker_note=d.get("ranker_note", ""), seconds=d.get("seconds", 0.0),
             trace_id=d.get("trace_id", ""), started_at=d.get("started_at", ""), calls=list(d.get("calls") or []),
+            search_total=d.get("search_total"), search_pages=d.get("search_pages", 0),
+            search_capped=d.get("search_capped", False), timings=dict(d.get("timings") or {}),
+            ranked=list(d.get("ranked") or []), per_trial=dict(d.get("per_trial") or {}),
         )
 
 
@@ -146,18 +168,35 @@ def code_rules_rule_out(note: str, trial) -> bool:
                for r, v in run_hard_rules(note, trial, check_recruiting=True))
 
 
+def per_trial_costs(traces) -> dict[str, dict]:
+    """Each trial's model calls (both steps of prompt v3), rules, cost, list cost and call time."""
+    out: dict[str, dict] = {}
+    for t in traces:
+        row = out.setdefault(t.nct_id, {"calls": 0, "rules": 0, "cost_usd": 0.0, "list_cost_usd": 0.0,
+                                        "seconds": 0.0, "errors": 0})
+        price = 0.0 if t.error else cost_usd(t.input_tokens, t.output_tokens, t.thinking_tokens, model=t.model)
+        row["calls"] += 1
+        if t.step != "check":  # the check step re-reads some of the same rules
+            row["rules"] += t.rules
+        row["list_cost_usd"] = round(row["list_cost_usd"] + price, 6)
+        row["cost_usd"] = round(row["cost_usd"] + (0.0 if t.cached else price), 6)
+        row["seconds"] = round(row["seconds"] + t.seconds, 3)
+        row["errors"] += 1 if t.error else 0
+    return out
+
+
 def screen(note: str, condition: str, location: str = "", radius_miles: float = 50.0,
            top_k: int = 20, judge=None, ranker: Ranker | None = None,
-           statuses: tuple[str, ...] = OPEN_NOW, search_limit: int = 200,
+           statuses: tuple[str, ...] = OPEN_NOW, search_limit: int = SEARCH_CAP,
            call_log: calllog.CallLog | None = None, trace_id: str | None = None) -> Result:
     """Screen one pasted note. Raises ValueError on input the app cannot use.
 
     `location` is what the coordinator typed in the place box (a ZIP code, or "City, ST");
-    empty means read it from the note. `search_limit` is how many nearby trials the ranker
-    chooses from (one API page); `top_k` is how many it keeps, so it is the dial for model
-    calls and cost. With a `call_log`, the judge's calls are logged under `trace_id` (a new
-    one if not given) and the Result carries this screen's calls, earlier ones under the
-    same trace included (reading the note).
+    empty means read it from the note. `search_limit` caps how many nearby trials the
+    ranker chooses from (every page up to it); `top_k` is how many it keeps, so it is the
+    dial for model calls and cost. With a `call_log`, the judge's calls are logged under
+    `trace_id` (a new one if not given) and the Result carries this screen's calls, earlier
+    ones under the same trace included (reading the note).
     """
     note = (note or "").strip()
     condition = (condition or "").strip()
@@ -187,11 +226,20 @@ def screen(note: str, condition: str, location: str = "", radius_miles: float = 
     candidates: list[Candidate] = search_near(
         condition, place.lat, place.lon, radius_miles=radius_miles, limit=search_limit,
         statuses=statuses)
+    searched_at = time.perf_counter()
     open_to = [c for c in candidates if not code_rules_rule_out(note, c.trial)]
     kept = ranker.rank(note, open_to, top_k=top_k)
+    ranked_at = time.perf_counter()
 
+    traces = getattr(judge, "traces", None)
+    first_trace = len(traces) if isinstance(traces, list) else 0
     run = screen_patient(note, [c.trial for c in kept], judge,
                          Policy(check_recruiting=True))
+    judged_at = time.perf_counter()
+    embedded = getattr(ranker, "last", None) or {}
+    timings = {"search": round(searched_at - started, 3), "rank": round(ranked_at - searched_at, 3),
+               "judge": round(judged_at - ranked_at, 3)}
+    timings.update({k: embedded[k] for k in ("embedded", "from_cache") if k in embedded})
 
     return Result(
         place=place,
@@ -209,4 +257,10 @@ def screen(note: str, condition: str, location: str = "", radius_miles: float = 
         trace_id=trace_id,
         started_at=started_at,
         calls=call_log.for_trace(trace_id) if call_log else [],
+        search_total=getattr(candidates, "total", None),
+        search_pages=getattr(candidates, "pages", 0),
+        search_capped=getattr(candidates, "capped", False),
+        timings=timings,
+        ranked=[c.trial.nct_id for c in kept],
+        per_trial=per_trial_costs(traces[first_trace:]) if isinstance(traces, list) else {},
     )

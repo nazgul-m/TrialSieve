@@ -14,16 +14,19 @@ import urllib.request
 
 import pytest
 
-from app import geo, search, serve
+from app import geo, pipeline, search, serve
 from app.geo import miles_between
 from app.ranker import NearestFirst
 from app.replay import load_ctgov
-from app.serve import EXAMPLE, make_server
+from app.serve import make_server
 from trialsieve import calllog
 from trialsieve.gemini import make_judge
 from trialsieve.judge import DEFAULT_PROMPT
 
-RECORDED = load_ctgov()
+RECORDED = load_ctgov()  # the Dec 2 recording: one page of 200 trials for the old five-sentence note
+EXAMPLE = ("45-year-old woman with HER2-positive metastatic breast cancer, diagnosed 2024. "
+           "ECOG performance status 1. Prior treatment with trastuzumab and pertuzumab. "
+           "No brain metastases. Lives in Brooklyn, NY 11215.")
 
 
 @pytest.fixture
@@ -34,12 +37,15 @@ def recorded_web(monkeypatch, tmp_path, no_network, no_key):
     def ctgov(url: str, *args, **kwargs) -> dict:
         query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
         asked.append(query)
+        query.pop("countTotal", None)  # the Dec 2 search did not ask for the total
         for page in RECORDED["pages"]:
             if dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(page["url"]).query)) == query:
                 return page["answer"]
         raise AssertionError(f"no recorded answer for {url}")
 
     monkeypatch.setattr(search, "_get", ctgov)
+    # The Dec 2 recording holds the first page only, so this search stops there (the app reads every page)
+    monkeypatch.setattr(pipeline, "search_near", lambda *a, **k: search.search_near(*a, **{**k, "limit": 200}))
     zips = tmp_path / "zip_cache.json"
     place = RECORDED["place"]
     zips.write_text(json.dumps({place["zip_code"]: {k: place[k] for k in ("city", "state", "lat", "lon")}}))
