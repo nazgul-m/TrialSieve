@@ -23,8 +23,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-RANKERS = ["minilm", "bge_small", "bge_base", "medcpt", "medcpt_ce_all", "minilm_ce50", "minilm_ce100",
-           "msmarco_ce_all", "minilm_msce50", "minilm_msce100", "shipped"]
+RANKERS = ["minilm", "minilm_l12", "mpnet", "multiqa_minilm", "bge_small", "bge_base", "medcpt", "medcpt_ce_all",
+           "minilm_ce50", "minilm_ce100", "msmarco_ce_all", "minilm_msce50", "minilm_msce100", "shipped"]
+SIBLINGS = {"minilm_l12": ("sentence-transformers/all-MiniLM-L12-v2", 256),
+            "mpnet": ("sentence-transformers/all-mpnet-base-v2", None),
+            "multiqa_minilm": ("sentence-transformers/multi-qa-MiniLM-L6-cos-v1", None)}
 
 
 def demo_candidates():
@@ -56,6 +59,16 @@ def build(name: str, device: str):
         from app.ranker import EmbeddingRanker
 
         return EmbeddingRanker(model=SentenceTransformer(EmbeddingRanker.MODEL_NAME, device=device))
+    if name in SIBLINGS:  # MiniLM's siblings: the app's EmbeddingRanker with another model
+        from sentence_transformers import SentenceTransformer
+
+        from app.ranker import EmbeddingRanker
+
+        model_name, window = SIBLINGS[name]
+        model = SentenceTransformer(model_name, device=device)
+        if window:
+            model.max_seq_length = window
+        return EmbeddingRanker(model=model)
     if name.startswith("bge_"):
         from sentence_transformers import SentenceTransformer
 
