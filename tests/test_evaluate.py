@@ -92,6 +92,8 @@ def test_test_split_needs_a_reason_runs_once_and_is_recorded(tmp_path, monkeypat
         run_test_split(d, tmp_path / "r0")
     with pytest.raises(SystemExit, match="held-out-reason"):
         run_test_split(d, tmp_path / "r0", "--held-out-reason", "x")  # a reason must be written out
+    with pytest.raises(SystemExit, match="no note"):  # a typo in --patients does not use up the run
+        run_test_split(d, tmp_path / "r0", "--held-out-reason", "fixture check of the guard", "--patients", "trec-2022999")
     assert not ledger.exists() and not (tmp_path / "r0").exists()
 
     run_test_split(d, tmp_path / "r1", "--held-out-reason", "fixture check of the guard")

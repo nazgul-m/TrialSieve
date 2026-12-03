@@ -218,15 +218,7 @@ def run(a) -> dict:
     else:
         judge = MockJudge()
 
-    ledger_entry = None
-    if a.split == "test":
-        ledger_entry = heldout.start_run(command, a.held_out_reason, a.rerun_reason,
-                                         data={"files": files, "ranking": str(ranking_path),
-                                               "keyword_ranking": str(keyword_path)})
-        print(f"held-out run {ledger_entry['run_number']} recorded in {heldout.LEDGER}")
-
     notes = trec.load_queries(trec_dir)
-    qrels = trec.load_qrels(trec_dir, allow_held_out=(a.split == "test"))
     ranking = trec.load_ranking(ranking_path)
     keyword = trec.load_ranking(keyword_path)
     if a.patients == "all":
@@ -235,13 +227,25 @@ def run(a) -> dict:
         wanted = [p.strip() for p in a.patients.split(",") if p.strip()]
     if a.max_patients:
         wanted = wanted[:a.max_patients]
+    for p in wanted:  # checked before the held-out record, so a typo does not use up the one run
+        if p not in notes or p not in ranking or p not in keyword:
+            raise EvalError(f"{p}: no note or no ranking")
+    if not wanted:
+        raise EvalError("no patients to score")
+
+    ledger_entry = None
+    if a.split == "test":
+        ledger_entry = heldout.start_run(command, a.held_out_reason, a.rerun_reason,
+                                         data={"files": files, "ranking": str(ranking_path),
+                                               "keyword_ranking": str(keyword_path)})
+        print(f"held-out run {ledger_entry['run_number']} recorded in {heldout.LEDGER}")
+
+    qrels = trec.load_qrels(trec_dir, allow_held_out=(a.split == "test"))
     judged = defaultdict(set)
     for (p, n) in qrels:
         judged[p].add(n)
     for p in wanted:
-        if p not in notes or p not in ranking:
-            raise EvalError(f"{p}: no note or no ranking")
-        if set(ranking[p]) != judged[p] or set(keyword.get(p, [])) != judged[p]:
+        if set(ranking[p]) != judged[p] or set(keyword[p]) != judged[p]:
             raise EvalError(f"{p}: the ranking files do not hold exactly the judged trials of this patient")
     ids = {n for p in wanted for n in ranking[p]}
     snap = trec.load_snapshot_trials(trec_dir)
