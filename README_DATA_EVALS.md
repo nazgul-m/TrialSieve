@@ -123,9 +123,10 @@ python -m trialsieve evaluate --split test --judge gemini --max-usd 4 \
 - A second run is refused unless `--rerun-reason "..."` says why; it is recorded too.
 - The judge is set up before the record, so a missing key does not use up the run, and
   `--cache-only` is refused on the test set.
-- Cost: about $0.054 a patient at list price for the top 20, so about $2.70 for 50
-  patients. Check the credits first: a run that stops at `--max-usd` or a 402 is
-  incomplete and needs `--rerun-reason`.
+- Cost: with prompt v3, about 5 to 6 cents a patient at list price for the top 20 (v2 cost
+  5.4 cents on dev patients 1-20 and 4.2 on 21-75; v3's check adds about 0.8), so about $3
+  for 50 patients. No answer for them is cached, so every call is paid. Check the credits
+  first: a run that stops at `--max-usd` or a 402 is incomplete and needs `--rerun-reason`.
 - Half price: add `--batch` to make every model call in Gemini Batch Mode first (about
   $1.50 for the 50 patients). Its collect passes read no labels and leave the ledger
   alone; the scoring pass that follows is the one recorded, and it starts only once every
@@ -136,7 +137,7 @@ python -m trialsieve evaluate --split test --judge gemini --max-usd 4 \
 ## Rule agreement with physicians
 
 ```bash
-python -m trialsieve agree --source trialgpt --judge gemini --max-usd 0.40   # about $0.19, 45 seconds
+python -m trialsieve agree --source trialgpt --judge gemini --max-usd 0.40   # about $0.20 with v3 ($0.19 with v2, 45 seconds)
 ```
 
 TrialGPT released physicians' labels for single eligibility criteria (Hugging Face
@@ -181,11 +182,14 @@ from the physicians' data: criteria they call unknown.
 
 ## Dev results (Dec 3)
 
-Details, the commands and every row are in `results/2026-12-03/evals/`.
+Details, the commands and every row are in `results/2026-12-03/evals/`. These runs rank
+with MiniLM. With MPNet, the ranker since Dec 3, the full-list NDCG@10 is 0.631, 2.61
+times keyword search (2.16 to 3.21), and 52.1% of the 5,570 eligible pairs rank below 100
+(`results/2026-12-03/ranking`).
 
 | Measure | Result (95% CI) | Target |
 |---|---|---|
-| NDCG@10, embeddings vs keyword search, 75 patients | 0.594 (0.545 to 0.646) vs 0.241 (0.196 to 0.292); 2.46 times (2.04 to 3.01) | met |
+| NDCG@10, MiniLM embeddings vs keyword search, 75 patients | 0.594 (0.545 to 0.646) vs 0.241 (0.196 to 0.292); gain +0.353 (+0.289 to +0.416); 2.46 times (2.04 to 3.01) | met |
 | Expert-eligible pairs the hard rules drop | 67 of 5,570 = 1.2% (0.8% to 1.6%) | 0: not met (mostly label errors, Nov 20) |
 | Excluded shown as likely eligible, Gemini v2, patients 1-20 | 5/180 = 2.8% (0.0% to 7.1%) | met |
 | Eligible we exclude, Gemini v2, patients 1-20 | 46/136 = 33.8% (26.1% to 41.5%); 11-20 alone 38.5% | not met |
