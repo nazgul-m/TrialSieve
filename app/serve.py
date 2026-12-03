@@ -279,7 +279,8 @@ def card(scr, where: str, css_class: str) -> str:
     if scr.to_check:
         items = "".join(f"<li>{html.escape(c)}</li>" for c in scr.to_check[:12])
         more = f"<li class=src>and {len(scr.to_check) - 12} more</li>" if len(scr.to_check) > 12 else ""
-        checks = (f"<details><summary>{len(scr.to_check)} rules to check in the chart</summary>"
+        n = len(scr.to_check)
+        checks = (f"<details><summary>{n} rule{'' if n == 1 else 's'} to check in the chart</summary>"
                   f"<ul>{items}{more}</ul></details>")
     return (f"<div class='card {css_class}'>"
             f"<h3><a href='{link}' target=_blank rel=noopener>{html.escape(scr.title or scr.nct_id)}</a></h3>"

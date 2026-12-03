@@ -350,6 +350,7 @@ def text_table(summary: dict) -> str:
 def markdown(summary: dict) -> str:
     s, t, avg = summary["settings"], summary["totals"], summary["averages"]
     cached = t["cache_hits"]
+    merged = any(p.get("rescreened_at") for p in summary["patients"])
     lines = [
         f"Made by `python -m app --panel --top-k {s['top_k']}` on {summary['made_at_et']} "
         f"(code {summary['code_version'] or 'unknown'}). Judge: {', '.join(s['judges']) or s['judge']}, prompt "
@@ -371,7 +372,8 @@ def markdown(summary: dict) -> str:
            if all(p.get("reading_cached") for p in summary["patients"]) else
            f"Reading the note before the screen took {avg['read_seconds']:.1f} s more. ")
         + f"Cents are what the model calls cost, reading the note included"
-        + (f"; {cached:.0f} of the {t['model_calls']:.0f} calls came from the model cache, so this run cost "
+        + (f"; {cached:.0f} of the {t['model_calls']:.0f} calls came from the model cache, so "
+           f"{'these screens' if merged else 'this run'} cost "
            f"${t['cost_usd']:.3f} against ${t['list_cost_usd']:.3f} without the cache." if cached else
            f"; every call was new, so time and cost are a first run's: ${t['cost_usd']:.3f} in all."),
         "",
@@ -398,9 +400,11 @@ def markdown(summary: dict) -> str:
                      f"{row['list_cost_usd_per_patient'] * 100:.1f} cents | {row['most_list_cost_usd'] * 100:.1f} cents | "
                      f"{secs} |")
     b = summary["budget"]
-    lines += ["", f"Real model calls in this run: ${b['spent_usd']:.3f}"
+    lines += ["", ("Real model calls in the last run into this folder (`--only`): " if merged else
+                   "Real model calls in this run: ") + f"${b['spent_usd']:.3f}"
               + (f" of a ${b['max_usd']:.2f} limit" if b["max_usd"] else "")
-              + (f"; stopped: {b['stopped']}" if b["stopped"] else "") + "."]
+              + (f"; stopped: {b['stopped']}" if b["stopped"] else "") + "."
+              + (" The cents column is each patient's own screen." if merged else "")]
     failed = [p for p in summary["patients"] if p["model_errors"]]
     if failed:
         lines += ["", "Incomplete screens (model calls failed or refused; their rules show as unknown, and "
