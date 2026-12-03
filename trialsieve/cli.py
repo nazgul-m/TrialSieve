@@ -96,20 +96,19 @@ def cmd_screen(a: argparse.Namespace) -> None:
 
 
 def cmd_download(a: argparse.Namespace) -> None:
-    print(trec.download(a.year, a.data_dir))
+    out = trec.download(a.year, a.data_dir)
+    checks = trec.check_files(a.year, out)
+    print(out)
+    for name, state in checks.items():
+        print(f"  {name}: {state}")
 
 
-def _trial_for(nct: str, snap: dict, api: dict):
-    """The 2021 text the TREC experts judged, with today's age and sex fields.
-
-    About half the judged trials are missing from TrialGPT's file; for those the
-    live ClinicalTrials.gov record is the only text we have (it may have changed).
-    """
-    if nct in snap:
-        return snap[nct].with_structured_fields(api[nct]) if nct in api else snap[nct]
-    if nct in api:
-        return api[nct]
-    raise SystemExit(f"{nct}: not in the TREC files or on ClinicalTrials.gov")
+def _trial_for(nct: str, snap: dict, api: dict, records: dict | None = None):
+    """The 2021 text the TREC experts judged, with today's age and sex fields (trec.trial_for)."""
+    try:
+        return trec.trial_for(nct, snap, api, records)
+    except KeyError as e:
+        raise SystemExit(str(e.args[0])) from None
 
 
 def _structured(trec_dir: str, cache: str, ids: set[str]) -> dict:
@@ -162,13 +161,7 @@ def cmd_trec_screen(a: argparse.Namespace) -> None:
     if a.ranking:
         # The product's path: the ranker's top K trials per patient (e.g. Nazgul's
         # data/shared/embedding_top20_2021.csv), not every judged trial.
-        import csv
-
-        ranked: dict[str, list[tuple[int, str]]] = {}
-        with open(a.ranking, newline="") as f:
-            for row in csv.DictReader(f):
-                ranked.setdefault(row["patient_id"], []).append((int(row["rank"]), row["trial_id"]))
-        per_patient = {pid: [n for _, n in sorted(rows)[:a.top]] for pid, rows in ranked.items()}
+        per_patient = {pid: ids[:a.top] for pid, ids in trec.load_ranking(a.ranking).items()}
     else:
         data = json.loads((Path(a.trec_dir) / "retrieved_trials.json").read_text())
         per_patient = {inst["patient_id"]: [t["NCTID"] for lab in ("2", "1", "0") for t in inst.get(lab, [])]
@@ -472,8 +465,8 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--worksheet")
     s.set_defaults(fn=cmd_screen)
 
-    s = sub.add_parser("trec-download", help="download TrialGPT's TREC files")
-    s.add_argument("--year", type=int, default=2021)
+    s = sub.add_parser("trec-download", help="download TrialGPT's TREC files (2021 dev, 2022 held-out test)")
+    s.add_argument("--year", type=int, choices=[2021, 2022], default=2021)
     s.add_argument("--data-dir", default="data")
     s.set_defaults(fn=cmd_download)
 
@@ -540,7 +533,10 @@ def main(argv: list[str] | None = None) -> None:
     s.set_defaults(fn=cmd_label)
 
     a = p.parse_args(argv)
-    a.fn(a)
+    try:
+        a.fn(a)
+    except trec.HeldOutError as e:  # any command pointed at the held-out labels
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":
