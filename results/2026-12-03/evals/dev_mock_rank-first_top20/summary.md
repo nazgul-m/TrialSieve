@@ -23,7 +23,7 @@ Mock judge: every rule is unknown, so only the code rules can exclude and nothin
 
 ## Missed patients: where every expert-eligible pair ends
 
-Ranker first (as the app today), then the top 20 screened; a pair a hard rule drops counts there first.
+Ranker first (as the app did until Dec 2), then the top 20 screened; a pair a hard rule drops counts there first.
 
 | Stage | Eligible pairs | Share | 95% CI | Excluded pairs | Share |
 |---|---|---|---|---|---|

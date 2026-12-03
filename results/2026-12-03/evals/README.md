@@ -12,7 +12,7 @@ cache, so rerunning them is free; the real model calls behind them are listed un
 | Folder | What |
 |---|---|
 | `dev_mock_rules-first_top20` | All 75 dev patients. Hard rules, then the ranker's top 20, then the mock judge (every rule unknown) |
-| `dev_mock_rank-first_top20` | The same with the ranker first, as the app does today |
+| `dev_mock_rank-first_top20` | The same with the ranker first, as the app did until Dec 2 |
 | `dev_gemini_rules-first_top20_patients01-20` | Gemini, prompt v2, dev patients 1-20 |
 | `dev_gemini_rules-first_top20_patients11-20` | The same, patients 11-20 only: prompt v2 was written from 1-10 |
 | `dev_gemini_rank-first_top20_patients01-20` | Gemini with the ranker first; reproduces the Nov 28 numbers exactly |
@@ -64,9 +64,9 @@ likely eligible.
 1. **Hard rules before the ranker.** With the mock judge on all 75 patients, filtering age
    and sex before ranking puts 617 expert-eligible trials in front of the coordinator
    instead of 548 (12.6% more), and 73 instead of 71 patients see at least one, for 1,500
-   judge calls instead of 1,312. The app ranks first today (app/pipeline.py); we recommend it
-   filter first, as the plan describes. `evaluate` does that by default; `--order rank-first`
-   scores the app as it is.
+   judge calls instead of 1,312. The app ranked first when this ran; on this evidence it has
+   filtered first since the evening of Dec 2 (app/pipeline.py), as the plan describes.
+   `evaluate` does that by default; `--order rank-first` scores the old order.
 2. **Rule agreement is far below target, for one main reason.** 363 of the 452
    disagreements with physicians are exclusion criteria the note never mentions: the
    physicians mark them "not excluded", our judge marks them unknown (105 of those because

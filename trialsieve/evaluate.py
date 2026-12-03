@@ -20,8 +20,8 @@ and scores it against the TREC experts' labels (2 eligible, 1 excluded, 0 not re
   needs information, likely eligible).
 
 Every number has a 95% interval from bootstrap resamples of patients. `--order rank-first`
-ranks before the hard rules instead, as app/pipeline.py does today; with the mock judge it
-reproduces the Nov 26 numbers.
+ranks before the hard rules instead, as app/pipeline.py did until Dec 2 (the app filters
+first now, like the default here); with the mock judge it reproduces the Nov 26 numbers.
 
 --split dev is TREC 2021 (75 patients). --split test is TREC 2022 (50 patients), held
 out: it needs --held-out-reason, is recorded in results/held_out_ledger.jsonl, and runs
@@ -570,7 +570,7 @@ def summary_markdown(m: dict) -> str:
         "",
         f"Hard rules first, then the ranker's top {run['rank_cutoff']}, then the {k} trials screened, then the judge."
         if run["order"] == "rules-first" else
-        f"Ranker first (as the app today), then the top {k} screened; a pair a hard rule drops counts there first.",
+        f"Ranker first (as the app did until Dec 2), then the top {k} screened; a pair a hard rule drops counts there first.",
         "",
         "| Stage | Eligible pairs | Share | 95% CI | Excluded pairs | Share |",
         "|---|---|---|---|---|---|",

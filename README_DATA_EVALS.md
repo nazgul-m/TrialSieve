@@ -203,8 +203,9 @@ What the numbers say:
   20; 3% are excluded by the judge, 4% need information, 2% are likely eligible. Still, 19
   of 20 patients see at least one eligible trial as likely eligible or needs information.
 - **Hard rules before the ranker** put 617 eligible trials in front of the coordinator
-  instead of 548 (75 patients), for 14% more judge calls. The app ranks first today; we
-  recommend it filter first. `evaluate` does by default.
+  instead of 548 (75 patients, 12.6% more), for 14% more judge calls. The app ranked first
+  when this ran; it has filtered first since the evening of Dec 2, and `evaluate` does by
+  default.
 - **Agreement with physicians fails mainly on silent exclusions.** 363 of 452 disagreements
   are exclusion criteria the note never mentions: physicians say not excluded, our judge
   says unknown. That does not exclude anyone in the app. Our judge rules a patient out

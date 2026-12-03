@@ -23,7 +23,7 @@ Model calls 370 (370 from the cache, 0 failed or refused); spent $0.0000, list p
 
 ## Missed patients: where every expert-eligible pair ends
 
-Ranker first (as the app today), then the top 20 screened; a pair a hard rule drops counts there first.
+Ranker first (as the app did until Dec 2), then the top 20 screened; a pair a hard rule drops counts there first.
 
 | Stage | Eligible pairs | Share | 95% CI | Excluded pairs | Share |
 |---|---|---|---|---|---|

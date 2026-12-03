@@ -597,9 +597,11 @@ def main(argv: list[str] | None = None) -> None:
                    help="dev: TREC 2021, 75 patients. test: TREC 2022, 50 patients, held out")
     s.add_argument("--judge", choices=["mock", "gemini"], default="mock")
     s.add_argument("--prompt", default=DEFAULT_PROMPT, help="prompt version in trialsieve/prompts (gemini)")
-    s.add_argument("--top", type=int, default=20, help="trials per patient that go to the judge (the app's top_k)")
+    s.add_argument("--top", type=int, default=20,
+                   help="trials per patient that go to the judge (default 20; the app judges 15 by default)")
     s.add_argument("--order", choices=["rules-first", "rank-first"], default="rules-first",
-                   help="rules-first: hard rules drop trials before ranking; rank-first: as app/pipeline.py today")
+                   help="rules-first (as the app): hard rules drop trials before ranking; "
+                        "rank-first: as app/pipeline.py did until Dec 2")
     s.add_argument("--rank-cutoff", type=int, default=100, help="the funnel's ranking stage: top N after ranking")
     s.add_argument("--patients", default="all", help='comma-separated IDs, or "all" (in the TREC order)')
     s.add_argument("--max-patients", type=int, help="only the first N of --patients")

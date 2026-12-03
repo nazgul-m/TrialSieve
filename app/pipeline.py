@@ -8,11 +8,12 @@
                                        status, rules out (code, no model)
         -> ranker.rank                 keep the best top_k of the rest (Nazgul's embedding ranker)
         -> trialsieve.screen_patient   hard rules, then rule-by-rule judging
+        -> Result                      three groups, quotes, worksheet, cost and time
 
 The code rules run before the ranker so its top_k holds only trials the patient can still
-be in: on the 75 TREC dev patients that put 14% more expert-eligible trials into the top 20
-than ranking first (results/2026-12-03/evals).
-        -> Result                      three groups, quotes, worksheet, cost and time
+be in: on the 75 TREC dev patients that put 12.6% more expert-eligible trials into the top
+20 than ranking first (617 against 548, with MiniLM), for 14% more judge calls
+(results/2026-12-03/evals).
 
 Cost and time per patient come from the call log (`trialsieve/calllog.py`): the judge's
 client writes one record per model call under the screen's trace ID, and the Result
