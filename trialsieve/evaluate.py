@@ -301,6 +301,15 @@ def summarize(runs: list[PatientRun], a, year, trec_dir, ranking_path, keyword_p
         "excluded": category_shares([(f["patient_id"], f["stage"]) for f in funnel_rows if f["label"] == 1],
                                     STAGES, boot),
     }
+    shown = {r.patient_id: {f["stage"] for f in r.funnel if f["label"] == 2} for r in runs
+             if any(f["label"] == 2 for f in r.funnel)}
+    funnel["patients_with_an_eligible_trial_shown"] = {
+        "likely_eligible": rate_with_ci([(p, "likely_eligible" in st) for p, st in shown.items()], boot),
+        "likely_eligible_or_needs_information": rate_with_ci(
+            [(p, bool(st & {"likely_eligible", "needs_information"})) for p, st in shown.items()], boot),
+        "note": "Patients with at least one expert-eligible trial among their judged candidates, and how many "
+                "of them see at least one such trial in the group named.",
+    }
     quotes = {
         "found_word_for_word": rate_with_ci(
             [(r.patient_id, st == "found") for r in runs for _, _, st in r.quotes if st != "missing"], boot),
@@ -494,7 +503,12 @@ def summary_markdown(m: dict) -> str:
         es = f"{e['share']:.1%}" if e["share"] is not None else "n/a"
         xs = f"{x['share']:.1%}" if x["share"] is not None else "n/a"
         lines.append(f"| {names[s]} | {e['count']} | {es} | {ci} | {x['count']} | {xs} |")
-    lines += ["", f"{fe['pairs']} expert-eligible and {fx['pairs']} expert-excluded pairs among the judged candidates.", ""]
+    pe = m["missed_patients_funnel"]["patients_with_an_eligible_trial_shown"]
+    lines += ["", f"{fe['pairs']} expert-eligible and {fx['pairs']} expert-excluded pairs among the judged candidates.", "",
+              "| Patients who see at least one expert-eligible trial | Patients | 95% CI |", "|---|---|---|",
+              f"| ... as likely eligible | {_fmt_rate(pe['likely_eligible'])} |",
+              f"| ... as likely eligible or needs information | {_fmt_rate(pe['likely_eligible_or_needs_information'])} |",
+              ""]
     return "\n".join(lines)
 
 
