@@ -14,6 +14,9 @@ label). Prompts listed in `NEGATIVE_TAGS` mark rules written in the negative
 `judge_v3` is two steps (`TWO_STEP`): prompt v2 judges every rule, then a check
 prompt looks again, with only those rules in view, at each verdict that would
 exclude the patient. The trial is excluded only when both readings say so.
+
+A trial with more rules than one answer can hold (`MAX_RULES_PER_CALL`) is judged
+in parts, with the same prompt, and the verdicts are merged; both steps do this.
 """
 from __future__ import annotations
 
@@ -49,6 +52,35 @@ TWO_STEP = {"judge_v3": ("judge_v2", "judge_v3_check")}
 # costs 0.8 cents more per patient (results/2026-12-03/judge). Hiding a trial the patient could
 # join is the costlier mistake for a coordinator, so v3 wins.
 DEFAULT_PROMPT = "judge_v3"
+
+# The most rules one model call judges. A trial with more is judged in parts of at most this
+# many rules, in order and as even as possible, and the verdicts are merged. A trial with this
+# many or fewer gets the same single call as before, so its cached answer still applies.
+# Chosen from the data on Dec 3, 2026: an answer must fit in the client's 8,192 output tokens
+# (gemini.py). Of the 791 judge answers in the model cache with 15 or more rules, none used more
+# than 81 output tokens per rule (the demo panel's long notes; TREC notes average 57), so 80
+# rules need at most about 6,500 tokens, 79% of the limit. The largest complete answer had 72
+# rules. Only 4 of the dev run's 1,500 pairs (83 to 93 rules, none answered yet) and 1 of the
+# panel's 160 judged trials (NCT04802759: 147 rules, cut off at the limit) have more than 80.
+MAX_RULES_PER_CALL = 80
+
+
+def chunk_rules(rules: list[Rule], limit: int = MAX_RULES_PER_CALL) -> list[list[Rule]]:
+    """The rules in order, in the fewest parts of at most `limit` rules, as even as possible.
+
+    80 rules or fewer stay one part; 147 make two parts of 74 and 73.
+    """
+    limit = max(1, limit)
+    if len(rules) <= limit:
+        return [rules]
+    count = -(-len(rules) // limit)
+    size, extra = divmod(len(rules), count)
+    parts, start = [], 0
+    for i in range(count):
+        end = start + size + (1 if i < extra else 0)
+        parts.append(rules[start:end])
+        start = end
+    return parts
 
 
 def load_answer_schema(prompt_version: str) -> dict | None:
@@ -223,24 +255,31 @@ _LABELS = {
 
 
 class LLMJudge:
-    """One model call per trial: all rules at once, JSON out.
+    """One model call per trial: all rules at once (in parts for a very long trial), JSON out.
 
     `client(prompt)` returns the model's text, or an object with `.text` and token
     counts (`gemini.Reply`). A call that fails after the client's retries does not
     stop the screen: every rule of that trial comes back unknown, and the trace
     keeps the error so the page and the logs can say so.
 
+    A trial with more than `max_rules` rules (default `MAX_RULES_PER_CALL`) is judged in
+    parts (`chunk_rules`), one call each, with the same prompt and only that part's rules
+    listed; the verdicts are merged in rule order. A failed or cut-off part leaves only
+    its own rules unknown.
+
     For a two-step version (`TWO_STEP`), a second call per trial re-judges the rules
     the first call marked as excluding the patient (only those whose quote is in the
     note: the others become unknown anyway), and any decisive verdict that contradicts
     itself. The second reading replaces the first for those rules. Trials with
-    nothing to check cost one call, as before.
+    nothing to check cost one call, as before. The check reads the merged verdicts of
+    every part and is itself split the same way when it has more than `max_rules` rules.
     """
 
     def __init__(self, client: Callable[[str], object], model: str = "unset", prompt_version: str = "judge_v1",
-                 _step: str = "judge"):
+                 _step: str = "judge", max_rules: int = MAX_RULES_PER_CALL):
         self.model = model
         self.prompt_version = prompt_version
+        self.max_rules = max_rules
         first, check = TWO_STEP.get(prompt_version, (prompt_version, None))
         self.prompt_name = first  # the prompt file this judge fills in
         self.template = (PROMPT_DIR / f"{first}.txt").read_text()
@@ -267,7 +306,8 @@ class LLMJudge:
             check_thinking = os.environ.get("TRIALSIEVE_CHECK_THINKING") or thinking
             if check_thinking:  # e.g. "low" where "minimal" is refused
                 settings["thinking_level"] = check_thinking
-            self.checker = LLMJudge(client_variant(given, **settings), check_model, check, _step="check")
+            self.checker = LLMJudge(client_variant(given, **settings), check_model, check, _step="check",
+                                    max_rules=max_rules)
             self.checker.traces = self.traces  # one log for both steps
             self.checker.name = f"model:{check_model}, checked"
 
@@ -322,14 +362,14 @@ class LLMJudge:
         return out, problems
 
     def judge(self, note: str, trial: Trial, rules: list[Rule]) -> list[Verdict]:
-        verdicts = self._call(note, trial, rules)
+        verdicts = self._judge_all(note, trial, rules)
         if self.checker is None or not verdicts:
             return verdicts
         kinds = {r.id: r for r in rules}
         to_check = [kinds[v.rule_id] for v in verdicts if self._needs_check(v, kinds[v.rule_id], note)]
         if not to_check:
             return verdicts
-        second = {v.rule_id: v for v in self.checker._call(note, trial, to_check)}
+        second = {v.rule_id: v for v in self.checker._judge_all(note, trial, to_check)}
         out = []
         for v in verdicts:
             c = second.get(v.rule_id)
@@ -355,6 +395,11 @@ class LLMJudge:
         if effect(rule.kind, v.label) == Effect.FAILS and quote_in_note(v.quote, note):
             return True
         return verdict_problem(v, rule) in SELF_CONTRADICTIONS
+
+    def _judge_all(self, note: str, trial: Trial, rules: list[Rule]) -> list[Verdict]:
+        """One verdict per rule, in rule order: one call when the rules fit (`max_rules`), as
+        always, else one call per part (`chunk_rules`)."""
+        return [v for part in chunk_rules(rules, self.max_rules) for v in self._call(note, trial, part)]
 
     def _call(self, note: str, trial: Trial, rules: list[Rule]) -> list[Verdict]:
         if not rules:
