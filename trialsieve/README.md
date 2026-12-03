@@ -28,13 +28,13 @@ Python 3.10 or newer. The code uses only the standard library; tests need pytest
 
 ```bash
 python -m venv .venv && .venv/bin/pip install pytest==8.3.4
-.venv/bin/python -m pytest -q                                    # 47 tests, no network
+.venv/bin/python -m pytest -q                                    # 190 tests, no network (202 with the ranker)
 
 python -m trialsieve split NCT02008227                           # live trial -> rules
 python -m trialsieve screen --nct NCT02008227 NCT03548207 \
     --note "58-year-old woman with metastatic breast cancer, ECOG 1" --worksheet out.md
 
-python -m trialsieve trec-download --year 2021                   # TrialGPT's TREC 2021 files, ~47 MB
+python -m trialsieve trec-download --year 2021                   # TrialGPT's and TrialGPT 2.0's 2021 files, about 120 MB
 python -m trialsieve split-report                                # splitter stats + hand-check sheet
 python -m trialsieve trec-hard-rules                             # code rules vs every judged pair
 python -m trialsieve trec-screen --patients trec-20211,trec-202161
@@ -42,7 +42,7 @@ python -m trialsieve label-sheet --pairs trec-20211:NCT03370926 ...   # CSV to h
 python -m trialsieve label --sheet labels/jules_10_pairs.csv          # label it in the browser
 ```
 
-The first TREC run looks up about 26,000 trials on ClinicalTrials.gov (about 10 minutes,
+The first TREC run looks up about 26,000 trials on ClinicalTrials.gov (about 4 minutes,
 cached in `data/ctgov_cache`). The downloads and the cache (`data/trec_*`, `data/ctgov_cache`) are ignored by git; `data/shared/` stays in git for files the team shares.
 
 ## The model (Gemini)
