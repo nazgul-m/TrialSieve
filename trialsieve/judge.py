@@ -17,10 +17,12 @@ exclude the patient. The trial is excluded only when both readings say so.
 """
 from __future__ import annotations
 
-import copy
+import inspect
 import json
+import os
 import re
 import time
+import types
 import uuid
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -44,6 +46,62 @@ TWO_STEP = {"judge_v3": ("judge_v2", "judge_v3_check")}
 def load_answer_schema(prompt_version: str) -> dict | None:
     path = PROMPT_DIR / f"{prompt_version}.schema.json"
     return json.loads(path.read_text()) if path.exists() else None
+
+
+class _Variant:
+    """The same client with a few settings changed (answer schema, model, log labels).
+
+    Everything else is read from and written to the original object, so state it shares
+    across calls stays one: the call log and its trace id, retry pauses, the evals'
+    budget. Its methods run with the variant as `self`, so they see the changed settings.
+    """
+
+    def __init__(self, base: object, overrides: dict):
+        object.__setattr__(self, "_base", base)
+        object.__setattr__(self, "_over", overrides)
+
+    def __getattr__(self, name: str):
+        over = object.__getattribute__(self, "_over")
+        if name in over:
+            return over[name]
+        base = object.__getattribute__(self, "_base")
+        raw = inspect.getattr_static(type(base), name, None)
+        if isinstance(raw, types.FunctionType):
+            return types.MethodType(raw, self)
+        return getattr(base, name)
+
+    def __setattr__(self, name: str, value) -> None:
+        over = object.__getattribute__(self, "_over")
+        if name in over:
+            over[name] = value
+        else:
+            setattr(object.__getattribute__(self, "_base"), name, value)
+
+    def __call__(self, prompt: str):
+        base = object.__getattribute__(self, "_base")
+        return type(base).__call__(self, prompt)
+
+
+def client_variant(client, **settings):
+    """`client` with some settings changed, for one step or prompt; the original is untouched.
+
+    Only settings the client has are changed. A wrapper that holds the real client in
+    `.client` (the evals' MeteredClient) keeps its own state and gets a variant inside.
+    A variant of a variant is one variant of the original, with both sets of changes.
+    """
+    if isinstance(client, _Variant):
+        base = object.__getattribute__(client, "_base")
+        over = dict(object.__getattribute__(client, "_over"))
+    else:
+        base, over = client, {}
+    inner = over.get("client", getattr(base, "client", None))
+    if inner is not None and callable(inner):
+        over["client"] = client_variant(inner, **settings)
+        if "model" in settings and hasattr(base, "model"):
+            over["model"] = settings["model"]
+        return _Variant(base, over)
+    over.update({k: v for k, v in settings.items() if hasattr(base, k)})
+    return _Variant(base, over) if over else client
 
 
 class Judge(Protocol):
@@ -176,19 +234,23 @@ class LLMJudge:
         self.template = (PROMPT_DIR / f"{first}.txt").read_text()
         self.schema = load_answer_schema(first)
         given = client
-        if self.schema is not None and hasattr(client, "schema"):
-            # A copy, so a client shared with another judge keeps its own schema.
-            client = copy.copy(client)
-            client.schema = self.schema
+        if self.schema is not None:
+            client = client_variant(client, schema=self.schema)
         self.client = client
         self.step = _step
         self.traces: list[Trace] = []
         self.name = f"model:{model}"
         self.checker: LLMJudge | None = None
         if check:
-            self.checker = LLMJudge(given, model, check, _step="check")
+            # TRIALSIEVE_CHECK_MODEL runs only the check step on another model (a stronger one
+            # costs little there: few rules per call, and only for trials that would be excluded).
+            check_model = os.environ.get("TRIALSIEVE_CHECK_MODEL") or model
+            settings = {"step": "check", "prompt_version": check}
+            if check_model != model:
+                settings["model"] = check_model
+            self.checker = LLMJudge(client_variant(given, **settings), check_model, check, _step="check")
             self.checker.traces = self.traces  # one log for both steps
-            self.checker.name = f"model:{model}, checked"
+            self.checker.name = f"model:{check_model}, checked"
 
     def build_prompt(self, note: str, trial: Trial, rules: list[Rule]) -> str:
         lines = []

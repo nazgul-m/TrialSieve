@@ -157,6 +157,23 @@ def test_likely_eligible_settings():
     assert decide(rules, one_left, Policy.likely("routine"))[0] == Group.NEEDS_INFO  # not a routine check
 
 
+def test_check_step_can_run_on_another_model(monkeypatch):
+    class Client:
+        model = "gemini-3.5-flash-lite"
+        schema = None
+
+        def __call__(self, prompt):
+            return "{}"
+
+    shared = Client()
+    monkeypatch.setenv("TRIALSIEVE_CHECK_MODEL", "gemini-3.8-flash")
+    judge = LLMJudge(shared, model=shared.model, prompt_version="judge_v3")
+    assert judge.client is shared and shared.model == "gemini-3.5-flash-lite"
+    assert judge.checker.client.model == judge.checker.model == "gemini-3.8-flash"
+    monkeypatch.delenv("TRIALSIEVE_CHECK_MODEL")
+    assert LLMJudge(shared, model=shared.model, prompt_version="judge_v3").checker.model == "gemini-3.5-flash-lite"
+
+
 def test_two_step_rechecks_a_self_contradicting_verdict():
     # Dec 2 demo, ShortStop-HER2 (early-stage patients only). v2 excluded it for the wrong
     # reason (a metastatic cancer read as "severe, uncontrolled systemic disease") and marked
@@ -176,3 +193,29 @@ def test_two_step_rechecks_a_self_contradicting_verdict():
     stage = v3.verdict_for("inc-20")
     assert stage.label == Label.NOT_MET and "[first reading: met]" in stage.reason
     assert v3.verdict_for("inc-28").label == Label.UNKNOWN
+
+
+def test_check_step_shares_the_real_client_and_keeps_its_cache_keys(tmp_path, monkeypatch):
+    from trialsieve.gemini import GeminiClient
+
+    sent = []
+
+    def transport(url, headers, body, timeout):
+        sent.append((url, json.loads(body)))
+        reply = {"candidates": [{"content": {"parts": [{"text": '{"verdicts": []}'}]}, "finishReason": "STOP"}],
+                 "usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 2}}
+        return 200, json.dumps(reply).encode(), {}
+
+    client = GeminiClient(api_key="test-key", cache_dir=tmp_path, transport=transport, sleep=lambda s: None)
+    judge = LLMJudge(client, model=client.model, prompt_version="judge_v3")
+    check = judge.checker.client
+    check("a check prompt")
+    first_schema = list(client.body("x")["generationConfig"]["responseJsonSchema"]["properties"]["verdicts"]
+                        ["items"]["properties"])
+    check_schema = list(sent[0][1]["generationConfig"]["responseJsonSchema"]["properties"]["verdicts"]
+                        ["items"]["properties"])
+    assert first_schema == ["rule_id", "label", "quote", "reason"] and check_schema[1] == "reason"
+    check._pause_until = 42.0  # retry pauses are shared with the original client
+    assert client._pause_until == 42.0
+    check("a check prompt")  # the second time it comes from the shared disk cache
+    assert len(sent) == 1 and len(list(tmp_path.glob("*.json"))) == 1
