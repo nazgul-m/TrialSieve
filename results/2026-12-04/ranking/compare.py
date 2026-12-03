@@ -326,6 +326,13 @@ def r_minilm_ce(ctx, depth, which="medcpt"):
     return rerank_top(r_minilm(ctx), cross_cache(ctx, which), ctx.fails, depth)
 
 
+def r_minilm_mpnet(ctx, depth):
+    """MiniLM's top `depth` (rules-first) reordered by MPNet's similarity: MPNet reads only `depth` trials."""
+    second = {(p, n): s for p, ranked in r_st(ctx, "sentence-transformers/all-mpnet-base-v2", "mpnet").items()
+              for n, s in ranked}
+    return rerank_top(r_minilm(ctx), second, ctx.fails, depth)
+
+
 class GlobalBM25:
     """BM25 (k1 1.5, b 0.75, as trialsieve.rankers) with one index over every candidate trial:
     document frequencies and the average length come from all 26,162 trials, not one patient's."""
@@ -391,6 +398,8 @@ RANKERS = {
                    "all-MiniLM-L12-v2 (33M, 12 layers, same training as the current model), current text, 256"),
     "mpnet": (lambda c: r_st(c, "sentence-transformers/all-mpnet-base-v2", "mpnet"),
               "all-mpnet-base-v2 (110M, same training data), current text, 384 word pieces"),
+    "minilm_mpnet50": (lambda c: r_minilm_mpnet(c, 50), "minilm, then its top 50 reordered by mpnet"),
+    "minilm_mpnet100": (lambda c: r_minilm_mpnet(c, 100), "minilm, then its top 100 reordered by mpnet"),
     "multiqa_minilm": (lambda c: r_st(c, "sentence-transformers/multi-qa-MiniLM-L6-cos-v1", "multiqa_minilm"),
                        "multi-qa-MiniLM-L6-cos-v1 (22M, trained for question to passage search), current text, 512"),
     "bge_small": (lambda c: r_bge(c, "small"), "BGE small v1.5 (33M), current text, 512 word pieces"),
@@ -413,7 +422,8 @@ RANKERS = {
 
 
 # Rerankers reorder the top of the rules-first list, as the app would; their full-list order is not meaningful.
-RULES_FIRST_ONLY = {"minilm_ce50", "minilm_ce100", "minilm_msce50", "minilm_msce100"}
+RULES_FIRST_ONLY = {"minilm_ce50", "minilm_ce100", "minilm_msce50", "minilm_msce100", "minilm_mpnet50",
+                    "minilm_mpnet100"}
 
 
 def ranking_path(cache: Path, name: str) -> Path:

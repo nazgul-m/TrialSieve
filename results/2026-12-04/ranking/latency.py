@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 RANKERS = ["minilm", "minilm_l12", "mpnet", "multiqa_minilm", "bge_small", "bge_base", "medcpt", "medcpt_ce_all",
-           "minilm_ce50", "minilm_ce100", "msmarco_ce_all", "minilm_msce50", "minilm_msce100"]
+           "minilm_ce50", "minilm_ce100", "msmarco_ce_all", "minilm_msce50", "minilm_msce100", "minilm_mpnet50",
+           "minilm_mpnet100"]
 SIBLINGS = {"minilm_l12": ("sentence-transformers/all-MiniLM-L12-v2", 256),
             "mpnet": ("sentence-transformers/all-mpnet-base-v2", None),
             "multiqa_minilm": ("sentence-transformers/multi-qa-MiniLM-L6-cos-v1", None)}
@@ -54,6 +55,8 @@ def build(name: str, device: str):
         from app.ranker import EmbeddingRanker
 
         return EmbeddingRanker(model=SentenceTransformer(EmbeddingRanker.MODEL_NAME, device=device))
+    if name.startswith("minilm_mpnet"):  # MiniLM, then MPNet reorders its top N
+        return _Rerank(build("minilm", device), build("mpnet", device), int(name[len("minilm_mpnet"):]))
     if name in SIBLINGS:  # MiniLM's siblings: the app's EmbeddingRanker with another model
         from sentence_transformers import SentenceTransformer
 
@@ -122,6 +125,14 @@ class _Bi:
         sims = self.enc_trials([c.trial for c in candidates]) @ self.enc_notes([note])[0]
         order = sorted(range(len(candidates)), key=lambda i: (-float(sims[i]), candidates[i].trial.nct_id))
         return [candidates[i] for i in order[:top_k]]
+
+
+class _Rerank:
+    def __init__(self, first, second, depth):
+        self.first, self.second, self.depth = first, second, depth
+
+    def rank(self, note, candidates, top_k=20):
+        return self.second.rank(note, self.first.rank(note, candidates, top_k=self.depth), top_k=top_k)
 
 
 class _Cross:
