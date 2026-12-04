@@ -16,7 +16,7 @@
   a funnel of where eligible trials are lost, rule-level agreement with physicians (TrialGPT's
   1,014 labeled criteria) and a 20-case missing-fact test. The 2022 held-out set runs once; a
   ledger enforces it. Batch Mode makes an eval's model calls at half price.
-- Every model call is logged with its tokens, cost and time. Packages are pinned, and 198
+- Every model call is logged with its tokens, cost and time. Packages are pinned, and 199
   offline tests run on GitHub on every push.
 
 **Numbers** (TREC 2021 dev; details in the README)
@@ -35,8 +35,10 @@
 - After the freeze, a dev run of the frozen version in Batch Mode (the first full eval in it),
   then the held-out test once on Wed Dec 9, also in Batch Mode, and the replay recorded again.
 - Still open: whether an exclusion the note never mentions counts as not excluded; unknown for
-  15 of 20 deleted facts (target 17); hand labels for the 30 review pairs (none in the repo
-  yet); notes from the stakeholder calls (one per member, due Fri Dec 4).
+  15 of 20 deleted facts (target 17): 3 of the 5 misses are such exclusions, and a fix for the
+  other 2 (prompt v4, Dec 4) settles one without a net gain elsewhere, so v3 stays; hand
+  labels for the 30 review pairs (none in the repo yet); notes from the stakeholder calls
+  (one per member, due Fri Dec 4).
 - Brief, deck, appendix and video by Thu Dec 10.
 
 **Blocked or at risk**

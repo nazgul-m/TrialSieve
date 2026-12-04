@@ -48,7 +48,7 @@ cd trialsieve
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt          # the tests' packages, checked by hash
 .venv/bin/python -m pip install -r requirements-ranker.txt   # optional: adds the ranker (torch, about 1 GB)
-.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 198 tests, 210 with the ranker
+.venv/bin/python -m pytest -q                                # a few seconds, no network, no key: 199 tests, 211 with the ranker
 ```
 
 The screening code and the app need nothing beyond the standard library. Without the ranker's
@@ -164,6 +164,7 @@ Details and the commands that made each number are in the folder named.
 | Dec 3 | Prompt v3 (v2, then a second look at each rule that would exclude), patients 21-75, run once | Eligible trials we exclude 15.6% against 22.9% with v2 (paired -7.3 points, 95% CI -10.1 to -5.1). Excluded caught 70.8% against 75.6%. Shown as likely eligible 4.9% with both (95% CI 2.5% to 7.5%). 5.0 cents per patient | `results/2026-12-03/judge` |
 | Dec 3 | Ranking: 21 alternatives to MiniLM, chosen on dev patients 1-20, checked on 21-75 | MPNet on all 75: NDCG@10 0.655 against 0.620 for MiniLM (+0.034, 95% CI +0.001 to +0.066); eligible trials in the top 20, 12.0% against 11.1% (+1.0 points, +0.2 to +1.9), and below rank 100, 52.1% against 53.2%; the best keyword search scores 0.378. Now the app's and the evals' ranker: about 6 seconds a screen on a Mac's GPU, 15 on a laptop CPU | `results/2026-12-03/ranking` |
 | Dec 3 | Unknown when the fact is missing | 89.1% on the physicians' unknowns; 15 of 20 notes with one fact deleted (target 85%) | `results/2026-12-03/evals` |
+| Dec 4 | Why 5 of those 20 fail, and a fix tried (prompt v4) | All 5 are "not met" drawn from what the note leaves out, with real but unrelated quotes. 3 are exclusions the note never mentions, which physicians call not excluded too; 2 hide a trial. v4's check fixes 1 of the 2 reliably, the other half the time: 16 of 20. But physicians 560 against 563 of 1,014, and dev 1-20 one more eligible trial excluded: v3 stays the default | `results/2026-12-04/missing_fact` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
 from the cached model answers, at no cost).
@@ -176,7 +177,8 @@ the experts call eligible on those 55 patients (v2: 23%; target under 10%), whic
 trials from the coordinator. On patients 1-20, 23 of the 35 that remain look like lenient
 TREC labels. Against physicians, the judge rarely rules a patient out wrongly but often says
 unknown where they decide, mostly on exclusions the note never mentions; it says unknown for
-15 of 20 deleted facts (target 85%). Ranking is where most eligible trials are lost: with
+15 of 20 deleted facts (target 85%), and 3 of the 5 misses are those same silent exclusions,
+where physicians say not excluded. Ranking is where most eligible trials are lost: with
 MPNet, 52.1% of them rank below 100, and only each patient's top 20 is judged in the evals
 (15 in the app). The held-out 2022 test runs once, on Dec 9.
 
@@ -187,13 +189,14 @@ MPNet, 52.1% of them rank below 100, and only each patient's top 20 is judged in
   Eight made-up example patients with full notes are in a picker; `python -m app --panel`
   screens all eight in one command (Dec 3: 13 trials likely eligible for 6 of the 8, 8.5
   cents and 19 seconds per patient on average), and `--replay` shows all eight with no
-  network or key. The judge with prompt v3 (v2 still runs with `--prompt judge_v2`). The
+  network or key. The judge with prompt v3 (v2 still runs with `--prompt judge_v2`, and
+  v4, an opt-in check prompt measured on Dec 4, with `--prompt judge_v4`). The
   TREC 2021 evals for code rules, the judge and ranking, and one command that scores the
   whole pipeline with the missed-patients funnel, agreement with physicians and the
   missing-fact test, with a guard that lets the held-out test run only once. Batch Mode for
   those evals (`evaluate --batch`): every model call at half price, and a stopped run picks
   up its job instead of paying twice. A log of every model call with its cost and time, and
-  a cost report. Pinned packages; 198 offline tests (210 with the ranker), run by GitHub on
+  a cost report. Pinned packages; 199 offline tests (211 with the ranker), run by GitHub on
   every push.
 - Not yet: the fixes from the panel run, being worked on now (answers cut off at the output
   limit on trials with very many rules, exclusion headings the splitter misses, "at least
