@@ -1,0 +1,47 @@
+{
+ "run": {
+  "command": "python -m trialsieve missing-fact --judge gemini --prompt judge_v4 --cache-only --out results/2026-12-04/missing_fact/missing_fact_gemini_v4",
+  "time_et": "2026-12-04 6:49 PM EST",
+  "commit": "69709143e125d98e85b4ffa564a481b1517f2dc6",
+  "uncommitted_changes": [],
+  "judge": "gemini",
+  "prompt": "judge_v4",
+  "cases_file": "data/shared/missing_fact_cases.jsonl",
+  "complete": true
+ },
+ "unknown_when_fact_missing": {
+  "count": 16,
+  "of": 20,
+  "rate": 0.8,
+  "ci95": [
+   0.619,
+   0.9474
+  ],
+  "patients": 16
+ },
+ "unknown_before_quote_check": {
+  "count": 16,
+  "of": 20,
+  "rate": 0.8,
+  "ci95": [
+   0.619,
+   0.9474
+  ],
+  "patients": 16
+ },
+ "answers": {
+  "unknown": 16,
+  "met": 0,
+  "not_met": 4,
+  "not_applicable": 0
+ },
+ "target": 0.85,
+ "calls": {
+  "model_calls": 22,
+  "cache_hits": 22,
+  "failed_calls": 0,
+  "spent_usd": 0.0,
+  "list_price_usd": 0.0138,
+  "seconds": 0.6
+ }
+}

@@ -216,6 +216,11 @@ What the numbers say:
   where physicians do not on 1.3% of criteria (13 of 981).
 - **Silence read as "not met"** causes all 5 missing-fact failures, each with a real but
   irrelevant quote, so the quote check cannot catch them; 2 of them would wrongly exclude.
+  Dec 4 (`results/2026-12-04/missing_fact`): the other 3 are exclusions the note never
+  mentions, where physicians' labels say "not excluded" too, and every way tried to make the
+  judge say unknown there lowered agreement with physicians. A check prompt for the 2 that
+  exclude (prompt v4, opt-in) fixes one reliably and the other half the time, with no net
+  gain on dev or against physicians, so prompt v3 stays the default.
 - `--order rank-first` reproduces the Nov 26 and Nov 28 numbers exactly (code rules
   125/574 caught and 5/553 eligible excluded; v2 on patients 1-10, 21/70 and 77/95).
 

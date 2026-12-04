@@ -1,0 +1,245 @@
+{
+ "run": {
+  "command": "python -m trialsieve agree --source trialgpt --judge gemini --prompt judge_v4 --cache-only --out results/2026-12-04/missing_fact/agree_trialgpt_gemini_v4",
+  "time_et": "2026-12-04 6:49 PM EST",
+  "commit": "69709143e125d98e85b4ffa564a481b1517f2dc6",
+  "uncommitted_changes": [],
+  "judge": "gemini",
+  "prompt": "judge_v4",
+  "dataset": "ncbi/TrialGPT-Criterion-Annotations",
+  "dataset_revision": "1cfcafde94a1560a33b4addc1638664fe28fc059",
+  "annotations_file": "data/shared/trialgpt_criterion_annotations.jsonl",
+  "rows_in_file": 1015,
+  "set_aside": {
+   "held_out_rows": 0,
+   "held_out_patients": [],
+   "rows_without_criterion_text": [
+    883
+   ]
+  },
+  "bootstrap_resamples": 1000,
+  "complete": true
+ },
+ "criteria": 1014,
+ "patients": 53,
+ "pairs": 105,
+ "judge": {
+  "three_labels": {
+   "count": 560,
+   "of": 1014,
+   "rate": 0.5522682445759369,
+   "ci95": [
+    0.5057,
+    0.5944
+   ],
+   "patients": 53
+  },
+  "strict_four_labels": {
+   "count": 508,
+   "of": 1014,
+   "rate": 0.5009861932938856,
+   "ci95": [
+    0.4557,
+    0.5439
+   ],
+   "patients": 53
+  }
+ },
+ "judge_before_quote_check": {
+  "three_labels": {
+   "count": 653,
+   "of": 1014,
+   "rate": 0.6439842209072978,
+   "ci95": [
+    0.5973,
+    0.6945
+   ],
+   "patients": 53
+  },
+  "strict_four_labels": {
+   "count": 593,
+   "of": 1014,
+   "rate": 0.5848126232741617,
+   "ci95": [
+    0.534,
+    0.6355
+   ],
+   "patients": 53
+  }
+ },
+ "gpt4_trialgpt": {
+  "three_labels": {
+   "count": 934,
+   "of": 1014,
+   "rate": 0.9211045364891519,
+   "ci95": [
+    0.897,
+    0.9415
+   ],
+   "patients": 53
+  },
+  "strict_four_labels": {
+   "count": 885,
+   "of": 1014,
+   "rate": 0.8727810650887574,
+   "ci95": [
+    0.8328,
+    0.9042
+   ],
+   "patients": 53
+  }
+ },
+ "judge_by_kind_three_labels": {
+  "inclusion": {
+   "count": 286,
+   "of": 356,
+   "rate": 0.8033707865168539,
+   "ci95": [
+    0.7493,
+    0.8501
+   ],
+   "patients": 53
+  },
+  "exclusion": {
+   "count": 274,
+   "of": 658,
+   "rate": 0.41641337386018235,
+   "ci95": [
+    0.3498,
+    0.4796
+   ],
+   "patients": 53
+  }
+ },
+ "judge_rules_out_where_physicians_do_not": {
+  "count": 7,
+  "of": 981,
+  "rate": 0.007135575942915392,
+  "ci95": [
+   0.002,
+   0.0133
+  ],
+  "patients": 53
+ },
+ "physicians_rule_out_judge_does_not": {
+  "count": 26,
+  "of": 33,
+  "rate": 0.7878787878787878,
+  "ci95": [
+   0.6061,
+   0.9302
+  ],
+  "patients": 22
+ },
+ "unknown_kept_unknown": {
+  "count": 263,
+  "of": 293,
+  "rate": 0.8976109215017065,
+  "ci95": [
+   0.8537,
+   0.932
+  ],
+  "patients": 52
+ },
+ "exclusion_physicians_pass_judge_unknown": {
+  "count": 365,
+  "of_them_quote_check": 105
+ },
+ "confusion_physician_rows_judge_columns": {
+  "met": {
+   "met": 133,
+   "not_met": 0,
+   "unknown": 36
+  },
+  "not_met": {
+   "met": 9,
+   "not_met": 164,
+   "unknown": 379
+  },
+  "unknown": {
+   "met": 23,
+   "not_met": 7,
+   "unknown": 263
+  }
+ },
+ "confusion_strict_by_kind": {
+  "exclusion met": {
+   "met": 3,
+   "unknown": 7
+  },
+  "exclusion not_applicable": {
+   "not_met": 3,
+   "not_applicable": 23,
+   "unknown": 20
+  },
+  "exclusion not_met": {
+   "unknown": 345,
+   "not_met": 118,
+   "not_applicable": 16,
+   "met": 4
+  },
+  "exclusion unknown": {
+   "unknown": 111,
+   "not_applicable": 2,
+   "not_met": 4,
+   "met": 2
+  },
+  "inclusion met": {
+   "met": 91,
+   "not_applicable": 33,
+   "unknown": 26
+  },
+  "inclusion not_applicable": {
+   "unknown": 3,
+   "not_applicable": 6
+  },
+  "inclusion not_met": {
+   "not_met": 4,
+   "unknown": 14,
+   "not_applicable": 4,
+   "met": 1
+  },
+  "inclusion unknown": {
+   "unknown": 152,
+   "met": 14,
+   "not_applicable": 7,
+   "not_met": 1
+  }
+ },
+ "physician_labels": {
+  "inclusion unknown": 174,
+  "inclusion met": 150,
+  "exclusion not_met": 483,
+  "exclusion unknown": 119,
+  "exclusion not_applicable": 46,
+  "inclusion not_met": 23,
+  "inclusion not_applicable": 9,
+  "exclusion met": 10
+ },
+ "trialgpt_reported": {
+  "gpt4_strict": 0.873,
+  "physicians_strict": [
+   0.887,
+   0.9
+  ],
+  "target": 0.9
+ },
+ "calls": {
+  "model_calls": 125,
+  "cache_hits": 125,
+  "failed_calls": 0,
+  "spent_usd": 0.0,
+  "list_price_usd": 0.2034,
+  "seconds": 0.1,
+  "budget": {
+   "spent_usd": 0.0,
+   "real_calls": 0,
+   "cache_hits": 125,
+   "refused_calls": 0,
+   "stopped": null,
+   "max_usd": null,
+   "cache_only": true,
+   "standard_calls_refused": false
+  }
+ }
+}

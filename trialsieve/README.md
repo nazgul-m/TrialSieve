@@ -28,7 +28,7 @@ Python 3.10 or newer. The code uses only the standard library; tests need pytest
 
 ```bash
 python -m venv .venv && .venv/bin/pip install pytest==8.3.4
-.venv/bin/python -m pytest -q                                    # 198 tests, no network (210 with the ranker)
+.venv/bin/python -m pytest -q                                    # 199 tests, no network (211 with the ranker)
 
 python -m trialsieve split NCT02008227                           # live trial -> rules
 python -m trialsieve screen --nct NCT02008227 NCT03548207 \
@@ -192,6 +192,17 @@ default since Dec 3; `--prompt judge_v2` runs v2 alone.
 On 21-75 the paired difference in eligible trials excluded is -7.3 points (95% interval -10.1
 to -5.1). v3 costs about 0.8 cents more per patient (5.0 cents for 20 trials). Details, the
 "likely eligible" settings and a Flash comparison: `results/2026-12-03/judge/README.md`.
+
+## Prompt v4 (Dec 4, opt-in)
+
+`--prompt judge_v4` is v3 with a revised check prompt: a different diagnosis or value counts
+against a rule only if it cannot be true together with what the rule asks for, a list in the
+note is complete only if the note says so, and a diagnosis does not rule out a second
+condition the note's signs point to. It came from the missing-fact test's two failures that
+hid a trial. It fixes one of them reliably and the other half the time (missing facts 16 of
+20 against 15), but scores 560 against 563 of 1,014 physician criteria and, on dev patients
+1-20, excludes 36 against 35 of 130 eligible trials. v3 stays the default. Details:
+`results/2026-12-04/missing_fact/README.md`.
 
 ## Known limits
 
