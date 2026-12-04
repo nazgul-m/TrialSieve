@@ -1,0 +1,21 @@
+400 pairs complete in both (0 left out), 20 patients
+eligible we exclude: A 35/130 = 26.9% | B 36/130 = 27.7% | B-A +0.8 pts (95% CI -1.6 to +3.5)
+excluded we catch: A 132/184 = 71.7% | B 134/184 = 72.8% | B-A +1.1 pts (95% CI -1.9 to +4.2)
+excluded shown as likely eligible: A 5/184 = 2.7% | B 5/184 = 2.7% | B-A +0.0 pts (95% CI +0.0 to +0.0)
+eligible shown as likely eligible: A 30/130 = 23.1% | B 30/130 = 23.1% | B-A +0.0 pts (95% CI +0.0 to +0.0)
+eligible shown as needs information: A 65/130 = 50.0% | B 64/130 = 49.2% | B-A -0.8 pts (95% CI -3.4 to +1.8)
+group changed on 14 pairs:
+   trec-20211 NCT00002620 trec 1 : excluded -> needs_info
+   trec-20211 NCT00626990 trec 1 : excluded -> needs_info
+   trec-202110 NCT00918931 trec 1 : needs_info -> excluded
+   trec-202115 NCT01515150 trec 2 : needs_info -> excluded
+   trec-202115 NCT02243007 trec 1 : needs_info -> excluded
+   trec-202116 NCT01441934 trec 0 : needs_info -> excluded
+   trec-202118 NCT01705444 trec 0 : excluded -> needs_info
+   trec-202120 NCT00250159 trec 2 : excluded -> needs_info
+   trec-20215 NCT03871725 trec 1 : needs_info -> excluded
+   trec-20217 NCT00055445 trec 1 : needs_info -> excluded
+   trec-20217 NCT00553423 trec 1 : excluded -> needs_info
+   trec-20217 NCT02439567 trec 1 : needs_info -> excluded
+   trec-20217 NCT03161106 trec 0 : needs_info -> excluded
+   trec-20218 NCT00587847 trec 2 : needs_info -> excluded
