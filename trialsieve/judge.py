@@ -14,6 +14,7 @@ label). Prompts listed in `NEGATIVE_TAGS` mark rules written in the negative
 `judge_v3` is two steps (`TWO_STEP`): prompt v2 judges every rule, then a check
 prompt looks again, with only those rules in view, at each verdict that would
 exclude the patient. The trial is excluded only when both readings say so.
+`judge_v4` is the same with a revised check prompt (opt-in; see `TWO_STEP`).
 
 A trial with more rules than one answer can hold (`MAX_RULES_PER_CALL`) is judged
 in parts, with the same prompt, and the verdicts are merged; both steps do this.
@@ -40,10 +41,18 @@ PROMPT_DIR = Path(__file__).parent / "prompts"
 
 # Prompts whose rule list marks negative rules. v1 and v2 stay byte for byte as they were,
 # so their cached answers still match.
-NEGATIVE_TAGS = {"judge_v3_check"}
+NEGATIVE_TAGS = {"judge_v3_check", "judge_v4_check"}
 
 # Two-step versions: (prompt that judges every rule, prompt that re-checks exclusions).
-TWO_STEP = {"judge_v3": ("judge_v2", "judge_v3_check")}
+# v4 (Dec 4, opt-in) keeps v3's steps and changes only the check prompt: a finding counts
+# against a rule only if it cannot be true together with what the rule asks for, a list in the
+# note is not complete unless it says so, and a diagnosis does not rule out a second condition
+# the note's signs point to. It targets the two missing-fact failures that hid an eligible
+# trial. Measured: the treatment-history case unknown in 4 of 4 samples (v3: 3 of 4), the
+# second-diagnosis case in 2 of 4 (v3: 0 of 4); but physician agreement 560 against 563 of
+# 1,014 criteria, and on dev patients 1-20 eligible trials excluded 35 against 34 of 129. Not
+# better on balance, so v3 stays the default (results/2026-12-04/missing_fact).
+TWO_STEP = {"judge_v3": ("judge_v2", "judge_v3_check"), "judge_v4": ("judge_v2", "judge_v4_check")}
 
 # The prompt the app and every eval use unless told otherwise. v3 replaced v2 on Dec 3: on the
 # 55 dev patients nobody had looked at (21-75) it wrongly excluded 15.6% of expert-eligible

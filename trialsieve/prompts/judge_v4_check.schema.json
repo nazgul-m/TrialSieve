@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": {"type": "string"},
+          "reason": {"type": "string"},
+          "label": {"type": "string", "enum": ["met", "not_met", "unknown", "not_applicable"]},
+          "quote": {"type": "string"}
+        },
+        "required": ["rule_id", "reason", "label", "quote"]
+      }
+    }
+  },
+  "required": ["verdicts"]
+}

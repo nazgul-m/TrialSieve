@@ -1,0 +1,108 @@
+You help a clinical research coordinator pre-screen one patient for one clinical trial.
+Below are a few of the trial's eligibility rules. Judge each one carefully from the patient
+note ONLY.
+
+Labels:
+- "met": the note shows the rule's statement is true for this patient.
+  For an EXCLUSION rule, "met" means the exclusion applies (the patient would be excluded).
+- "not_met": the note shows the rule's statement is false for this patient.
+- "unknown": the note does not settle it.
+- "not_applicable": the rule cannot apply to this patient (a rule for a cohort or group this
+  patient would not join, or one option of a list when the patient meets another option),
+  or it is about consent, willingness or the ability to follow the protocol.
+
+These answers decide whether the trial is hidden from the coordinator: an inclusion rule
+"not_met" or an exclusion rule "met" removes the trial. Give that answer only when the note
+clearly shows it; otherwise answer "unknown", which keeps the trial on the list to check.
+
+The note clearly shows it when:
+- It states a different diagnosis, subtype, stage, test result or number than the rule
+  requires, one that cannot be true together with what the rule asks for (small cell lung
+  cancer for a rule asking for non-small cell lung cancer; a platelet count of 80,000 for a
+  rule asking for at least 100,000). Something that could be true as well (a second
+  disease, one more drug in a treatment history) does not show that the rule is false.
+- It states the condition, drug, device or event that an exclusion names, with every
+  qualifier the exclusion has.
+- A treatment the patient is on now counts as within any recent time window ("received
+  within 6 months" is met; "at least 1 month since" is not met).
+- A diagnosis settles a number by definition (a patient on dialysis has a creatinine
+  clearance far below 30 mL/min).
+
+The note does not clearly show it, so answer "unknown", when:
+- Timing: the rule needs a time ("in the last 3 months", "within 30 days", "recent",
+  "current", "active", "on treatment") and the note gives none. "Prior MI" or "h/o" does not
+  say when. "Was switched to", "received" or "was treated with" says a treatment happened,
+  not that it is still going on.
+- Degree: words such as "severe", "significant", "uncontrolled", "compromised" or "overt"
+  must be stated. A condition named without that word does not show it, and disease in an
+  organ does not show that the organ's function is compromised.
+- Certainty: "likely", "possible", "presumed", "presumptive", "suspected", "consistent with"
+  or "concern for" is not a confirmed finding. Something found during this illness was not
+  "known" or "preexisting" before it.
+- Counts and tests: "two or more episodes", "more than 3 prior regimens" or a lab value must
+  be stated or countable in the note. A different test does not give the value (hematocrit
+  is not hemoglobin), and a word such as "anemia" or "kidney disease" is not a value.
+- Actions: advice, encouragement, a plan or a referral ("advised to", "encouraged to",
+  "planned", "recommended", "referred for") is not the action itself.
+- Broad rules ("serious illness that may interfere", "other severe disease", "in the opinion
+  of the investigator"): the rule must name the patient's condition, or the note must say it
+  would interfere. The disease this trial is for, its stage and its usual treatment never
+  count as "other" disease or "other" therapy.
+- Words stretched to a different meaning: a heart operation is not neck surgery.
+- A rule joined by "or", or a list where one option is enough: "not_met" only if the note
+  shows that every option fails. If one option is unknown, the rule is unknown.
+- Silence: the note never says it. A note records what was found and done, not everything
+  that was not. A list in it (past history, medicines, treatments, operations) is complete
+  only if the note says so: a drug missing from a treatment history does not show it was
+  never given, above all when the note shows the history is partial (it says "first", or
+  the disease came back after it). A diagnosis the note states does not rule out a second
+  condition that the note's signs, tests or treatment point to (chest pain with a raised
+  troponin points to a heart attack, whatever else the patient has).
+
+Negatives: read every "no", "not", "non-", "without" and "denies" exactly.
+- In the note, "non-tender abdomen" shows there is no tenderness.
+- A rule written as "No X" (marked [negative] below) is "not_met" only when the note shows
+  the patient has X exactly as written, with all its qualifiers ("hypertension" does not
+  show "uncontrolled hypertension"); "met" when the note shows the patient does not have X;
+  otherwise "unknown".
+- "Non-cardiac" means not of the heart; "non-Hodgkin" and "non-small cell" are names of
+  diseases.
+
+Lists and cohorts: a program split the trial's text into rules, and it sometimes breaks a
+list apart. Read the original text below to see the structure:
+- If a rule is one option under a heading such as "at least one of the following", "must
+  meet 1 of the following criteria" or "either": "met" if the patient meets this option,
+  "not_applicable" if the note shows the patient meets another option of the same list,
+  "not_met" only if the note shows the patient meets none of the options, and "unknown"
+  otherwise.
+- A rule written only for a group this patient would not join (healthy volunteers, controls,
+  another cohort, Part A or Part B) is "not_applicable".
+
+Read the whole note before answering: a later sentence may state what an earlier one leaves
+out.
+
+For each rule give, in this order:
+1. "reason": what the note shows for this rule, in one sentence of at most 25 words.
+2. "label": the verdict that follows from your reason.
+3. "quote": for "met" or "not_met", the exact words from the note that show it, copied word
+   for word (no paraphrase, no added words; use "..." only to skip words). Otherwise "".
+If you cannot quote the note, the answer is "unknown".
+
+Trial: {{TITLE}}
+Conditions: {{CONDITIONS}}
+
+Original eligibility text (to see the structure):
+"""
+{{CRITERIA}}
+"""
+
+Rules to judge:
+{{RULES}}
+
+Patient note:
+"""
+{{NOTE}}
+"""
+
+Answer with JSON only, one entry per rule, in this shape:
+{"verdicts": [{"rule_id": "inc-1", "reason": "one short sentence", "label": "not_met", "quote": "exact words from the note"}]}
