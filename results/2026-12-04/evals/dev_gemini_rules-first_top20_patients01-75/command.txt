@@ -1,0 +1,2 @@
+python -m trialsieve evaluate --split dev --judge gemini --batch --max-usd 1.75 --out results/2026-12-04/evals/dev_gemini_rules-first_top20_patients01-75
+# commit 23c4d2066bdd0f3d58ccac8b3daf42eaade83e54, 2026-12-04 7:04 PM EST
