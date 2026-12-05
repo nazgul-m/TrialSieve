@@ -165,17 +165,19 @@ Details and the commands that made each number are in the folder named.
 | Dec 3 | Ranking: 21 alternatives to MiniLM, chosen on dev patients 1-20, checked on 21-75 | MPNet on all 75: NDCG@10 0.655 against 0.620 for MiniLM (+0.034, 95% CI +0.001 to +0.066); eligible trials in the top 20, 12.0% against 11.1% (+1.0 points, +0.2 to +1.9), and below rank 100, 52.1% against 53.2%; the best keyword search scores 0.378. Now the app's and the evals' ranker: about 6 seconds a screen on a Mac's GPU, 15 on a laptop CPU | `results/2026-12-03/ranking` |
 | Dec 3 | Unknown when the fact is missing | 89.1% on the physicians' unknowns; 15 of 20 notes with one fact deleted (target 85%) | `results/2026-12-03/evals` |
 | Dec 4 | Why 5 of those 20 fail, and a fix tried (prompt v4) | All 5 are "not met" drawn from what the note leaves out, with real but unrelated quotes. 3 are exclusions the note never mentions, which physicians call not excluded too; 2 hide a trial. v4's check fixes 1 of the 2 reliably, the other half the time: 16 of 20. But physicians 560 against 563 of 1,014, and dev 1-20 one more eligible trial excluded: v3 stays the default | `results/2026-12-04/missing_fact` |
+| Dec 4 | Whole pipeline as the app runs it (hard rules first, MPNet's top 20, prompt v3), all 75 patients, in Batch Mode | Excluded shown as likely eligible 4.6% (95% CI 2.7% to 6.8%). Eligible trials we exclude 20.0% (15.7% to 24.1%); on patients 21-75 16.2%, as on Dec 3 (15.6%). Excluded caught 63.7%. 72 of 75 patients see at least one eligible trial as likely eligible or needs information, 64 as likely eligible. 6.3 cents per patient at list price; the run cost $1.44 in Batch Mode | `results/2026-12-04/evals` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
 from the cached model answers, at no cost).
 
 Against the plan's targets: ranking meets its target on dev data, and so do cost (under 40
 cents) and time (under 2 minutes). "Excluded shown as likely eligible" meets it on the point
-estimate only: 4.9% on the 55 dev patients nobody had looked at, but the 95% interval runs to
-7.5% (target under 5%). With prompt v3, now the default, the judge excludes 16% of the trials
-the experts call eligible on those 55 patients (v2: 23%; target under 10%), which hides
-trials from the coordinator. On patients 1-20, 23 of the 35 that remain look like lenient
-TREC labels. Against physicians, the judge rarely rules a patient out wrongly but often says
+estimate only: 4.6% on all 75 dev patients with the whole pipeline (Dec 4), but the 95%
+interval runs to 6.8% (target under 5%). With prompt v3, the default, the judge excludes 20%
+of the trials the experts call eligible on all 75 patients, and 16% on the 55 nobody had
+looked at while writing it (v2: 23%; target under 10%), which hides trials from the
+coordinator. On patients 1-20, 23 of the 35 that remained on Dec 3 look like lenient TREC
+labels. Against physicians, the judge rarely rules a patient out wrongly but often says
 unknown where they decide, mostly on exclusions the note never mentions; it says unknown for
 15 of 20 deleted facts (target 85%), and 3 of the 5 misses are those same silent exclusions,
 where physicians say not excluded. Ranking is where most eligible trials are lost: with
@@ -198,11 +200,9 @@ MPNet, 52.1% of them rank below 100, and only each patient's top 20 is judged in
   up its job instead of paying twice. A log of every model call with its cost and time, and
   a cost report. Pinned packages; 199 offline tests (211 with the ranker), run by GitHub on
   every push.
-- Not yet: the fixes from the panel run, being worked on now (answers cut off at the output
-  limit on trials with very many rules, exclusion headings the splitter misses, "at least
-  one of" lists); an eval run in Batch Mode (so far only a small live check, on Dec 3); the
-  hand labels for the 30 review pairs (450 rules in three sheets, none labeled yet); the
-  held-out 2022 run, on Dec 9.
+- Not yet: the hand labels for the 30 review pairs (450 rules in three sheets, none labeled
+  yet); the held-out 2022 run, on Dec 9. The fixes from the panel run landed on Dec 3, and the
+  whole-pipeline eval on all 75 dev patients ran in Batch Mode on Dec 4.
 - `labels/jules_10_pairs_ai.csv` holds labels made by an AI model (Claude) for Jules's 10
   pairs, marked in every row. They are kept apart and are not hand labels.
 

@@ -22,18 +22,24 @@
 **Numbers** (TREC 2021 dev; details in the README)
 - Ranking: NDCG@10 0.655 with MPNet (MiniLM 0.620), against 0.378 for the best keyword search
   (target 10% better: met). Still, 52.1% of expert-eligible trials rank below 100.
-- Excluded trials shown as likely eligible: 4.9% on patients 21-75 (target under 5%: met on the
-  point estimate, but the 95% interval runs to 7.5%).
-- Eligible trials we exclude: 15.6% on patients 21-75 with prompt v3, down from 22.9% with v2
-  (target under 10%: not met). On patients 1-20, 23 of the 35 left look like lenient labels.
-- About 5 cents per TREC patient for 20 trials; live, see above (targets 40 cents, 2 minutes: met).
+- The whole pipeline (hard rules first, MPNet's top 20, prompt v3) on all 75 patients, run in
+  Batch Mode on Dec 4 for $1.44: 72 of 75 patients see at least one expert-eligible trial as
+  likely eligible or needs information.
+- Excluded trials shown as likely eligible: 4.6% on all 75 (4.8% on patients 21-75; Dec 3:
+  4.9%). Target under 5%: met on the point estimate, but the 95% interval runs to 6.8%.
+- Eligible trials we exclude: 20.0% on all 75; 16.2% on patients 21-75 (Dec 3: 15.6% with v3,
+  22.9% with v2). Target under 10%: not met. On patients 1-20, 23 of the 35 left on Dec 3 look
+  like lenient labels.
+- 6.3 cents per TREC patient for 20 trials at list price, half in Batch Mode; live, see above
+  (targets 40 cents, 2 minutes: met).
 - Physicians: 55% agreement on met / not met / unknown, with v2 and v3 alike. Most gaps are
   exclusions the note never mentions, which physicians call not excluded and we leave to
   check. With v3 we rule a patient out where they don't on 0.5% of criteria.
 
 **Next** (freeze Tue Dec 8, held-out run Wed Dec 9)
-- After the freeze, a dev run of the frozen version in Batch Mode (the first full eval in it),
-  then the held-out test once on Wed Dec 9, also in Batch Mode, and the replay recorded again.
+- The dev run in Batch Mode is done (Dec 4, above); it runs again only if the judge or the
+  ranker changes before the freeze. Then the held-out test once on Wed Dec 9, also in Batch
+  Mode, and the replay recorded again.
 - Still open: whether an exclusion the note never mentions counts as not excluded; unknown for
   15 of 20 deleted facts (target 17): 3 of the 5 misses are such exclusions, and a fix for the
   other 2 (prompt v4, Dec 4) settles one without a net gain elsewhere, so v3 stays; hand
@@ -42,7 +48,7 @@
 - Brief, deck, appendix and video by Thu Dec 10.
 
 **Blocked or at risk**
-- Model credit: about $2.90 left of a $10 prepaid credit. That covers the two final runs in
-  Batch Mode with almost no margin.
+- Model credit is prepaid. The Dec 4 runs used $1.71 ($1.44 of it the dev run); the held-out
+  run needs about $1.50 more in Batch Mode.
 - Ranking loses many eligible trials before the judge: over half rank below 100, and only each
   patient's top 20 is judged in the evals, 15 in the app.
