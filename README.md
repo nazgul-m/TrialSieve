@@ -34,7 +34,7 @@ pasted note
 ```
 
 We evaluate on the TREC Clinical Trials 2021 patients (75, for development) and 2022 patients
-(50, held out until Dec 9), using the files TrialGPT released, with expert labels for each
+(50, held out; run once on Dec 8), using the files TrialGPT released, with expert labels for each
 patient-trial pair.
 
 ## Set up
@@ -182,7 +182,8 @@ unknown where they decide, mostly on exclusions the note never mentions; it says
 15 of 20 deleted facts (target 85%), and 3 of the 5 misses are those same silent exclusions,
 where physicians say not excluded. Ranking is where most eligible trials are lost: with
 MPNet, 52.1% of them rank below 100, and only each patient's top 20 is judged in the evals
-(15 in the app). The held-out 2022 test runs once, on Dec 9.
+(15 in the app). The held-out 2022 test ran once, on Dec 8 (`results/2026-12-08/evals`): on 50
+new patients we exclude 6.4% of eligible trials but show 10.3% of excluded ones as likely eligible.
 
 ## What works today, and what does not yet
 
@@ -200,9 +201,11 @@ MPNet, 52.1% of them rank below 100, and only each patient's top 20 is judged in
   up its job instead of paying twice. A log of every model call with its cost and time, and
   a cost report. Pinned packages; 199 offline tests (211 with the ranker), run by GitHub on
   every push.
-- Not yet: the hand labels for the 30 review pairs (450 rules in three sheets, none labeled
-  yet); the held-out 2022 run, on Dec 9. The fixes from the panel run landed on Dec 3, and the
-  whole-pipeline eval on all 75 dev patients ran in Batch Mode on Dec 4.
+- Not yet: hand labels for Jules's 10 review pairs. Apoorva's sheet (150 rules) is labeled and
+  scored (`results/2026-12-08/agree`: the judge agrees on 66.0% of the 141 rules it judges;
+  target 90%), and Nazgul's (161 rules) is filled. The fixes from the panel run landed on Dec 3,
+  the whole-pipeline eval on all 75 dev patients ran in Batch Mode on Dec 4, and the held-out
+  2022 test ran once on Dec 8.
 - `labels/jules_10_pairs_ai.csv` holds labels made by an AI model (Claude) for Jules's 10
   pairs, marked in every row. They are kept apart and are not hand labels.
 
