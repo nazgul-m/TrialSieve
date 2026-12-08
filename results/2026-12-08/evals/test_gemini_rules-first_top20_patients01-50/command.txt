@@ -1,0 +1,2 @@
+python -m trialsieve evaluate --split test --judge gemini --batch --max-usd 2.00 --out results/2026-12-08/evals/test_gemini_rules-first_top20_patients01-50 --held-out-reason 'Final frozen pipeline (prompt v3, hard rules first, MPNet top 20, likely-eligible strict; no pipeline code changed since the Dec 4 dev run), run once on Dec 8 for the Demo Day deck, brief and appendix'
+# commit 0f9e8569a696f5ce9f3715313175ca6ca1c91e68, 2026-12-08 5:52 PM EST; uncommitted changes: results/held_out_ledger.jsonl
