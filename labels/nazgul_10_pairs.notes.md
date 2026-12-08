@@ -116,7 +116,3 @@ This is a 57-year-old gentleman with CLL and large cell transformation. He prese
 - NCT01169740: Transcutaneous Measurement of Jaundice in the Newborn
 - NCT03703570: A Study of KW-6356 in Patients With Parkinson's Disease on Treatment With Levodopa-containing Preparations
 - NCT03534323: Duvelisib and Venetoclax in Relapsed or Refractory CLL or SLL or RS
-
-## Annotation method
-
-AI-assisted annotations reviewed by Nazgul Maksutkhan against the patient notes and labeling guidelines. Completed 161 criteria across 10 patient-trial pairs.
