@@ -1,0 +1,47 @@
+{
+ "pairs": 10,
+ "labeled_rules": 150,
+ "judge": "gemini",
+ "model_rules": {
+  "n": 141,
+  "accuracy": 0.6595744680851063,
+  "unknown_kept": 0.6481481481481481,
+  "confusion_gold_to_pred": {
+   "unknown": {
+    "not_applicable": 12,
+    "not_met": 18,
+    "met": 8,
+    "unknown": 70
+   },
+   "met": {
+    "met": 13,
+    "unknown": 3,
+    "not_applicable": 1
+   },
+   "not_applicable": {
+    "not_applicable": 7
+   },
+   "not_met": {
+    "not_met": 3,
+    "unknown": 2,
+    "not_applicable": 4
+   }
+  },
+  "missing_predictions": 0
+ },
+ "code_rules": {
+  "n": 9,
+  "accuracy": 1.0,
+  "unknown_kept": null,
+  "confusion_gold_to_pred": {
+   "met": {
+    "met": 8
+   },
+   "not_met": {
+    "not_met": 1
+   }
+  },
+  "missing_predictions": 0
+ },
+ "sheet_rules_that_no_longer_match_the_splitter": []
+}
