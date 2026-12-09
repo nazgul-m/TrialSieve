@@ -105,8 +105,9 @@ eligible (8 of 19), the error kind that misses its target.
   eligible" (strict) needs every inclusion rule met but ignores open exclusion rules, so an
   exclusion left unknown never blocks it (2 of the 19: NCT02781207, NCT04235998). And when the
   second look overturns an exclusion with a definite answer ("not applicable" here) instead of
-  "unknown", the exclusion is cleared with no flag; `screen.decide` keeps the doubt only when the
-  second look says unknown (1 case: NCT02280343).
+  "unknown", the exclusion is cleared and the trial can show as likely eligible; `screen.decide`
+  holds a doubted trial in needs information only when the second look says unknown (1 case:
+  NCT02280343).
 - The 47 errors come from 24 of the 50 patients.
 
 ## Caveats

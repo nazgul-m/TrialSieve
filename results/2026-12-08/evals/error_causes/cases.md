@@ -161,7 +161,7 @@ Rules and our verdicts:
 
 **Oscillation Mechanics of the Respiratory System Asbestos Exposed: Early Diagnosis**
 
-Cause: **Judge misread the rule** (second look cleared a correct exclusion), confidence medium. The first reading excluded him for other diseases (hypertension, osteoarthritis). The second look called the rule not applicable, as if these were the trial disease, and a not-applicable answer clears the exclusion with no flag left.
+Cause: **Judge misread the rule** (second look cleared a correct exclusion), confidence medium. The first reading excluded him for other diseases (hypertension, osteoarthritis). The second look called the rule not applicable, as if these were the trial disease, and a not-applicable answer clears the exclusion, so the trial can show as likely eligible.
 
 Note:
 
