@@ -70,20 +70,23 @@ rule, so everything still runs, at no cost.
 ```bash
 .venv/bin/python -m app                      # then open http://127.0.0.1:8000
 .venv/bin/python -m app --judge mock         # no model calls, even with a key
-.venv/bin/python -m app --replay             # the eight recorded example patients: no network, no key
+.venv/bin/python -m app --replay             # the thirteen recorded patients: no network, no key
 .venv/bin/python -m app --panel              # screen all eight example patients live, one table
 ```
 
 A picker offers eight made-up example patients, each a full referral note (breast, lung and
 colorectal cancer, type 2 diabetes with kidney disease, heart failure, early Alzheimer's
 disease, rheumatoid arthritis, depression; eight US cities). Choosing one, or pasting a note,
-fills in the condition and the ZIP code or city (Gemini, or simple rules without a key);
-check both, then press Screen. The search reads every recruiting trial within the radius (up
-to 1,000), the ranker keeps the best 15, and the page shows the three groups with every rule
-and its quote, the screen's time, model calls and cost, and the worksheet as a download. On
-start the server loads the ranker's model (a few seconds; about 440 MB to download the first
-time). With Gemini, a first screen of an example patient took 19 seconds and 8.5 cents on
-average on Dec 3 (at most 29 seconds and 13.8 cents). `--replay` is the Demo Day backup if
+fills in the condition, the ZIP code or city, and the patient's age and sex (Gemini, or simple
+rules without a key); check them, then press Screen. The page shows the screen's progress
+while it runs, and a second click joins the same screen. The search reads every recruiting
+trial within the radius (up to 1,000) and keeps those with a site near the patient that is
+still recruiting, the ranker keeps the best 15, and the page opens with the next step: each
+likely-eligible trial's nearest recruiting site, its contact and a Contact this site button,
+then the rules to check for the others, the worksheet, and the three groups with every rule
+and its quote. On start the server loads the ranker's model (a few seconds; about 440 MB to
+download the first time). With Gemini, a first screen took 5 to 15 seconds and 7.6 cents on
+average on Dec 9 (13 patients in a row, every call new). `--replay` is the Demo Day backup if
 the Wi-Fi or the model fails; details in [app/README.md](app/README.md).
 
 ## Run the judge alone
@@ -166,6 +169,9 @@ Details and the commands that made each number are in the folder named.
 | Dec 3 | Unknown when the fact is missing | 89.1% on the physicians' unknowns; 15 of 20 notes with one fact deleted (target 85%) | `results/2026-12-03/evals` |
 | Dec 4 | Why 5 of those 20 fail, and a fix tried (prompt v4) | All 5 are "not met" drawn from what the note leaves out, with real but unrelated quotes. 3 are exclusions the note never mentions, which physicians call not excluded too; 2 hide a trial. v4's check fixes 1 of the 2 reliably, the other half the time: 16 of 20. But physicians 560 against 563 of 1,014, and dev 1-20 one more eligible trial excluded: v3 stays the default | `results/2026-12-04/missing_fact` |
 | Dec 4 | Whole pipeline as the app runs it (hard rules first, MPNet's top 20, prompt v3), all 75 patients, in Batch Mode | Excluded shown as likely eligible 4.6% (95% CI 2.7% to 6.8%). Eligible trials we exclude 20.0% (15.7% to 24.1%); on patients 21-75 16.2%, as on Dec 3 (15.6%). Excluded caught 63.7%. 72 of 75 patients see at least one eligible trial as likely eligible or needs information, 64 as likely eligible. 6.3 cents per patient at list price; the run cost $1.44 in Batch Mode | `results/2026-12-04/evals` |
+| Dec 8 | Held-out TREC 2022 test, 50 patients, run once on the frozen pipeline (Batch Mode) | Eligible trials we exclude 6.4% (3.1% to 10.0%), under the 10% target. Excluded shown as likely eligible 10.3% (5.9% to 14.9%), above the 5% target. Ranker 2.72 times keyword search. 49 of 50 patients see an eligible trial as likely eligible or needs information. 4.9 cents per patient at list price | `results/2026-12-08/evals` |
+| Dec 9 | Those 47 held-out errors read one by one, grouped by cause (one AI reader; reading only) | 18 look like expert-label slips, 16 are the judge misreading a rule (9 skipped a qualifier such as "without cholesteatoma"), 6 rest on a requirement found only in the trial's summary or design, 4 on a diagnosis the note gives as findings, 3 on rules split wrongly | `results/2026-12-08/evals/error_causes` |
+| Dec 9 | The app after the TA's feedback: 13 patients in a row (8 made up, 5 written outside the team), every call new | 5 to 15 seconds each, 312 model calls, none failed, $0.99. 117 of 1,245 trials found had no recruiting site near the patient and were dropped. 12 screens sent at once: all finished, 294 calls, none failed, the slowest in 88 s | `results/2026-12-09/demo-panel`, `results/2026-12-09/load-test` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
 from the cached model answers, at no cost).
@@ -189,21 +195,24 @@ new patients we exclude 6.4% of eligible trials but show 10.3% of excluded ones 
 
 - Works: the app end to end on live trials. It reads the condition and place from the note,
   searches every recruiting trial within the radius (up to 1,000) and judges the best 15.
-  Eight made-up example patients with full notes are in a picker; `python -m app --panel`
-  screens all eight in one command (Dec 3: 13 trials likely eligible for 6 of the 8, 8.5
-  cents and 19 seconds per patient on average), and `--replay` shows all eight with no
-  network or key. The judge with prompt v3 (v2 still runs with `--prompt judge_v2`, and
+  Eight made-up example patients with full notes, and five notes from published case
+  reports, are in a picker; `python -m app --panel --outside` screens all thirteen in one
+  command (Dec 9: 16 trials likely eligible for 7 of the 8 made-up patients, 8.4 cents and
+  11 seconds each on average), and `--replay` shows all thirteen with no network or key. The judge with prompt v3 (v2 still runs with `--prompt judge_v2`, and
   v4, an opt-in check prompt measured on Dec 4, with `--prompt judge_v4`). The
   TREC 2021 evals for code rules, the judge and ranking, and one command that scores the
   whole pipeline with the missed-patients funnel, agreement with physicians and the
   missing-fact test, with a guard that lets the held-out test run only once. Batch Mode for
   those evals (`evaluate --batch`): every model call at half price, and a stopped run picks
   up its job instead of paying twice. A log of every model call with its cost and time, and
-  a cost report. Pinned packages; 199 offline tests (211 with the ranker), run by GitHub on
-  every push.
+  a cost report. Pinned packages; 294 offline tests pass with the ranker installed (Dec 9),
+  run by GitHub on every push.
 - Not yet: hand labels for Jules's 10 review pairs. Apoorva's sheet (150 rules) is labeled and
   scored (`results/2026-12-08/agree`: the judge agrees on 66.0% of the 141 rules it judges;
-  target 90%), and Nazgul's (161 rules) is filled. The fixes from the panel run landed on Dec 3,
+  target 90%), and Nazgul's (161 rules) is filled. On Dec 8 the TA noted that most of the rules
+  they marked unknown have an answer in the note: `labels/README.md` now defines unknown narrowly,
+  and `python -m trialsieve label --sheet labels/<name>_10_pairs.csv --relabel` shows only those
+  rules again. The relabeling itself is for the labelers. The fixes from the panel run landed on Dec 3,
   the whole-pipeline eval on all 75 dev patients ran in Batch Mode on Dec 4, and the held-out
   2022 test ran once on Dec 8.
 - `labels/jules_10_pairs_ai.csv` holds labels made by an AI model (Claude) for Jules's 10

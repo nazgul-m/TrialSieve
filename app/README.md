@@ -45,7 +45,7 @@ top of each remakes it exactly from `pyproject.toml`.
 ```bash
 .venv/bin/python -m app                  # then open http://127.0.0.1:8000
 .venv/bin/python -m app --judge mock     # no model calls, even with a key
-.venv/bin/python -m app --replay         # the eight recorded example patients: no network, no key
+.venv/bin/python -m app --replay         # the thirteen recorded patients: no network, no key
 .venv/bin/python -m app --panel          # screen all eight live, print a table, record each one
 .venv/bin/python -m app --panel --outside  # the same with the five notes written by others: 13 screens
 .venv/bin/python -m app --no-cache       # ask the model again on every screen: a first run's time and cost
@@ -340,19 +340,27 @@ replay.
 - The README's numbers sit between two marker lines; a rerun replaces only those, so notes
   written around them stay.
 
-The Dec 3 run, a first run with Gemini (`results/2026-12-03/demo-panel`):
+The Dec 9 run, after the TA's feedback (`results/2026-12-09/demo-panel`): `python -m app --panel --outside --no-cache`, thirteen screens in a row with every model call new, 3:02 to 3:04 AM ET. Each took 5 to 15 seconds (the TA's bar: under a minute), with 312 model calls, none failed, $0.99 in all:
 
-| Patient | Searched | Ruled out by code | Judged | Likely eligible | Needs information | Excluded | Seconds | Cents |
-|---|---|---|---|---|---|---|---|---|
-| Breast cancer, HER2-positive, Brooklyn NY | 272 | 11 | 15 | 1 | 5 | 9 | 29 | 13.8 |
-| Lung cancer, EGFR-mutant, after osimertinib, Los Angeles CA | 205 | 0 | 15 | 0 | 6 | 9 | 23 | 9.3 |
-| Colorectal cancer, metastatic, KRAS G12D, Houston TX | 154 | 3 | 15 | 1 | 3 | 11 | 23 | 10.0 |
-| Type 2 diabetes with obesity and kidney disease, Washington DC | 55 | 5 | 15 | 1 | 4 | 10 | 16 | 6.7 |
-| Heart failure, reduced ejection fraction, Chicago IL | 53 | 2 | 15 | 0 | 4 | 11 | 17 | 8.0 |
-| Early Alzheimer's disease, Miami FL | 38 | 1 | 15 | 2 | 6 | 7 | 18 | 7.3 |
-| Rheumatoid arthritis, active on methotrexate, Dallas TX | 21 | 1 | 15 | 2 | 4 | 9 | 15 | 7.4 |
-| Depression, treatment-resistant, Boston MA | 58 | 5 | 15 | 6 | 5 | 4 | 12 | 5.3 |
-| Average per patient | 107 | 3.5 | 15 | 1.6 | 4.6 | 8.8 | 19 | 8.5 |
+| Patient | Searched | No recruiting site near | Ruled out by code | Judged | Likely eligible | Needs information | Excluded | Seconds | Cents |
+|---|---|---|---|---|---|---|---|---|---|
+| Breast cancer, HER2-positive, Brooklyn NY | 271 | 19 | 10 | 15 | 2 | 1 | 12 | 15 | 12.2 |
+| Lung cancer, EGFR-mutant, after osimertinib, Los Angeles CA | 206 | 26 | 0 | 15 | 1 | 2 | 12 | 10 | 8.3 |
+| Colorectal cancer, metastatic, KRAS G12D, Houston TX | 155 | 13 | 3 | 15 | 1 | 1 | 13 | 14 | 10.5 |
+| Type 2 diabetes with obesity and kidney disease, Washington DC | 55 | 12 | 5 | 15 | 2 | 2 | 11 | 8 | 6.4 |
+| Heart failure, reduced ejection fraction, Chicago IL | 54 | 7 | 2 | 15 | 0 | 5 | 10 | 10 | 8.5 |
+| Early Alzheimer's disease, Miami FL | 38 | 5 | 1 | 15 | 2 | 7 | 6 | 9 | 7.5 |
+| Rheumatoid arthritis, active on methotrexate, Dallas TX | 21 | 1 | 1 | 15 | 2 | 4 | 9 | 12 | 8.3 |
+| Depression, treatment-resistant, Boston MA | 58 | 5 | 5 | 15 | 6 | 4 | 5 | 8 | 5.5 |
+| Breast cancer, ER-positive, on ovarian suppression, New York NY | 271 | 19 | 15 | 15 | 1 | 3 | 11 | 13 | 10.6 |
+| Langerhans cell sarcoma of the skin, Boston MA | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 6 | 1.1 |
+| Endometrial cancer spread to the colon, Houston TX | 80 | 4 | 2 | 15 | 0 | 7 | 8 | 9 | 7.0 |
+| Merkel cell carcinoma in the liver, Baltimore MD | 7 | 0 | 0 | 7 | 1 | 3 | 3 | 5 | 3.4 |
+| Bladder cancer, non-muscle-invasive, San Francisco CA | 28 | 6 | 1 | 15 | 2 | 5 | 8 | 13 | 9.8 |
+| Average, the eight made-up patients | 107 | 11.0 | 3.4 | 15 | 2.0 | 3.2 | 9.8 | 11 | 8.4 |
+| Average, all thirteen | 96 | 9.0 | 3.5 | 13.3 | 1.5 | 3.5 | 8.3 | 10 | 7.6 |
+
+On Dec 3, before checking 8 trials at a time, the eight made-up patients took 19 seconds each on average (the most 29) and 8.5 cents (`results/2026-12-03/demo-panel`). Twelve of these screens sent to the page at the same moment all finished, 294 calls with none failed, the slowest in 88 seconds because they share 8 call slots (`results/2026-12-09/load-test`; on Dec 8 the TA saw 31 of 194 calls fail).
 
 ## Scope: how many trials, and how long
 
@@ -375,8 +383,8 @@ The Dec 3 run, a first run with Gemini (`results/2026-12-03/demo-panel`):
 
 ## Demo Day: the replay
 
-If the Wi-Fi or the model fails, `python -m app --replay` serves the eight recorded example
-patients with no network and no key. The picker lists them; every page says REPLAY with
+If the Wi-Fi or the model fails, `python -m app --replay` serves the thirteen recorded
+patients (eight made up, five written outside the team) with no network and no key. The picker lists them; every page says REPLAY with
 the time of its recording in ET, and the numbers say "recorded". A note that was not
 recorded is told so. `python -m app --replay FILE` serves one recording, for any note, as
 before.
@@ -388,14 +396,12 @@ change cannot break it. Next to it, `recordings/<id>_ctgov.json.gz` keeps every
 ClinicalTrials.gov answer its search got: the fields the app reads, and the sites near the
 patient with their own status and contacts, plus the study's central contacts (public on
 ClinicalTrials.gov; since Dec 9). The smoke test runs the real pipeline offline on the
-Brooklyn patient's two pages, refreshed on Dec 9 with statuses and contacts (the search
-only, no model call). The screens recorded on Dec 3 have no site contacts, so their next
-step shows the site but no one to contact, until the panel records them again; their age
-and sex line is read again from the note by the same code.
+Brooklyn patient's two pages, with site statuses and contacts.
 
-The current recordings are the Dec 3 panel run (12:19 to 12:22 PM ET): Gemini with prompt
-v3, MPNet, code rules first, top_k 15, every call new, $0.678 for the eight. Record again
-after the judge freezes (`python -m app --panel`; free when the answers are cached).
+The current recordings are the Dec 9 panel run (3:02 to 3:04 AM ET, code de4fbc8): Gemini with prompt
+v3, MPNet, code rules first, top_k 15, every call new, $0.99 for the thirteen (the eight made-up
+patients and the five notes written outside the team). They show the next step with each site's
+contact, and the age and sex used. The Dec 3 recordings are in git history.
 `recordings/demo_patient.json` is the Dec 2 recording of the old five-sentence note; the
 replay no longer serves it by default, and the ranking latency script reads its 200 trials.
 
