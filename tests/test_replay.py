@@ -125,7 +125,10 @@ def test_every_example_patient_has_a_recording_for_demo_day(serve_replays, no_ne
     for rec in recordings:
         result = rec.result
         assert result.judge_name == "model:gemini-3.5-flash-lite" and result.ranker_name == "embeddings-mpnet"
-        assert {c["prompt_version"] for c in result.calls if c["step"] != "extract"} == {"judge_v3", "judge_v3_check"}
+        # every screen used prompt v3; the second look (judge_v3_check) runs only when a first reading
+        # excludes, so a one-trial screen may have none (Langerhans, Dec 9)
+        versions = {c["prompt_version"] for c in result.calls if c["step"] != "extract"}
+        assert "judge_v3" in versions and versions <= {"judge_v3", "judge_v3_check"}
         assert result.model_errors == 0 and len(result.screens) <= rec.inputs["top_k"] == DEFAULT_TOP_K
         assert rec.title == next(e.title for e in load_examples() + outside if e.id == rec.example_id)
         assert result.patient["age"]["text"]  # the age and sex used, recorded or read again from the note
@@ -136,5 +139,6 @@ def test_every_example_patient_has_a_recording_for_demo_day(serve_replays, no_ne
                     radius="50", top_k=str(rec.inputs["top_k"]))
         assert "<b>REPLAY</b>" in page and int(tiles(page)["screened"]) == len(rec.result.screens)
     brooklyn = post(base + "/", note=recordings[0].note)
-    assert "cut off at the model's output limit" in brooklyn  # its 150-rule trial (Dec 3)
+    # the Dec 9 recording: the next step, with a recruiting site to contact, and the age and sex used
+    assert "Contact this site" in brooklyn and "Age and sex used by the code rules" in brooklyn
     assert no_network == []
