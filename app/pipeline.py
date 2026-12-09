@@ -21,9 +21,15 @@ keeps that screen's records, so the page and the worksheet can say what it cost.
 Result also keeps where the time went (search, ranking, judging), the ranker's order of
 the trials it kept, and each judged trial's calls and cost, so the panel
 (`python -m app --panel`) can say at which ranks the useful trials land.
+
+The app judges 8 trials at a time (APP_WORKERS; the evals keep screen_patient's 4), and
+`progress(stage, done, total)` hears each step in plain words as it starts: "Finding the
+place", "Searching ClinicalTrials.gov (page 2)", "Checking age, sex and status for 271
+trials", "Ranking 261 trials", then "7 of 15 trials checked" as each trial finishes.
 """
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import asdict, dataclass, field
 
@@ -40,6 +46,11 @@ from .extract import extract_by_rules, zip_by_rules
 from .geo import Place, find_place, parse_location
 from .ranker import NearestFirst, Ranker
 from .search import OPEN_NOW, SEARCH_CAP, Candidate, search_near
+
+# Trials judged at once in one screen. At 4, the Dec 3 panel's first runs took 12 to 29 seconds
+# a patient; the process-wide cap on calls in flight (trialsieve.gemini.IN_FLIGHT, 8) keeps
+# several screens at once from tripping the rate limit. TRIALSIEVE_WORKERS overrides it.
+APP_WORKERS = 8
 
 
 def zip_from_note(note: str) -> str | None:
@@ -190,7 +201,8 @@ def per_trial_costs(traces) -> dict[str, dict]:
 def screen(note: str, condition: str, location: str = "", radius_miles: float = 50.0,
            top_k: int = 20, judge=None, ranker: Ranker | None = None,
            statuses: tuple[str, ...] = OPEN_NOW, search_limit: int = SEARCH_CAP,
-           call_log: calllog.CallLog | None = None, trace_id: str | None = None) -> Result:
+           call_log: calllog.CallLog | None = None, trace_id: str | None = None,
+           progress=None, workers: int | None = None) -> Result:
     """Screen one pasted note. Raises ValueError on input the app cannot use.
 
     `location` is what the coordinator typed in the place box (a ZIP code, or "City, ST");
@@ -198,8 +210,11 @@ def screen(note: str, condition: str, location: str = "", radius_miles: float = 
     ranker chooses from (every page up to it); `top_k` is how many it keeps, so it is the
     dial for model calls and cost. With a `call_log`, the judge's calls are logged under
     `trace_id` (a new one if not given) and the Result carries this screen's calls, earlier
-    ones under the same trace included (reading the note).
+    ones under the same trace included (reading the note). `progress(stage, done, total)`
+    hears each step as it starts (see the top of this file); `workers` is how many trials
+    are judged at once (default TRIALSIEVE_WORKERS, else APP_WORKERS).
     """
+    say = progress or (lambda stage, done=0, total=0: None)
     note = (note or "").strip()
     condition = (condition or "").strip()
     if not note:
@@ -207,6 +222,7 @@ def screen(note: str, condition: str, location: str = "", radius_miles: float = 
     if not condition:
         raise ValueError("Enter a condition to search for, such as 'breast cancer'.")
 
+    say("Finding the place")
     location = (location or "").strip() or place_from_note(note)
     place = find_place(location) if location else None
     if place is None:
@@ -227,16 +243,23 @@ def screen(note: str, condition: str, location: str = "", radius_miles: float = 
 
     candidates: list[Candidate] = search_near(
         condition, place.lat, place.lon, radius_miles=radius_miles, limit=search_limit,
-        statuses=statuses)
+        statuses=statuses,
+        on_page=lambda n: say("Searching ClinicalTrials.gov" + (f" (page {n})" if n > 1 else "")))
     searched_at = time.perf_counter()
+    say(f"Checking age, sex and status for {len(candidates)} trials")
     open_to = [c for c in candidates if not code_rules_rule_out(note, c.trial)]
+    fresh = ranker.new_trials(open_to) if progress and hasattr(ranker, "new_trials") else 0
+    say(f"Ranking {len(open_to)} trials" + (
+        f" (the first time for {fresh} of them, which is slow on a laptop CPU)" if fresh else ""))
     kept = ranker.rank(note, open_to, top_k=top_k)
     ranked_at = time.perf_counter()
 
     traces = getattr(judge, "traces", None)
     first_trace = len(traces) if isinstance(traces, list) else 0
     run = screen_patient(note, [c.trial for c in kept], judge,
-                         Policy(check_recruiting=True))
+                         Policy(check_recruiting=True),
+                         workers=workers or int(os.environ.get("TRIALSIEVE_WORKERS") or APP_WORKERS),
+                         progress=lambda done, total: say(f"{done} of {total} trials checked", done, total))
     judged_at = time.perf_counter()
     embedded = getattr(ranker, "last", None) or {}
     timings = {"search": round(searched_at - started, 3), "rank": round(ranked_at - searched_at, 3),

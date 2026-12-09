@@ -20,8 +20,10 @@ Order of work for each trial:
 from __future__ import annotations
 
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from typing import Callable
 
 from .criteria import SplitResult, is_routine_check, split_trial
 from .hard_rules import run_hard_rules
@@ -126,26 +128,51 @@ def screen_trial(note: str, trial: Trial, judge: Judge, policy: Policy | None = 
     return TrialScreen(trial.nct_id, trial.title, group, rules, checked, why, to_check, judge=judge.name)
 
 
+def _counter(progress: Callable[[int, int], None] | None, total: int) -> Callable[[], None]:
+    """What to call as each trial finishes: `progress(done, total)`, in order, from any thread.
+    `progress(0, total)` is called here, before the first trial."""
+    if progress is None:
+        return lambda: None
+    lock, done = threading.Lock(), [0]
+    progress(0, total)
+
+    def tick() -> None:
+        with lock:
+            done[0] += 1
+            progress(done[0], total)
+
+    return tick
+
+
 def screen_patient(note: str, trials: list[Trial], judge: Judge, policy: Policy | None = None,
-                   cache: SplitCache | None = None, workers: int | None = None) -> ScreenRun:
+                   cache: SplitCache | None = None, workers: int | None = None,
+                   progress: Callable[[int, int], None] | None = None) -> ScreenRun:
     """Screen every trial; model calls run `workers` at a time (TRIALSIEVE_WORKERS, default 4).
 
     One call per trial takes a few seconds, so twenty trials one after another would
-    take most of the two minutes the plan allows per patient.
+    take most of the two minutes the plan allows per patient. `progress(done, total)`, when
+    given, hears 0 first and then each trial as it finishes (the app's "7 of 15 trials checked").
     """
     run = ScreenRun([])
     cache = cache or SplitCache()
     workers = workers or int(os.environ.get("TRIALSIEVE_WORKERS", "4"))
+    tick = _counter(progress, len(trials))
     if workers <= 1 or len(trials) <= 1:
         for t in trials:
             run.screens.append(screen_trial(note, t, judge, policy, cache, run))
+            tick()
     else:
         for t in trials:  # split up front, so threads only read the cache
             cache.get(t)
         parts = [ScreenRun([]) for _ in trials]
+
+        def one(tp) -> TrialScreen:
+            screened = screen_trial(note, tp[0], judge, policy, cache, tp[1])
+            tick()
+            return screened
+
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            run.screens = list(pool.map(lambda tp: screen_trial(note, tp[0], judge, policy, cache, tp[1]),
-                                        zip(trials, parts)))
+            run.screens = list(pool.map(one, zip(trials, parts)))
         for p in parts:
             run.model_calls += p.model_calls
             run.quote_failures.extend(p.quote_failures)

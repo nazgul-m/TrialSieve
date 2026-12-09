@@ -10,6 +10,8 @@ import contextlib
 import json
 import re
 import threading
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -76,8 +78,28 @@ def get(url: str) -> str:
 
 
 def post(url: str, **fields) -> str:
+    """Send a form and return the page it ends on. A screen sends the browser to its own page
+    (/screen/<trace>), which shows progress until it is done: this waits for that, as the page's
+    script does, and returns the results (or the error)."""
     with urllib.request.urlopen(url, data=urllib.parse.urlencode(fields).encode(), timeout=60) as r:
-        return r.read().decode()
+        page, final = r.read().decode(), r.geturl()
+    where = urllib.parse.urlsplit(final)
+    job = re.fullmatch(r"/screen/([0-9a-f]{16})", where.path)
+    if job and "id=job" in page:
+        page = finished(f"{where.scheme}://{where.netloc}", job.group(1))
+    return page
+
+
+def finished(base: str, trace: str, timeout: float = 60.0) -> str:
+    """A screen's page once it is no longer running."""
+    deadline = time.monotonic() + timeout
+    while json.loads(get(f"{base}/api/screen/{trace}"))["state"] == "running":
+        assert time.monotonic() < deadline, f"screen {trace} still running after {timeout:.0f} s"
+        time.sleep(0.02)
+    try:
+        return get(f"{base}/screen/{trace}")
+    except urllib.error.HTTPError as stopped:  # a screen that failed: its page says why (HTTP 500)
+        return stopped.read().decode()
 
 
 def field(page: str, name: str) -> str:

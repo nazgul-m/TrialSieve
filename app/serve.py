@@ -18,6 +18,10 @@ Every verdict on this page carries the sentence from the note it was based on, a
 "unknown" is shown as its own state rather than hidden, because a rule we cannot check is
 the thing a coordinator most needs to see. Every model call goes to the call log
 (`logs/model_calls.jsonl`), and each screen shows its time, model calls and cost.
+
+A screen runs in the background (`jobs.py`): Screen this patient sends the browser to the
+screen's own page, /screen/<trace>, which shows what it is doing ("7 of 15 trials
+checked") and the seconds so far, then the results. A second click joins the first screen.
 """
 from __future__ import annotations
 
@@ -33,7 +37,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from trialsieve import calllog
+from trialsieve import calllog, gemini
 from trialsieve.gemini import REPO_ROOT, ModelError, configured, make_judge
 from trialsieve.schema import Group
 
@@ -41,6 +45,7 @@ from . import extract as reading
 from . import replay as replaying
 from .examples import by_id
 from .examples import load as load_examples
+from .jobs import Jobs, screen_key
 from .pipeline import screen
 
 HOST, PORT = "127.0.0.1", 8000
@@ -178,6 +183,79 @@ JS = """
 })();
 """
 
+JOB_CSS = """
+.job{background:#fff;border:1px solid #e3e1db;border-radius:10px;padding:16px 18px;margin-bottom:24px}
+.jobrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.jobrow b{font-size:16px;font-weight:600}
+.jobrow span{color:#6b6963;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:6px;background:#efeee9;border-radius:3px;overflow:hidden;margin:12px 0 10px}
+.meter i{display:block;height:100%;background:#4a8a5c;transition:width .4s}
+.jobnote{color:#6b6963;font-size:13px;margin:6px 0 0}
+.jobnote:empty{display:none}
+.job .warn{margin:12px 0 0}
+button:disabled,button:disabled:hover{background:#8a8880;cursor:default}
+"""
+
+# One screen per click: the first click disables Screen this patient, so a double click sends
+# one form (the server joins a second one to the first screen anyway). On a screen's page, it
+# asks /api/screen/<trace> how far the screen is, about every 0.7 seconds, and loads the results
+# when they are ready. Without JavaScript, that page reloads itself every 2 seconds.
+JOB_JS = """
+(function () {
+  var f = document.querySelector('form.screen');
+  // Screen this patient: not "Read the note" (formaction) nor the picker's Use (form=pick)
+  var go = f && f.querySelector('button[type=submit]:not([formaction]):not([form])');
+  var box = document.getElementById('job');
+  function busy(on) {
+    if (!go) return;
+    go.disabled = on;
+    go.textContent = on ? 'Screening...' : 'Screen this patient';
+  }
+  if (go) {
+    var sent = false;
+    f.addEventListener('submit', function (e) {
+      if (e.submitter && e.submitter !== go) return;  // "Read the note" is not a screen
+      if (sent) { e.preventDefault(); return; }
+      sent = true;
+      setTimeout(function () { busy(true); }, 0);
+    });
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted && !box) { sent = false; busy(false); }  // back to this page: a new click may screen
+    });
+    if (box) busy(true);
+  }
+  if (location.hash === '#results') {
+    var r = document.getElementById('results');
+    if (r) r.scrollIntoView();
+  }
+  if (!box || !window.fetch) return;
+  var trace = box.getAttribute('data-trace');
+  var stage = document.getElementById('stage'), secs = document.getElementById('secs');
+  var fill = document.getElementById('fill'), note = document.getElementById('busy');
+  var tier = document.getElementById('tier');
+  function show(d) {
+    stage.textContent = d.stage;
+    secs.textContent = Math.round(d.seconds) + ' s';
+    fill.style.width = (d.total ? Math.round(100 * d.done / d.total) : 4) + '%';
+    note.textContent = d.busy || '';
+    if (d.free_tier && tier.hidden) { tier.textContent = d.free_tier_text; tier.hidden = false; }
+  }
+  function poll() {
+    fetch('/api/screen/' + trace, {cache: 'no-store'})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.state === 'running') { show(d); setTimeout(poll, 700); return; }
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        if (history.replaceState) history.replaceState(null, '', '/screen/' + trace + '#results');
+        location.reload();
+      })
+      .catch(function () { setTimeout(poll, 2000); });
+  }
+  setTimeout(poll, 300);
+})();
+"""
+REFRESH = "<noscript><meta http-equiv=refresh content=2></noscript>"  # a screen's page without JavaScript
+
 
 def replay_banner(recordings: list) -> str:
     """REPLAY and when: one recording's time, or the span of several, in Eastern time."""
@@ -197,15 +275,15 @@ def replay_banner(recordings: list) -> str:
             f"recorded {html.escape(span)}. Choose one: nothing here uses the network or a model.</div>")
 
 
-def page(body: str, banner: str = "", replay: bool = False) -> bytes:
+def page(body: str, banner: str = "", replay: bool = False, head: str = "") -> bytes:
     title = "TrialSieve (replay)" if replay else "TrialSieve"
     return (f"<!doctype html><html lang=en><meta charset=utf-8>"
             f"<meta name=viewport content='width=device-width,initial-scale=1'>"
-            f"<title>{title}</title><style>{CSS}</style>"
+            f"<title>{title}</title><style>{CSS}{JOB_CSS}</style>{head}"
             f"<body><div class=wrap>{banner}<h1>TrialSieve <span>pre-screening</span></h1>"
             f"<p class=sub>Paste a de-identified patient summary. Every verdict shows the sentence "
             f"it came from, and says <b>unknown</b> when the note is silent.</p>{body}"
-            f"</div><script>{JS}</script></body></html>").encode()
+            f"</div><script>{JS}</script><script>{JOB_JS}</script></body></html>").encode()
 
 
 def picker(choices: list, selected: str = "") -> str:
@@ -377,6 +455,55 @@ def reading_hint(ex: reading.Extracted, replayed: bool = False) -> str:
     return " ".join(parts)
 
 
+# ---- a screen running in the background (jobs.py) -----------------------------------------
+def busy_text(others: int) -> str:
+    """Why a screen may be slower than usual: other screens share the cap on model calls."""
+    if others <= 0:
+        return ""
+    cap = gemini.IN_FLIGHT.limit
+    return (f"{others} other screen{'s are' if others > 1 else ' is'} running too"
+            + (f", so model calls take turns, {cap} at a time." if cap > 0 else "."))
+
+
+def job_status(job, running: int) -> dict:
+    """What GET /api/screen/<trace> answers, and the page polls for."""
+    stage, done, total = job.progress
+    tier = gemini.FREE_TIER.is_set()
+    return {"trace": job.trace, "state": job.state,
+            "stage": {"done": "Done", "error": "Stopped"}.get(job.state, stage),
+            "done": done, "total": total, "seconds": round(job.seconds(), 1),
+            "error": "" if job.error is None else str(job.error),
+            "busy": busy_text(running - (job.state == "running")), "clicks": job.clicks,
+            "free_tier": tier, "free_tier_text": gemini.FREE_TIER_TEXT if tier else ""}
+
+
+def progress_box(job, running: int) -> str:
+    """A running screen: what it is doing now, the seconds so far, and a bar for the trials checked."""
+    s = job_status(job, running)
+    width = round(100 * s["done"] / s["total"]) if s["total"] else 4
+    v = job.values
+    what = (f"Screening for <b>{html.escape(v.get('condition') or '')}</b> near "
+            f"<b>{html.escape(v.get('location') or 'the place in the note')}</b>. The results appear here "
+            f"when it is done; this page updates by itself.")
+    tier = (f"<div class=warn id=tier>{html.escape(s['free_tier_text'])}</div>" if s["free_tier"]
+            else "<div class=warn id=tier hidden></div>")
+    return (f"<div class=job id=job data-trace={job.trace}>"
+            f"<div class=jobrow><b id=stage>{html.escape(s['stage'])}</b>"
+            f"<span id=secs>{s['seconds']:.0f} s</span></div>"
+            f"<div class=meter><i id=fill style='width:{width}%'></i></div>"
+            f"<p class=jobnote>{what}</p><p class=jobnote id=busy>{html.escape(s['busy'])}</p>{tier}</div>")
+
+
+def error_box(problem: BaseException) -> tuple[str, int]:
+    """What a screen that stopped says, and its HTTP status: the same words the page always used."""
+    if isinstance(problem, ValueError):  # input the app cannot use
+        return f"<div class=err>{html.escape(str(problem))}</div>", 200
+    if isinstance(problem, ModelError):
+        return f"<div class=err>Model access: {html.escape(str(problem))}</div>", 500
+    return (f"<div class=err>Search failed: {html.escape(str(problem))}. If the network is down, "
+            f"<code>python -m app --replay</code> shows the recorded example patients.</div>", 500)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "TrialSieve"
 
@@ -387,11 +514,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _page(self, body: str, code: int = 200, shown=None) -> None:
+    def _page(self, body: str, code: int = 200, shown=None, head: str = "") -> None:
         """A page; in replay mode with the REPLAY banner for `shown` (one recording), or for all."""
         replays = self.server.replays
         banner = replay_banner([shown] if shown is not None else replays) if replays else ""
-        self._send(page(body, banner, replay=bool(replays)), code)
+        self._send(page(body, banner, replay=bool(replays), head=head), code)
 
     def _choices(self) -> list:
         """What the picker offers: the example patients, or in replay mode the recorded ones."""
@@ -422,12 +549,19 @@ class Handler(BaseHTTPRequestHandler):
             return reading.extract_by_rules(note), reading_hint(reading.extract_by_rules(note))
         client = None
         if self.server.judge_pref != "mock":
-            client = reading.model_client(self.server.call_log, trace)
+            client = reading.model_client(self.server.call_log, trace,
+                                          **({"cache_dir": None} if self.server.no_cache else {}))
         ex = reading.extract(note, client)
         return ex, reading_hint(ex)
 
     def do_GET(self) -> None:
         path, _, query = self.path.partition("?")
+        if path.startswith("/screen/"):
+            self._job_page(path.removeprefix("/screen/"))
+            return
+        if path.startswith("/api/screen/"):
+            self._job_json(path.removeprefix("/api/screen/"))
+            return
         if path not in ("/", "/index.html"):
             self._page("<p class=err>Not found.</p>", 404)
             return
@@ -475,12 +609,8 @@ class Handler(BaseHTTPRequestHandler):
         self._screen(values)
 
     def _screen(self, values: dict) -> None:
-        trace = values["trace"]
-        with self.server.lock:  # a trace is one screen: a resubmitted form gets a new one
-            if trace in self.server.screened:
-                trace = calllog.new_id()
-            self.server.screened.add(trace)
-        values["trace"] = calllog.new_id()  # for the next screen from this form
+        """Start the screen in the background, or find the one this click belongs to (jobs.py), and
+        send the browser to its page: the progress while it runs, then the results."""
         try:
             top_k = max(1, min(MAX_TOP_K, int(values.get("top_k") or DEFAULT_TOP_K)))
         except ValueError:
@@ -489,23 +619,56 @@ class Handler(BaseHTTPRequestHandler):
             radius = float(values.get("radius") or 50)
         except ValueError:
             radius = 50.0
-        try:
-            result = screen(values.get("note", ""), values.get("condition", ""), values.get("location", ""),
-                            radius_miles=radius, top_k=top_k, judge=make_judge(self.server.judge_pref),
-                            ranker=self.server.ranker, call_log=self.server.call_log, trace_id=trace)
-        except ValueError as problem:
-            self._page(f"<div class=err>{html.escape(str(problem))}</div>" + self._form(values))
+        server = self.server
+
+        def work(job) -> object:  # runs in the screen's own thread
+            judge = (make_judge(server.judge_pref, cache_dir=None) if server.no_cache
+                     else make_judge(server.judge_pref))
+            v = job.values
+            result = screen(v.get("note", ""), v.get("condition", ""), v.get("location", ""),
+                            radius_miles=radius, top_k=top_k, judge=judge, ranker=server.ranker,
+                            call_log=server.call_log, trace_id=job.trace, progress=job.update)
+            print(f"screen {result.trace_id}: {result.stats_line()}", flush=True)
+            return result
+
+        job, started = server.jobs.start(values["trace"], screen_key(values, radius, top_k), values, work)
+        if not started:
+            print(f"screen {job.trace}: the same screen was asked for again ({job.clicks} times); "
+                  f"it runs once", flush=True)
+        self.send_response(303)
+        self.send_header("Location", f"/screen/{job.trace}")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _job(self, trace: str):
+        return self.server.jobs.get(trace) if TRACE_RE.match(trace) else None
+
+    def _job_page(self, trace: str) -> None:
+        """A screen's page: its progress while it runs, then its results, or what stopped it."""
+        job = self._job(trace)
+        if job is None:
+            self._page("<div class=err>This screen is not on this server: it keeps the last 50 screens while "
+                       "it runs, and forgets them when it restarts. Screen the patient again.</div>"
+                       + self._form({"trace": calllog.new_id()}), 404)
             return
-        except ModelError as problem:
-            self._page(f"<div class=err>Model access: {html.escape(str(problem))}</div>" + self._form(values), 500)
+        if job.state == "running":
+            self._page(progress_box(job, self.server.jobs.running()) + self._form(job.values), head=REFRESH)
             return
-        except Exception as problem:  # a demo should explain itself, not show a stack trace
-            self._page(f"<div class=err>Search failed: {html.escape(str(problem))}. If the network is down, "
-                       f"<code>python -m app --replay</code> shows the recorded example patients.</div>"
-                       + self._form(values), 500)
+        values = dict(job.values, trace=calllog.new_id())  # for the next screen from this form
+        if job.state == "error":
+            body, code = error_box(job.error)
+            self._page(body + self._form(values), code)
             return
-        print(f"screen {result.trace_id}: {result.stats_line()}", flush=True)
-        self._page(self._form(values) + results(result))
+        tier = (f"<div class=warn>{html.escape(gemini.FREE_TIER_TEXT)}</div>"
+                if gemini.FREE_TIER.is_set() else "")
+        self._page(self._form(values) + f"<div id=results>{tier}{results(job.result)}</div>")
+
+    def _job_json(self, trace: str) -> None:
+        job = self._job(trace)
+        if job is None:
+            self._send(json.dumps({"trace": trace, "state": "missing"}).encode(), 404, kind="application/json")
+            return
+        self._send(json.dumps(job_status(job, self.server.jobs.running())).encode(), kind="application/json")
 
     # ---- replay mode ---------------------------------------------------------------------
     @staticmethod
@@ -546,19 +709,31 @@ class Handler(BaseHTTPRequestHandler):
         pass  # keep the console clean; each screen prints one line, and model calls go to the call log
 
 
-def make_server(host: str = HOST, port: int = PORT, judge_pref: str = "auto", ranker=None,
-                replay=None, call_log: calllog.CallLog | None = None):
-    """The app's server. `replay`: one recording or a list of them (replay mode), or None (live)."""
-    import threading
+class Server(ThreadingHTTPServer):
+    """Python's threading server, with room for many connections at once: its default queue of 5
+    turned away (reset) some of 12 forms sent together."""
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    request_queue_size = 64
+
+
+def no_cache_from_env() -> bool:
+    """TRIALSIEVE_NO_CACHE=1: the page asks the model again, as `--no-cache` does (a timing test)."""
+    return os.environ.get("TRIALSIEVE_NO_CACHE", "").strip().lower() not in ("", "0", "false", "no")
+
+
+def make_server(host: str = HOST, port: int = PORT, judge_pref: str = "auto", ranker=None,
+                replay=None, call_log: calllog.CallLog | None = None, no_cache: bool | None = None):
+    """The app's server. `replay`: one recording or a list of them (replay mode), or None (live).
+    `no_cache`: ask the model again instead of answering from data/model_cache (default:
+    TRIALSIEVE_NO_CACHE)."""
+    server = Server((host, port), Handler)
     server.judge_pref = judge_pref
     server.ranker = ranker
     server.replays = [replay] if isinstance(replay, replaying.Recording) else list(replay or [])
     server.call_log = call_log if call_log is not None else calllog.CallLog(
         os.environ.get("TRIALSIEVE_CALL_LOG") or APP_LOG)
-    server.screened = set()
-    server.lock = threading.Lock()
+    server.jobs = Jobs()  # every screen running, and the last 50 finished
+    server.no_cache = no_cache_from_env() if no_cache is None else no_cache
     return server
 
 
@@ -589,7 +764,8 @@ def main(argv: list[str] | None = None) -> None:
                    help="--panel: where summary.json, README.md and the call log go (default results/<date>/demo-panel)")
     p.add_argument("--no-record", action="store_true", help="--panel: do not record the screens for --replay")
     p.add_argument("--no-cache", action="store_true",
-                   help="--panel: ask the model again, so time and cost are a first run's (costs money)")
+                   help="ask the model again, so time and cost are a first run's (costs money); for the "
+                        "page as for --panel (the page also takes TRIALSIEVE_NO_CACHE=1)")
     a = p.parse_args(argv)
 
     if a.judge == "gemini" and not configured():
@@ -630,11 +806,15 @@ def main(argv: list[str] | None = None) -> None:
         reason = getattr(ranker, "reason", "")
         print(f"Ranker: {ranker.name}" + (f"  ({reason}; see README)" if reason else
               f"  (model loaded in {time.perf_counter() - started:.0f}s)"), flush=True)
-        server = make_server(a.host, a.port, judge_pref=a.judge, ranker=ranker)
+        server = make_server(a.host, a.port, judge_pref=a.judge, ranker=ranker, no_cache=a.no_cache or None)
         judge = make_judge(a.judge)
         print(f"Judge: {judge.name}" + ("" if judge.name != "mock" or a.judge == "mock" else
               "  (no model access yet: run `python3 -m trialsieve set-key` to use Gemini)"), flush=True)
-        print(f"Model calls are logged to {server.call_log.path}", flush=True)
+        cap = gemini.IN_FLIGHT.limit
+        print(f"Model calls are logged to {server.call_log.path}"
+              + (f"; at most {cap} at once" if cap > 0 else "")
+              + ("; the model cache is off, so every call is asked again and paid" if server.no_cache else ""),
+              flush=True)
     print(f"TrialSieve running at http://{a.host}:{server.server_address[1]}  (ctrl-c to stop)", flush=True)
     try:
         server.serve_forever()

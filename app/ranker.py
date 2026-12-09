@@ -82,7 +82,20 @@ class EmbeddingRanker:
     def __init__(self, model=None, cache_dir: str | Path | None = None):
         self._model = model
         self.cache_dir = Path(cache_dir) if cache_dir else None  # None: embed every trial every time
+        self._turn = threading.Lock()  # screens at once rank one at a time: one model, one GPU
+        self._local = threading.local()  # `last` is per thread, so each screen reads its own
         self.last = {}  # the last rank(): trials embedded now, trials from the cache, seconds
+
+    @property
+    def last(self) -> dict:
+        """What this thread's last rank() did: trials embedded now, trials from the cache, seconds."""
+        if not hasattr(self._local, "last"):
+            self._local.last = {}
+        return self._local.last
+
+    @last.setter
+    def last(self, value: dict) -> None:
+        self._local.last = value
 
     @property
     def model(self):
@@ -109,6 +122,22 @@ class EmbeddingRanker:
         ])
 
     def rank(
+        self,
+        note: str,
+        candidates: list[Candidate],
+        top_k: int = 20,
+    ) -> list[Candidate]:
+        with self._turn:  # the app's screens share this ranker; its model runs one rank at a time
+            return self._rank(note, candidates, top_k)
+
+    def new_trials(self, candidates: list[Candidate]) -> int:
+        """How many of these trials have no embedding on disk yet, so rank() embeds them first
+        (the slow part of a first screen on a laptop CPU)."""
+        if self.cache_dir is None:
+            return len(candidates)
+        return sum(1 for c in candidates if not self.cache_path(c, self.trial_text(c)).exists())
+
+    def _rank(
         self,
         note: str,
         candidates: list[Candidate],

@@ -81,7 +81,8 @@ def _nearest_site(study: dict, lat: float, lon: float) -> tuple[str, str, str, f
 
 
 def search_near(condition: str, lat: float, lon: float, radius_miles: float = 50.0,
-                limit: int = SEARCH_CAP, statuses: tuple[str, ...] = OPEN_NOW) -> Found:
+                limit: int = SEARCH_CAP, statuses: tuple[str, ...] = OPEN_NOW,
+                on_page=None) -> Found:
     """Trials matching `condition`, recruiting, with a site inside the radius.
 
     Sorted by distance. Pages through the answer until it ends or `limit` nearby trials
@@ -89,11 +90,14 @@ def search_near(condition: str, lat: float, lon: float, radius_miles: float = 50
     say when the cap left trials unread. The ranker's top_k then decides which ones
     cost a model call. (Dec 2: with 60, a Brooklyn breast-cancer search inside 50 miles
     kept only trials within 3 miles, so the ranker never saw one further out; with one
-    page of 200 it missed 72 of the 272 nearby.)
+    page of 200 it missed 72 of the 272 nearby.) `on_page(n)`, when given, hears the number
+    of each page before it is fetched, so the app can show how far the search is.
     """
     found: list[Candidate] = []
     token, total, pages, unread = None, None, 0, False
     while True:
+        if on_page is not None:
+            on_page(pages + 1)
         query = {
             "query.cond": condition,
             "filter.overallStatus": "|".join(statuses),
