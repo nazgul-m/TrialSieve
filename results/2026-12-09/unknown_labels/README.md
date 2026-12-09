@@ -22,9 +22,10 @@ another label. "Only through a history list" counts rules answered only because 
 disease or procedure is missing from the note's history list (the guide's third kind of evidence);
 without that rule, the note answers 34 of Apoorva's and 32 of Nazgul's.
 
-Most of Nazgul's unknowns that stay unknown are exclusions (68 of her 93 exclusion unknowns):
-her trials list many rare facts that short notes never mention, such as recent live vaccines,
-another study's drug or a TB risk. Her inclusion unknowns mostly have an answer (17 of 29).
+Most of Nazgul's unknowns that stay unknown are exclusions (68 of the sheet's 93 exclusion
+unknowns): those trials list many rare facts that short notes never mention, such as recent live
+vaccines, another study's drug or a TB risk. The sheet's inclusion unknowns mostly have an answer
+(17 of 29).
 
 ## Three examples each
 
