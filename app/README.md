@@ -44,6 +44,7 @@ top of each remakes it exactly from `pyproject.toml`.
 .venv/bin/python -m app --judge mock     # no model calls, even with a key
 .venv/bin/python -m app --replay         # the eight recorded example patients: no network, no key
 .venv/bin/python -m app --panel          # screen all eight live, print a table, record each one
+.venv/bin/python -m app --no-cache       # ask the model again on every screen: a first run's time and cost
 ```
 
 On start the server loads the ranker's model (MPNet: about 4 seconds on an M5 Pro with
@@ -86,19 +87,75 @@ is gone from the page: it left so many rules open that no trial reached likely e
 pasted note
   -> extract.py   condition, and ZIP code or city, read from the note (Gemini, or rules)
                   -> the coordinator checks both fields, then presses Screen
+  -> jobs.py      the screen starts in the background; the browser goes to its own page,
+                  /screen/<trace>, which shows each step below and the seconds so far
   -> geo.py       ZIP or city to coordinates (Zippopotam.us, cached in data/zip_cache.json)
+                  "Finding the place"
   -> search.py    ClinicalTrials.gov v2: condition + RECRUITING + radius, every page of
                   200 up to 1,000 trials, then distance to every listed site measured in code
+                  "Searching ClinicalTrials.gov (page 2)"
   -> pipeline.py  the code rules drop trials the patient's age or sex, or the
                   trial's status, rules out (no model); the page says how many
+                  "Checking age, sex and status for 271 trials"
   -> ranker.py    Nazgul's embedding ranker, with MPNet since Dec 3, keeps the
                   best top_k ("Max trials to screen", 15 by default) of the rest; each
                   trial's embedding is kept in data/embedding_cache/; nearest-first
                   when sentence-transformers is missing
-  -> trialsieve   Jules's hard rules, rule splitting, judging, quote checking
+                  "Ranking 261 trials", and how many it embeds for the first time
+  -> trialsieve   Jules's hard rules, rule splitting, judging (8 trials at a time),
+                  quote checking
+                  "7 of 15 trials checked", as each trial finishes
   -> serve.py     three groups, evidence per rule, the screen's time, model calls
                   and cost, and a downloadable worksheet that repeats them
 ```
+
+## Progress, and one screen per click
+
+On Dec 8 the TA's first live run took a few minutes and the page showed nothing while it
+ran, so it looked broken. He kept clicking, and every click started another screen. Now:
+
+- **Screen this patient** starts the screen in the background and sends the browser to the
+  screen's own page. That page shows what the screen is doing now, in plain words, the
+  seconds so far, and a bar for the trials checked. The page asks the server about every
+  0.7 seconds (`GET /api/screen/<trace>`, JSON) and shows the results when they are ready.
+  Without JavaScript it reloads itself every 2 seconds.
+- **One click, one screen.** The first click greys out the button and it reads
+  "Screening...". On the server, the same form sent twice (a double click) goes to the
+  screen it started, running or done. A form with the same inputs as a screen still
+  running (note, condition, place, radius, top_k and every other field) joins that
+  screen. Only a changed form, or a try after a failed screen, starts a new one.
+- The server keeps the last 50 finished screens in memory, so their pages keep working
+  until it stops.
+- An error (a place it cannot find, the model, the network) shows on the screen's page
+  with the form, as before. The replay is unchanged: it answers at once, with no screen in
+  the background.
+
+## Several screens at once, rate limits and the free tier
+
+- **8 trials at a time.** A screen judges 8 trials at once (it was 4).
+  `TRIALSIEVE_WORKERS` changes it; the evals keep 4.
+- **At most 8 model calls in flight**, for the whole server: every screen, and the call
+  that reads a pasted note, take turns (`TRIALSIEVE_MAX_INFLIGHT` changes it). The TA ran
+  12 screens at once, about 48 calls together, and 31 of 194 calls failed on rate limits.
+  Now extra calls wait for a turn, and the page says when other screens are running.
+- **A rate limit slows a screen instead of failing it.** On HTTP 429 a call waits as long
+  as the API asks (Retry-After, or RetryInfo in the answer) and tries again, for up to
+  about 90 seconds per call. Every call to that model waits out the same pause. Other
+  errors keep their 4 attempts.
+- **The free tier.** A key on Google's free tier allows only a few model calls a minute,
+  so a screen of 15 trials (20 to 29 calls on the Dec 3 panel) cannot finish in under a
+  minute. When a 429 names a free-tier quota, the console says so once, and the progress
+  and the results say: "This Gemini key is on Google's free tier, which allows only a few
+  model calls a minute, so screens are slow. A key with billing turned on screens a
+  patient in under a minute." Our key is not on the free tier: it has prepaid billing (an
+  HTTP 402 when the credit runs out), and on Dec 9 a screen sent 21 calls in 7 seconds,
+  8 at a time, with no rate limit.
+- **Timing a first run.** Answers in `data/model_cache` come back at once and cost
+  nothing, so a repeated screen says little about speed. `python -m app --no-cache`, or
+  `TRIALSIEVE_NO_CACHE=1`, asks the model again on every screen (it costs money: about 5
+  to 14 cents a patient). Dec 9, the depression patient with every call new: the note
+  was read in 0.7 seconds, then the screen took 7.5 seconds (search, code rules and
+  ranking 0.7, judging 6.8), 21 calls, 5.5 cents. On Dec 3, 4 at a time, judging took 11.4.
 
 ## Reading the note
 
@@ -267,10 +324,11 @@ trial so the worksheet can say where the patient would go.
 | `examples.json`, `examples.py` | 46 | The eight made-up example patients, and loading them |
 | `extract.py` | 247 | Reading the condition and place from the note: model step, checks, offline rules |
 | `geo.py` | 199 | ZIP and city lookup with cache, haversine distance |
-| `search.py` | 125 | Live search, every page up to 1,000 trials, nearest site, distance filter |
-| `ranker.py` | 208 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 3) with the embedding cache, the nearest-first fallback |
-| `pipeline.py` | 268 | One screen end to end, with its time, model calls, cost, ranks and each trial's cost |
-| `serve.py` | 644 | The web page and its picker, replay mode, the command line |
+| `search.py` | 129 | Live search, every page up to 1,000 trials, nearest site, distance filter |
+| `ranker.py` | 237 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 3) with the embedding cache, the nearest-first fallback |
+| `pipeline.py` | 291 | One screen end to end, with its progress, time, model calls, cost, ranks and each trial's cost |
+| `jobs.py` | 122 | Screens in the background: one screen per click, the last 50 kept |
+| `serve.py` | 824 | The web page and its picker, a screen's progress page, replay mode, the command line |
 | `panel.py` | 487 | `python -m app --panel`: every example patient, the table, the summary, the spending guard |
 | `replay.py` | 210 | Saving and loading recorded screens |
 | `prompts/extract_v1.txt` | | The note-reading prompt |
