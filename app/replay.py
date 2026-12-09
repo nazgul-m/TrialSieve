@@ -186,7 +186,10 @@ def _code_version() -> str:
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True,
                              text=True, timeout=10)
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=HERE,
+        # What a run writes (the recordings, the results) is not a code change: without this, a panel
+        # run stamped "+changes" on every screen after its first (Dec 9).
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", ".",
+                                ":(exclude)app/recordings", ":(exclude)results"], cwd=HERE.parent,
                                capture_output=True, text=True, timeout=10)
         return out.stdout.strip() + ("+changes" if dirty.stdout.strip() else "")
     except (OSError, subprocess.SubprocessError):
