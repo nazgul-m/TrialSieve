@@ -103,10 +103,11 @@ def decide(rules: list[Rule], verdicts: list[Verdict], policy: Policy) -> tuple[
 
 
 def screen_trial(note: str, trial: Trial, judge: Judge, policy: Policy | None = None,
-                 cache: SplitCache | None = None, run: ScreenRun | None = None) -> TrialScreen:
+                 cache: SplitCache | None = None, run: ScreenRun | None = None, facts=None) -> TrialScreen:
+    """`facts`: the patient's age and sex for the code rules (patient.Reading); None reads the note."""
     policy = policy or Policy()
     cache = cache or SplitCache()
-    code = run_hard_rules(note, trial, check_recruiting=policy.check_recruiting)
+    code = run_hard_rules(note, trial, check_recruiting=policy.check_recruiting, facts=facts)
     rules = [r for r, _ in code]
     verdicts = [v for _, v in code]
     split = cache.get(trial)
@@ -146,12 +147,14 @@ def _counter(progress: Callable[[int, int], None] | None, total: int) -> Callabl
 
 def screen_patient(note: str, trials: list[Trial], judge: Judge, policy: Policy | None = None,
                    cache: SplitCache | None = None, workers: int | None = None,
-                   progress: Callable[[int, int], None] | None = None) -> ScreenRun:
+                   progress: Callable[[int, int], None] | None = None, facts=None) -> ScreenRun:
     """Screen every trial; model calls run `workers` at a time (TRIALSIEVE_WORKERS, default 4).
 
     One call per trial takes a few seconds, so twenty trials one after another would
     take most of the two minutes the plan allows per patient. `progress(done, total)`, when
     given, hears 0 first and then each trial as it finishes (the app's "7 of 15 trials checked").
+    `facts`: the patient's age and sex for the code rules (patient.Reading, perhaps with what
+    the coordinator entered); None reads them from the note.
     """
     run = ScreenRun([])
     cache = cache or SplitCache()
@@ -159,7 +162,7 @@ def screen_patient(note: str, trials: list[Trial], judge: Judge, policy: Policy 
     tick = _counter(progress, len(trials))
     if workers <= 1 or len(trials) <= 1:
         for t in trials:
-            run.screens.append(screen_trial(note, t, judge, policy, cache, run))
+            run.screens.append(screen_trial(note, t, judge, policy, cache, run, facts=facts))
             tick()
     else:
         for t in trials:  # split up front, so threads only read the cache
@@ -167,7 +170,7 @@ def screen_patient(note: str, trials: list[Trial], judge: Judge, policy: Policy 
         parts = [ScreenRun([]) for _ in trials]
 
         def one(tp) -> TrialScreen:
-            screened = screen_trial(note, tp[0], judge, policy, cache, tp[1])
+            screened = screen_trial(note, tp[0], judge, policy, cache, tp[1], facts=facts)
             tick()
             return screened
 
