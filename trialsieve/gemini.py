@@ -12,8 +12,16 @@ Two ways in, with the same request body:
 `TRIALSIEVE_MODEL` picks the model (default below). Answers are cached on disk by a hash
 of the model and request, so rerunning an eval or the demo patient costs nothing.
 
+Calls on the wire are capped for the whole process (`IN_FLIGHT`, 8 unless
+`TRIALSIEVE_MAX_INFLIGHT` says otherwise): the app runs several screens at once, each with
+its own client, and they take turns instead of tripping the rate limit together. An HTTP
+429 is retried for up to `RATE_LIMIT_PATIENCE` seconds per call, as long as the API asks
+(Retry-After or RetryInfo), so a rate limit slows a screen instead of failing its calls.
+
 Free tier: Google may use free-tier prompts to improve its products. Use it only with
-public, de-identified notes such as TREC's, never with real patient data.
+public, de-identified notes such as TREC's, never with real patient data. It also allows
+only a few calls a minute: a 429 that names a free-tier quota sets `FREE_TIER`, and the app
+says so.
 """
 from __future__ import annotations
 
@@ -23,6 +31,7 @@ import os
 import random
 import re
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -60,6 +69,87 @@ VERDICTS_SCHEMA = {
 }
 
 RETRY_STATUS = {408, 429, 500, 502, 503, 504}
+
+# How long one call keeps retrying HTTP 429s, counted in the waits the API asks for (Retry-After
+# or RetryInfo; 2, 4, 8... seconds when it names none). Past it, the call fails as before. Dec 8:
+# with 4 attempts in all, 12 screens at once lost 31 of 194 calls to rate limits.
+RATE_LIMIT_PATIENCE = 90.0
+
+FREE_TIER_TEXT = ("This Gemini key is on Google's free tier, which allows only a few model calls a minute, "
+                  "so screens are slow. A key with billing turned on screens a patient in under a minute.")
+
+
+class InFlight:
+    """At most `limit` model calls on the wire at once, shared by every client in the process.
+
+    The app makes a client per screen (8 judge workers each) and one per note it reads; a
+    call waits here for a free slot, so several screens at once queue instead of sending
+    every call together. It also keeps a rate-limit pause per model: after a 429, every
+    call to that model waits it out, not only the calls of the screen that got it.
+    `limit` 0 or less: no cap.
+    """
+
+    def __init__(self, limit: int = 8):
+        self.limit = limit
+        self.active = 0  # calls on the wire now
+        self.peak = 0  # the most at once so far
+        self.waiting = 0  # calls waiting for a slot now
+        self._cond = threading.Condition()
+        self._pause: dict[str, float] = {}  # model -> time.time() until which its calls wait
+
+    def __enter__(self) -> "InFlight":
+        with self._cond:
+            self.waiting += 1
+            try:
+                while 0 < self.limit <= self.active:
+                    self._cond.wait()
+            finally:
+                self.waiting -= 1
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+        return self
+
+    def __exit__(self, *exc) -> bool:
+        with self._cond:
+            self.active -= 1
+            self._cond.notify()
+        return False
+
+    def pause(self, model: str, seconds: float) -> None:
+        with self._cond:
+            self._pause[model] = max(self._pause.get(model, 0.0), time.time() + seconds)
+
+    def paused_until(self, model: str) -> float:
+        with self._cond:
+            return self._pause.get(model, 0.0)
+
+
+def _max_inflight() -> int:
+    try:
+        return int(os.environ.get("TRIALSIEVE_MAX_INFLIGHT") or 8)
+    except ValueError:
+        return 8
+
+
+IN_FLIGHT = InFlight(_max_inflight())  # the process's cap; a client can be given its own
+FREE_TIER = threading.Event()  # set once a 429 shows the key is on the free tier
+_free_tier_said = threading.Lock()
+
+
+def free_tier_quota(raw: bytes) -> bool:
+    """True when an HTTP 429 answer names a free-tier quota: a quotaId such as
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier", a metric such as
+    "generate_content_free_tier_requests", or "free tier" in its message."""
+    return bool(re.search(r"free[ _-]?tier", raw.decode("utf-8", "replace"), re.I))
+
+
+def _flag_free_tier() -> None:
+    """Set FREE_TIER, and say it on the console the first time."""
+    with _free_tier_said:
+        if FREE_TIER.is_set():
+            return
+        FREE_TIER.set()
+    print(f"Note: {FREE_TIER_TEXT}", file=sys.stderr, flush=True)
 
 
 class ModelError(RuntimeError):
@@ -139,7 +229,7 @@ class GeminiClient:
                  transport: Transport | None = None, sleep: Callable[[float], None] = time.sleep,
                  token_command: list[str] | None = None, call_log: calllog.CallLog | None = None,
                  trace_id: str | None = None, prompt_version: str = "", step: str = "judge",
-                 patient_id: str | None = None):
+                 patient_id: str | None = None, in_flight: InFlight | None = None):
         load_dotenv()
         self.model = model or os.environ.get("TRIALSIEVE_MODEL") or DEFAULT_MODEL
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -167,6 +257,7 @@ class GeminiClient:
         self.prompt_version = prompt_version
         self.step = step
         self.patient_id = patient_id
+        self.in_flight = in_flight  # None: the process's cap, IN_FLIGHT
 
     # ---- request -------------------------------------------------------------------
     def url(self) -> str:
@@ -242,15 +333,27 @@ class GeminiClient:
         self.call_log.write(rec)
 
     def _post(self, prompt: str, body: dict) -> Reply:
+        """Send one request, retrying as the answer allows.
+
+        HTTP 429 (rate limit): retried as long as the waits the API asks for add up to no more
+        than RATE_LIMIT_PATIENCE seconds; every call to this model waits them out. Server
+        errors, timeouts and the network: `max_attempts` attempts in all, with backoff. A 400
+        naming an optional field this model refuses: once more without it.
+        """
         notes: list[str] = []
         last = ""
-        for attempt in range(1, self.max_attempts + 1):
-            wait = self._pause_until - time.time()
+        gate = self.in_flight if self.in_flight is not None else IN_FLIGHT
+        attempt = failures = rate_limited = 0
+        rate_waited = 0.0  # seconds this call has waited because of its own 429s
+        while True:
+            attempt += 1
+            wait = max(self._pause_until, gate.paused_until(self.model)) - time.time()
             if wait > 0:
                 self.sleep(wait)
             try:
-                status, raw, headers = self.transport(self.url(), self.headers(),
-                                                      json.dumps(body).encode(), self.timeout)
+                with gate:  # a free slot first: at most gate.limit calls on the wire in this process
+                    status, raw, headers = self.transport(self.url(), self.headers(),
+                                                          json.dumps(body).encode(), self.timeout)
             except (urllib.error.URLError, TimeoutError, OSError) as e:
                 status, raw, headers = 0, str(e).encode(), {}
             if status == 200:
@@ -268,14 +371,29 @@ class GeminiClient:
                 break
             if status not in RETRY_STATUS and status != 0:
                 break
-            delay = _retry_delay(raw, headers) or min(60.0, 2.0 * 2 ** (attempt - 1))
-            delay += random.uniform(0, 1.0)
             if status == 429:
+                if free_tier_quota(raw):
+                    _flag_free_tier()
+                rate_limited += 1
+                asked = _retry_delay(raw, headers)
+                delay = (max(1.0, asked) if asked is not None else min(30.0, 2.0 * 2 ** (rate_limited - 1)))
+                delay += random.uniform(0, 1.0)
+                if rate_waited + delay > RATE_LIMIT_PATIENCE:
+                    notes.append(f"attempt {attempt}: {last[:120]}; gave up after {rate_waited:.0f}s of rate limits")
+                    break
+                rate_waited += delay
                 with self._lock:
                     self._pause_until = max(self._pause_until, time.time() + delay)
+                gate.pause(self.model, delay)  # the next attempt, and every call to this model, waits
+                notes.append(f"attempt {attempt}: {last[:120]}; waited {delay:.0f}s")
+                continue
+            failures += 1
+            delay = _retry_delay(raw, headers) or min(60.0, 2.0 * 2 ** (failures - 1))
+            delay += random.uniform(0, 1.0)
             notes.append(f"attempt {attempt}: {last[:120]}; waited {delay:.0f}s")
-            if attempt < self.max_attempts:
-                self.sleep(delay if status != 429 else 0)
+            if failures >= self.max_attempts:
+                break
+            self.sleep(delay)
         raise ModelError(last or "model call failed", code=f"http_{status}" if status else "network")
 
     def _drop_unsupported(self, message: str) -> str | None:

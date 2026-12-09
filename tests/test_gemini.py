@@ -1,8 +1,12 @@
 """The Gemini client and the real judge, with a fake HTTP transport (no network, no key needed)."""
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from trialsieve import gemini
 from trialsieve.criteria import split_trial
 from trialsieve.gemini import GeminiClient, ModelError, Reply, make_judge
 from trialsieve.judge import LLMJudge, MockJudge
@@ -163,3 +167,64 @@ def test_make_judge_falls_back_to_mock_without_access(monkeypatch, tmp_path):
     assert isinstance(make_judge(), MockJudge)
     with pytest.raises(ModelError):
         make_judge("gemini")
+
+
+# ---- rate limits, the free tier, and the cap on calls in flight (Dec 8: 12 screens at once lost 31 of 194 calls)
+RATE_LIMITED = json.dumps({"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                                     "message": "Resource has been exhausted (e.g. check quota)."}}).encode()
+
+
+def test_a_rate_limit_slows_a_call_as_the_api_asks_instead_of_failing_it():
+    t = FakeTransport(*[(429, RATE_LIMITED, {"Retry-After": "12"})] * 6, (200, api_answer(GOOD), {}))
+    slept = []
+    reply = GeminiClient(model="gemini-test", api_key="test-key", transport=t, cache_dir=None, sleep=slept.append)("x")
+    assert len(t.calls) == 7 and reply.attempts == 7  # 4 attempts in all was the limit before
+    assert len(slept) == 6 and all(s > 11.9 for s in slept)  # each wait is the one Retry-After asked for
+    assert not gemini.FREE_TIER.is_set()  # a paid key's rate limit says nothing about the free tier
+
+
+def test_a_rate_limit_past_90_seconds_fails_the_call():
+    t = FakeTransport(*[(429, RATE_LIMITED, {"Retry-After": "40"})] * 3)
+    with pytest.raises(ModelError) as failed:
+        client(t)("x")
+    assert failed.value.code == "http_429" and len(t.calls) == 3  # 40 + 40 waited; a third 40 would pass 90
+
+
+def test_server_errors_still_stop_after_four_attempts():
+    t = FakeTransport(*[(503, b"{}", {})] * 4)
+    with pytest.raises(ModelError) as failed:
+        client(t)("x")
+    assert failed.value.code == "http_503" and len(t.calls) == 4
+
+
+def test_a_free_tier_rate_limit_sets_the_flag_and_the_console_says_it_once(capsys):
+    free = json.dumps({"error": {"code": 429, "message": "Quota exceeded.", "details": [
+        {"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+         "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]},
+        {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "7s"}]}}).encode()
+    assert gemini.free_tier_quota(free) and not gemini.free_tier_quota(RATE_LIMITED)
+    assert gemini.free_tier_quota(b'{"error": {"message": "metric generate_content_free_tier_requests"}}')
+    t = FakeTransport((429, free, {}), (429, free, {}), (200, api_answer(GOOD), {}))
+    assert client(t)("x").attempts == 3 and gemini.FREE_TIER.is_set()
+    assert capsys.readouterr().err.count("free tier") == 1
+
+
+def test_every_client_in_the_process_shares_one_cap_on_calls_in_flight(monkeypatch):
+    """The judge's clients of every screen and the client that reads the note take turns."""
+    gate = gemini.InFlight(2)
+    monkeypatch.setattr(gemini, "IN_FLIGHT", gate)
+    lock, now, peak = threading.Lock(), [0], [0]
+
+    def slow(url, headers, body, timeout):
+        with lock:
+            now[0] += 1
+            peak[0] = max(peak[0], now[0])
+        time.sleep(0.02)
+        with lock:
+            now[0] -= 1
+        return 200, api_answer(GOOD), {}
+
+    clients = [client(slow, step=step) for step in ("extract", "judge", "judge", "check")]
+    with ThreadPoolExecutor(8) as pool:
+        replies = list(pool.map(lambda i: clients[i % 4](f"prompt {i}"), range(16)))
+    assert len(replies) == 16 and peak[0] == gate.peak == 2 and gate.active == 0

@@ -62,7 +62,8 @@ If the key's project has prepaid billing, it needs credits first: at $0 every ca
 Then the demo app (`python3 -m app`) and every command with `--judge gemini` use it; with no
 key they fall back to the mock judge and say so. Vertex AI works too, if class credits come:
 set `TRIALSIEVE_VERTEX_PROJECT` instead of a key. Other settings: `TRIALSIEVE_MODEL` (model ID),
-`TRIALSIEVE_WORKERS` (parallel calls, default 4).
+`TRIALSIEVE_WORKERS` (trials judged at once, default 4; the app's default is 8),
+`TRIALSIEVE_MAX_INFLIGHT` (model calls on the wire at once in one process, default 8).
 
 How a call works (`gemini.py`, `judge.py`):
 
@@ -73,9 +74,14 @@ How a call works (`gemini.py`, `judge.py`):
   80, with the same prompt, and the verdicts are merged; the check step of prompt v3 reads the
   merged verdicts. One answer for all 147 rules of NCT04802759 was cut off at the 8,192-token
   output limit. Trials with 80 rules or fewer send the same single request as before.
-- Retries with backoff on rate limits and server errors (all threads pause on a 429); a call
-  that still fails marks that trial's rules unknown and records the error, so one bad call
-  never sinks a screen.
+- Retries with backoff on server errors (4 attempts in all). A rate limit (HTTP 429) waits as
+  long as the API asks (Retry-After or RetryInfo) and tries again, for up to about 90 seconds
+  per call, and every call to that model waits out the same pause. A 429 that names a
+  free-tier quota sets `gemini.FREE_TIER`; the app then says the key is on the free tier. A
+  call that still fails marks that trial's rules unknown and records the error, so one bad
+  call never sinks a screen.
+- At most 8 calls are on the wire at once in one process (`gemini.IN_FLIGHT`), whatever
+  the number of screens or threads; the others wait for a turn.
 - Answers are cached in `data/model_cache/` by a hash of model and request: rerunning an
   eval or the demo patient is free and instant. `--no-cache` forces fresh calls.
 - Every call is logged in one format (`calllog.py`): trace per patient screen, model, prompt

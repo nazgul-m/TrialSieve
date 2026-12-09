@@ -33,6 +33,18 @@ def no_network(monkeypatch):
     return attempts
 
 
+@pytest.fixture(autouse=True)
+def fresh_model_gate(monkeypatch):
+    """Each test gets its own process-wide cap on model calls (and rate-limit pauses) and its own
+    free-tier flag, so one test's 429s never slow or mark another."""
+    import threading
+
+    from trialsieve import gemini
+
+    monkeypatch.setattr(gemini, "IN_FLIGHT", gemini.InFlight(8))
+    monkeypatch.setattr(gemini, "FREE_TIER", threading.Event())
+
+
 @pytest.fixture
 def no_key(monkeypatch):
     """No Gemini key or Vertex project, even if this laptop has a .env."""
