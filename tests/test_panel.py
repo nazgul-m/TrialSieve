@@ -91,7 +91,7 @@ def test_the_panel_screens_every_example_and_writes_a_summary_and_readme(offline
     assert written["totals"] == summary["totals"]
     readme = (out / "README.md").read_text()
     assert panel.START in readme and panel.END in readme
-    assert "| Total | 26 | 2 | 10 | 0 | 10 | 0 | 0 |" in readme
+    assert "| Total | 26 | 0 | 2 | 10 | 0 | 10 | 0 | 0 |" in readme  # searched, no recruiting site near, by code...
     assert f"| {EXAMPLES[0].title} | none | 1, 2, 3, 4, 5 | none |" in readme
 
     # each screen is recorded for the replay, with its ClinicalTrials.gov answers
