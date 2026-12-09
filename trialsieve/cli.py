@@ -310,8 +310,11 @@ def cmd_label_sheet(a: argparse.Namespace) -> None:
         "words in the note to quote them; every label is saved to the CSV as you go). Or open",
         f"`{out.name}` in any spreadsheet. For every row, read the patient note below and fill:",
         "",
-        "- `label`: met, not_met, unknown or not_applicable. For an exclusion rule, met means the",
-        "  exclusion applies (the patient is out). Use unknown when the note does not say.",
+        "- `label`: met, not_met, unknown or not_applicable (definitions and examples: `labels/README.md`).",
+        "  For an exclusion rule, met means the exclusion applies (the patient is out). Unknown only when",
+        "  nothing in the note bears on the rule, even by clear implication: a stated negative (\"no other",
+        "  medical history\"), a number or normal result, a history or medication list, a date, or the",
+        "  patient's plan answers a rule.",
         "- `quote`: the exact words from the note you relied on (needed for met and not_met).",
         "- `comment`: anything odd, such as a rule that was split badly.",
         "",
@@ -519,7 +522,9 @@ def cmd_missing_fact(a: argparse.Namespace) -> None:
 def cmd_label(a: argparse.Namespace) -> None:
     from .label_tool import serve
 
-    serve(a.sheet, port=a.port)
+    if a.out and not a.relabel:
+        sys.exit("--out goes with --relabel")
+    serve(a.sheet, port=a.port, relabel=a.relabel, out=a.out)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -656,7 +661,9 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("agree", help="score a judge rule by rule: against our label sheets or physicians' labels")
     s.add_argument("--source", choices=["labels", "trialgpt"], default="labels",
                    help="labels: our filled sheets (--labels); trialgpt: TrialGPT's physician annotations")
-    s.add_argument("--labels", nargs="+", help="filled label sheets (CSV), for --source labels")
+    s.add_argument("--labels", nargs="+", help="filled label sheets (CSV), for --source labels; a later sheet's "
+                                               "label replaces an earlier one's for the same rule (a _relabel "
+                                               "sheet after its first sheet)")
     s.add_argument("--annotations", default="data/shared/trialgpt_criterion_annotations.jsonl",
                    help="--source trialgpt: the rows (downloaded from Hugging Face if missing)")
     s.add_argument("--max-pairs", type=int, help="--source trialgpt: only the first N patient-trial pairs")
@@ -692,6 +699,10 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("label", help="hand-label a sheet in the browser (saves to the CSV as you go)")
     s.add_argument("--sheet", required=True, help="e.g. labels/jules_10_pairs.csv")
     s.add_argument("--port", type=int, default=8010)
+    s.add_argument("--relabel", action="store_true",
+                   help="label again only the rules marked unknown, with the narrow definitions; saves to "
+                        "<sheet>_relabel.csv (old label in its own column) and never changes the sheet")
+    s.add_argument("--out", help="--relabel: where to save (default labels/<name>_relabel.csv)")
     s.set_defaults(fn=cmd_label)
 
     a = p.parse_args(argv)

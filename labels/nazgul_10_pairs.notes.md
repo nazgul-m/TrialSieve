@@ -4,12 +4,19 @@ Fastest: `python -m trialsieve label --sheet labels/nazgul_10_pairs.csv` and ope
 words in the note to quote them; every label is saved to the CSV as you go). Or open
 `nazgul_10_pairs.csv` in any spreadsheet. For every row, read the patient note below and fill:
 
-- `label`: met, not_met, unknown or not_applicable. For an exclusion rule, met means the
-  exclusion applies (the patient is out). Use unknown when the note does not say.
+- `label`: met, not_met, unknown or not_applicable (definitions and examples: `labels/README.md`).
+  For an exclusion rule, met means the exclusion applies (the patient is out). Unknown only when
+  nothing in the note bears on the rule, even by clear implication: a stated negative ("no other
+  medical history"), a number or normal result, a history or medication list, a date, or the
+  patient's plan answers a rule.
 - `quote`: the exact words from the note you relied on (needed for met and not_met).
 - `comment`: anything odd, such as a rule that was split badly.
 
 The sheet leaves out the experts' verdict for each pair on purpose, so it cannot sway the labels.
+
+Dec 9: to label your unknowns again with these definitions, run
+`python -m trialsieve label --sheet labels/nazgul_10_pairs.csv --relabel`. It shows only the rules
+marked unknown and saves to `labels/nazgul_10_pairs_relabel.csv`; this sheet does not change.
 
 # Patient notes
 

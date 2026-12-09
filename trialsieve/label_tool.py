@@ -7,6 +7,12 @@ Reads the CSV from `python -m trialsieve label-sheet` and the patient notes from
 `.notes.md` file next to it, and writes every label straight back to the CSV (no
 export step, nothing lost if the tab closes). Standard library only, local only.
 
+Relabel mode (`--relabel`, Dec 9) shows only the rules a labeler marked unknown, with the
+narrow definitions below, and saves to a new sheet next to the first one
+(`labels/apoorva_10_pairs_relabel.csv`). The first sheet is never written; the new one keeps
+the first label in its own column (`old_label`). `agree --labels <sheet> <relabel sheet>`
+then scores the new labels where there are some and the first ones elsewhere.
+
 The page never shows the experts' verdict or any model answer, so the labels stay
 independent of what they are used to score.
 """
@@ -21,6 +27,81 @@ from pathlib import Path
 
 LABELS = ("met", "not_met", "unknown", "not_applicable")
 COLUMNS = ["patient_id", "nct_id", "rule_id", "kind", "context", "rule", "label", "quote", "comment"]
+RELABEL_SUFFIX = "_relabel"
+OLD_LABEL = "old_label"
+RELABEL_COLUMNS = COLUMNS + [OLD_LABEL]
+
+# The four labels, narrowly (Dec 9, after the TA's note that most rules marked unknown have an
+# answer in the note). The labeling guide, labels/README.md, uses the same words; a test checks.
+DEFINITIONS = [
+    ("met", "Met: the note shows the rule is true for this patient, in its own words or by clear "
+            "implication (a definition, a named drug or procedure, a number inside the rule's range). "
+            "For an exclusion rule, met means the exclusion applies and the patient is out. Quote the words."),
+    ("not_met", "Not met: the note shows the rule is false for this patient: a stated negative, a number "
+                "outside the range, a different diagnosis, stage or plan, a date outside the window, or a "
+                "history or medication list that leaves it out. Quote the words."),
+    ("not_applicable", "Not applicable: the rule cannot apply to this patient. It is written for a group they "
+                       "would not join (controls, another cohort, fertile women when the patient is 79), it is "
+                       "one option of a list the patient already meets another way, it is about what happens "
+                       "during the study (a reaction to the first dose), or it is about consent, willingness or "
+                       "the ability to follow the study, which the coordinator checks at enrollment. No quote."),
+    ("unknown", "Unknown: nothing in the note bears on the rule, even by clear implication. Use it last, only "
+                "after looking for the six kinds of evidence below. Typical: a lab value, score or measurement "
+                "the note never gives, or an event that no sentence and no list touches."),
+]
+EVIDENCE = [
+    "A stated negative that covers the rule: \"past medical history is non-significant\", \"does not have any "
+    "signs of dementia\", \"takes no other medications\".",
+    "A number or result to check against the rule: \"EF of 65%\" against \"ejection fraction between 15% and "
+    "40%\"; a normal PT, PTT and INR against \"uncorrected coagulopathy\".",
+    "A history, treatment or medication list: a long-term disease, major procedure or regular drug that is not "
+    "on the list is absent. A list does not answer one-off or rarely charted facts (an allergy to a device "
+    "material, another study).",
+    "A date or time: \"the most recent just 1 month ago\", \"recently diagnosed\" or \"is offered Levodopa\" "
+    "answers a window such as \"within 60 days\" or \"on the therapy for 6 months or longer\".",
+    "What a finding means by definition: metastases to the adrenal glands are distant metastases; mitral valve "
+    "prolapse with regurgitation is primary mitral regurgitation.",
+    "The patient's situation or plan: \"now prepared to undergo mitral valve repair/replacement surgery\" "
+    "answers \"eligible for a mitral surgery intervention\" (met).",
+]
+PARTS = ("A rule joined by \"or\" is met when one option is shown, not met only when every option is shown "
+         "false, and otherwise unknown. A rule joined by \"and\" is met only when every part is shown, not met "
+         "when one part is shown false, and otherwise unknown.")
+
+
+def relabel_path(sheet: str | Path) -> Path:
+    """Where relabel mode saves: labels/apoorva_10_pairs.csv -> labels/apoorva_10_pairs_relabel.csv."""
+    p = Path(sheet)
+    return p.with_name(f"{p.stem}{RELABEL_SUFFIX}.csv")
+
+
+def make_relabel_sheet(sheet: str | Path, out: str | Path | None = None) -> Path:
+    """A new sheet holding only the rules the labeler marked unknown, to label them again.
+
+    Each row keeps its rule and comment, starts with an empty label and quote, and keeps the
+    first label in `old_label`. The first sheet is only read. If the new sheet exists already it
+    is kept as it is, so labeling resumes where it stopped.
+    """
+    src = Path(sheet)
+    dest = Path(out) if out else relabel_path(src)
+    if dest.resolve() == src.resolve():
+        raise ValueError("the relabel sheet must be a new file, not the sheet itself")
+    if dest.exists():
+        return dest
+    with open(src, newline="") as f:
+        rows = [dict(r) for r in csv.DictReader(f)]
+    unknown = [r for r in rows if (r.get("label") or "").strip().lower() == "unknown"]
+    if not unknown:
+        raise ValueError(f"{src} has no rule labeled unknown, so there is nothing to relabel")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(".csv.tmp")
+    with open(tmp, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=RELABEL_COLUMNS, extrasaction="ignore")
+        w.writeheader()
+        for r in unknown:
+            w.writerow({**r, "label": "", "quote": "", OLD_LABEL: r["label"].strip()})
+    tmp.replace(dest)
+    return dest
 
 
 def read_notes(path: Path) -> tuple[dict[str, str], dict[str, str]]:
@@ -50,12 +131,27 @@ def read_notes(path: Path) -> tuple[dict[str, str], dict[str, str]]:
     return notes, titles
 
 
+def notes_path(sheet: str | Path) -> Path:
+    """The notes file of a sheet; a relabel sheet uses its first sheet's notes when it has none."""
+    p = Path(sheet)
+    own = p.with_suffix(".notes.md")
+    if not own.exists() and p.stem.endswith(RELABEL_SUFFIX):
+        first = p.with_name(p.stem[: -len(RELABEL_SUFFIX)] + ".notes.md")
+        if first.exists():
+            return first
+    return own
+
+
 class Sheet:
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, notes: str | Path | None = None):
         self.path = Path(path)
         with open(self.path, newline="") as f:
-            self.rows = [dict(r) for r in csv.DictReader(f)]
-        self.notes, self.titles = read_notes(self.path.with_suffix(".notes.md"))
+            reader = csv.DictReader(f)
+            self.rows = [dict(r) for r in reader]
+            self.columns = list(reader.fieldnames or COLUMNS)  # saved as read, so no column is lost
+        self.notes_file = Path(notes) if notes else notes_path(self.path)
+        self.notes, self.titles = read_notes(self.notes_file)
+        self.relabel = OLD_LABEL in self.columns
         self.lock = threading.Lock()
 
     def filled(self) -> int:
@@ -69,13 +165,17 @@ class Sheet:
             row["label"], row["quote"], row["comment"] = label, quote.strip(), comment.strip()
             tmp = self.path.with_suffix(".csv.tmp")
             with open(tmp, "w", newline="") as f:
-                w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
+                w = csv.DictWriter(f, fieldnames=self.columns, extrasaction="ignore")
                 w.writeheader()
                 w.writerows(self.rows)
             tmp.replace(self.path)
 
     def payload(self) -> dict:
-        return {"sheet": self.path.name, "rows": self.rows, "notes": self.notes, "titles": self.titles}
+        """What the page gets: the sheet's own rows, notes and trial titles, and the definitions.
+        Nothing from a model or the experts."""
+        return {"sheet": self.path.name, "rows": self.rows, "notes": self.notes, "titles": self.titles,
+                "relabel": self.relabel, "definitions": [{"label": k, "text": t} for k, t in DEFINITIONS],
+                "evidence": EVIDENCE, "parts": PARTS}
 
 
 def handler_for(sheet: Sheet):
@@ -114,11 +214,21 @@ def handler_for(sheet: Sheet):
     return Handler
 
 
-def serve(sheet_path: str | Path, host: str = "127.0.0.1", port: int = 8010) -> None:
-    sheet = Sheet(sheet_path)
+def serve(sheet_path: str | Path, host: str = "127.0.0.1", port: int = 8010, relabel: bool = False,
+          out: str | Path | None = None) -> None:
+    notes = None
+    if relabel:
+        try:
+            path = make_relabel_sheet(sheet_path, out)
+        except ValueError as e:
+            raise SystemExit(str(e)) from None
+        print(f"Relabel: the rules marked unknown in {sheet_path}; new labels go to {path} "
+              f"({sheet_path} is not changed)", flush=True)
+        notes, sheet_path = notes_path(sheet_path), path  # the first sheet's notes, wherever --out points
+    sheet = Sheet(sheet_path, notes)
     missing = sorted({r["patient_id"] for r in sheet.rows} - set(sheet.notes))
     if missing:
-        raise SystemExit(f"No note for {', '.join(missing)} in {sheet.path.with_suffix('.notes.md')}")
+        raise SystemExit(f"No note for {', '.join(missing)} in {sheet.notes_file}")
     server = ThreadingHTTPServer((host, port), handler_for(sheet))
     print(f"Labeling {sheet.path} ({sheet.filled()} of {len(sheet.rows)} rules done) at http://{host}:{port}"
           "  (ctrl-c to stop; every label is saved to the CSV as you go)", flush=True)
@@ -163,9 +273,12 @@ button small{display:block;color:var(--muted);font-size:13px}
 #list div{display:flex;gap:8px;align-items:baseline;padding:3px 4px;border-radius:4px;cursor:pointer;font-size:13px}
 #list div.cur{background:var(--bg);outline:1px solid var(--acc)}#list span.d{flex:none;width:92px;font-weight:600}
 .met{color:var(--met)}.not_met{color:var(--not)}.unknown{color:var(--unk)}.not_applicable{color:var(--na)}.none{color:var(--muted)}
-details{margin-top:14px;font-size:14px;color:var(--muted)}
+details{margin-top:14px;font-size:14px;color:var(--muted)}details[open]{color:var(--fg)}
+#defs dl{margin:8px 0}#defs dd{margin:0 0 8px 0}#defs ol{margin:4px 0 8px;padding-left:22px}#defs li{margin-bottom:4px}
+#banner{max-width:1400px;margin:12px auto 0;padding:10px 16px;border:1px solid var(--acc);border-radius:8px;background:var(--card)}
 </style></head><body>
 <header><b id="title">Labels</b><div class="bar"><i id="prog"></i></div><span id="count"></span><span id="saved"></span></header>
+<div id="banner" hidden></div>
 <main>
 <section class="panel" id="notebox"><p class="k">Patient note <span id="pid"></span> &middot; select words to quote them (Shift adds a second piece)</p><div id="note"></div></section>
 <section>
@@ -178,18 +291,23 @@ details{margin-top:14px;font-size:14px;color:var(--muted)}
 <input id="comment" placeholder="Comment (C), e.g. rule split badly. Enter saves." autocomplete="off">
 <div class="nav"><button id="prev">&larr; Previous</button><button id="next">Next &rarr;</button><button id="todo">Next unlabeled (N)</button></div>
 <div id="list"></div>
-<details><summary>How to label</summary><p>Decide from the note only. <b>Met</b>: the note shows the rule is true for this patient. For an <b>exclusion</b> rule, met means the exclusion applies and the patient is out. <b>Not met</b>: the note shows it is false. <b>Unknown</b>: the note does not say (a missing lab value, date or test is unknown). <b>Not applicable</b>: the rule does not apply to this patient (a pregnancy rule for a man, a cohort they would not join) or it is about consent or willingness, which is checked at enrollment. Met and not met need a quote: select the words in the note. Keys: 1 to 4 label, arrows move, N next unlabeled, C comment, Esc clears the quote.</p></details>
+<details id="how"><summary>How to label (definitions)</summary><p>Decide from the note only.</p><div id="defs"></div><p>Met and not met need a quote: select the words in the note. Keys: 1 to 4 label, arrows move, N next unlabeled, C comment, Esc clears the quote. Full guide with examples: labels/README.md.</p></details>
 </div></section></main>
 <script>
 const S={rows:[],notes:{},titles:{},i:0,quote:"",pending:null};
 const $=id=>document.getElementById(id);
-const NAMES={inclusion:[["met","Met","the note shows it is true"],["not_met","Not met","the note shows it is false"],["unknown","Unknown","the note does not say"],["not_applicable","Not applicable","does not apply, or consent"]],
-exclusion:[["met","Applies (met)","the patient is out"],["not_met","Does not apply","the note shows it is false"],["unknown","Unknown","the note does not say"],["not_applicable","Not applicable","does not apply, or consent"]]};
+const NAMES={inclusion:[["met","Met","the note shows it is true"],["not_met","Not met","the note shows it is false"],["unknown","Unknown","nothing in the note bears on it"],["not_applicable","Not applicable","another group, during the study, or consent"]],
+exclusion:[["met","Applies (met)","the patient is out"],["not_met","Does not apply","the note shows it is false"],["unknown","Unknown","nothing in the note bears on it"],["not_applicable","Not applicable","another group, during the study, or consent"]]};
 const SHORT={met:"met",not_met:"not met",unknown:"unknown",not_applicable:"n/a"};
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function norm(s){return s.replace(/\s+/g," ").trim()}
-async function load(){const r=await fetch("/data");const d=await r.json();Object.assign(S,d);$("title").textContent=d.sheet;
+async function load(){const r=await fetch("/data");const d=await r.json();Object.assign(S,d);$("title").textContent=(d.relabel?"Relabel: ":"")+d.sheet;
+ defs(d);if(d.relabel){$("how").open=true;const b=$("banner");b.hidden=false;
+  b.innerHTML="<b>Relabel.</b> These are the "+d.rows.length+" rules you marked unknown. Label each again with the definitions under the rule: unknown only when nothing in the note bears on the rule, even by clear implication. New labels save to "+esc(d.sheet)+"; your first sheet does not change."}
  const first=S.rows.findIndex(r=>!r.label);S.i=first<0?0:first;show()}
+function defs(d){$("defs").innerHTML="<dl>"+(d.definitions||[]).map(x=>"<dd><b class='"+x.label+"'>"+esc(x.text.split(":")[0])+"</b>:"+esc(x.text.slice(x.text.indexOf(":")+1))+"</dd>").join("")+"</dl>"
+ +"<p><b>Before you choose unknown</b>, look for these six kinds of evidence. Each one answers the rule:</p><ol>"+(d.evidence||[]).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol>"
+ +(d.parts?"<p>"+esc(d.parts)+"</p>":"")}
 function pairs(){const seen=[];S.rows.forEach(r=>{const k=r.patient_id+" "+r.nct_id;if(!seen.includes(k))seen.push(k)});return seen}
 function progress(){const n=S.rows.filter(r=>r.label).length;$("prog").style.width=(100*n/S.rows.length)+"%";$("count").textContent=n+" of "+S.rows.length+" rules"}
 function highlight(note,quote){let h=esc(note);if(!quote)return h;

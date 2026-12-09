@@ -157,7 +157,18 @@ python -m trialsieve label --sheet labels/jules_10_pairs.csv   # open http://127
 
 One rule at a time: keys 1-4 for met / not met / unknown / not applicable, select the words
 in the note to quote them, and every label is saved to the CSV as you go. The page never shows
-the experts' verdict or a model answer. Two pairs use today's ClinicalTrials.gov text because
+the experts' verdict or a model answer. What each label means, with examples from our sheets,
+is in `labels/README.md` (Dec 9: unknown only when nothing in the note bears on the rule, even
+by clear implication). To label a sheet's unknowns again with those definitions:
+
+```bash
+python -m trialsieve label --sheet labels/apoorva_10_pairs.csv --relabel   # saves labels/apoorva_10_pairs_relabel.csv
+python -m trialsieve agree --labels labels/apoorva_10_pairs.csv labels/apoorva_10_pairs_relabel.csv --judge gemini
+```
+
+Relabel mode shows only the rules marked unknown and keeps the first label in its own column;
+the first sheet does not change. In `agree`, a later sheet's label replaces an earlier one's for
+the same rule, and an empty one does not. Two pairs use today's ClinicalTrials.gov text because
 TrialGPT's file lacks them.
 
 ## Results so far (Nov 20, TREC 2021 dev patients, no model)

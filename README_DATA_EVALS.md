@@ -159,7 +159,10 @@ domain notice from NCBI: free to use and share, no warranty, please cite Jin et 
   way", as in `screen.py`: met for an inclusion criterion, not met for an exclusion one,
   on both sides.
 
-`agree --labels labels/*_10_pairs.csv` still scores our own hand labels the same way.
+`agree --labels labels/*_10_pairs.csv` still scores our own hand labels the same way. The labels
+follow `labels/README.md` (Dec 9: unknown only when nothing in the note bears on the rule);
+`label --sheet <sheet> --relabel` labels a sheet's unknowns again into `<sheet>_relabel.csv`, and
+`agree --labels <sheet> <relabel sheet>` scores the new labels over the first ones.
 
 ## Unknown when the fact is missing
 
