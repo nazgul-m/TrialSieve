@@ -1,9 +1,12 @@
 # TrialSieve demo app (workstreams 3 and 4)
 
-The screen a coordinator uses: paste a de-identified patient summary, check the condition
-and place read from it, and get trials recruiting near that patient in three groups, with
-the quote behind every rule. Every model call is logged with its cost and time. Eight
-made-up example patients, with full referral notes, are one click away in a picker.
+The screen a coordinator uses: paste a de-identified patient summary, check the condition,
+place, age and sex read from it, and get trials recruiting near that patient. The results
+open with the next step: for each likely-eligible trial, the nearest site that is still
+recruiting, whom to contact there, and a "Contact this site" button. The three groups
+follow, with the quote behind every rule. Every model call is logged with its cost and
+time. Eight made-up example patients, and five notes written by others (published case
+reports), are one click away in a picker.
 
 ## Set up from a clean clone
 
@@ -44,6 +47,7 @@ top of each remakes it exactly from `pyproject.toml`.
 .venv/bin/python -m app --judge mock     # no model calls, even with a key
 .venv/bin/python -m app --replay         # the eight recorded example patients: no network, no key
 .venv/bin/python -m app --panel          # screen all eight live, print a table, record each one
+.venv/bin/python -m app --panel --outside  # the same with the five notes written by others: 13 screens
 .venv/bin/python -m app --no-cache       # ask the model again on every screen: a first run's time and cost
 ```
 
@@ -76,26 +80,59 @@ reading any trial's criteria, and describe no real person (no names, record numb
 birthdates). A note is never edited to make a trial pass. If a note has a clinical mistake,
 fix it, screen that patient again (`--panel --only <id>`) and say so in the results.
 
-The page says they are made up ("Example patients (made up)"). Choosing one in the picker
-fills the note and reads the condition and place from it, as pasting a note does; without
-JavaScript, the Use button reloads the page with the note read. The old five-sentence note
-is gone from the page: it left so many rules open that no trial reached likely eligible.
+The picker shows them under "Made up by the team". Choosing one fills the note and reads
+the condition, place, age and sex from it, as pasting a note does; without JavaScript, the
+Use button reloads the page with the note read. The old five-sentence note is gone from
+the page: it left so many rules open that no trial reached likely eligible.
+
+### Five notes written by others
+
+The TA asked for notes written outside the team (Dec 8). `outside_notes.json` holds five
+patient summaries from published case reports, used unchanged: PMC-Patients (Zhao et al.,
+Scientific Data, 2023), the Hugging Face dataset `zhengyun21/PMC-Patients`, CC BY-NC-SA
+4.0. Each keeps its source: the dataset row, the PMID, the article and its license.
+
+They were chosen on Dec 9 by a rule fixed before any summary was read. In the dataset's
+own order (its CSV, patient 0 onward; the datasets-server rows API returned an error that
+day), take the first five summaries that give one age of 18 to 89 years, run 150 to 600
+words, name a condition the app's offline rules find and that is a cancer they know or
+one of 16 common conditions with many recruiting US trials, and have a condition not
+taken yet. They are rows 13, 15, 18, 20 and 24. None was swapped after reading.
+
+| Picker title | Searched for | ZIP code | Recruiting trials within 50 miles, Dec 9 |
+|---|---|---|---|
+| Breast cancer, ER-positive, on ovarian suppression, New York NY | breast cancer | 10032 | 271 |
+| Langerhans cell sarcoma of the skin, Boston MA | Langerhans cell sarcoma | 02215 | 1 |
+| Endometrial cancer spread to the colon, Houston TX | endometrial cancer | 77030 | 80 |
+| Merkel cell carcinoma in the liver, Baltimore MD | Merkel cell carcinoma | 21287 | 7 |
+| Bladder cancer, non-muscle-invasive, San Francisco CA | bladder cancer | 94143 | 28 |
+
+A case report names no US place, so each note brings the ZIP code of a major academic
+medical center, in that order (Columbia, Dana-Farber, Texas Medical Center, Johns Hopkins,
+UCSF). That is what a coordinator would type; choosing the note in the picker fills it.
+The condition is what a coordinator would search after reading the note. The file also
+gives the age and sex a careful reading finds, which the tests check against the code's
+reading. The picker lists them under "Written by others (published case reports)".
 
 ## A screen, step by step
 
 ```
 pasted note
   -> extract.py   condition, and ZIP code or city, read from the note (Gemini, or rules)
-                  -> the coordinator checks both fields, then presses Screen
+  -> patient.py   age and sex read from the note by code, never anyone else's
+                  -> the coordinator checks the four fields, then presses Screen
   -> jobs.py      the screen starts in the background; the browser goes to its own page,
                   /screen/<trace>, which shows each step below and the seconds so far
   -> geo.py       ZIP or city to coordinates (Zippopotam.us, cached in data/zip_cache.json)
                   "Finding the place"
   -> search.py    ClinicalTrials.gov v2: condition + RECRUITING + radius, every page of
-                  200 up to 1,000 trials, then distance to every listed site measured in code
+                  200 up to 1,000 trials, then distance to every listed site measured in code;
+                  each trial keeps its nearest site that is itself recruiting, with its
+                  contacts; a trial with no recruiting site inside the radius is dropped
                   "Searching ClinicalTrials.gov (page 2)"
   -> pipeline.py  the code rules drop trials the patient's age or sex, or the
-                  trial's status, rules out (no model); the page says how many
+                  trial's status, rules out (no model); the age and sex are the note's,
+                  or what the coordinator entered; the page says how many
                   "Checking age, sex and status for 271 trials"
   -> ranker.py    Nazgul's embedding ranker, with MPNet since Dec 3, keeps the
                   best top_k ("Max trials to screen", 15 by default) of the rest; each
@@ -105,9 +142,48 @@ pasted note
   -> trialsieve   Jules's hard rules, rule splitting, judging (8 trials at a time),
                   quote checking
                   "7 of 15 trials checked", as each trial finishes
-  -> serve.py     three groups, evidence per rule, the screen's time, model calls
-                  and cost, and a downloadable worksheet that repeats them
+  -> serve.py     the next step (whom to contact, what to check first), the worksheet,
+                  then three groups with the evidence per rule, and the screen's time,
+                  model calls and cost
 ```
+
+## The next step
+
+On Dec 8 the TA did not know what to do when a screen finished: no contact to call, and
+the worksheet at the bottom. The results now open, under the numbers, with a **Next step**
+panel, the worksheet's action part:
+
+- **Age and sex used by the code rules**, and where each came from: "Age 45 and sex female,
+  read from the note: "45-year-old woman"", or "Age 52, entered by the coordinator". If
+  either is wrong, the coordinator changes it above and screens again.
+- **Each likely-eligible trial:** its title (a link to ClinicalTrials.gov), the nearest
+  site that is still recruiting and how far it is, the site's contact (name, phone,
+  email), and a **Contact this site** button. With an email, the button opens an email
+  with the subject "Possible referral for NCT... (pre-screened with TrialSieve)" and a
+  short body: "I have a patient who may be eligible for <title> (<NCT>) at <site>. Could
+  we talk about a referral? Rules we still need to confirm: ...". It has no patient
+  details and nothing from the note. With only a phone, the button calls it. With no
+  contact listed, it opens the trial's page.
+- **Each trial that needs information** (the first five): the first 3 rules to check in
+  the chart, then whom to contact.
+- Then **Download worksheet**, and the worksheet itself, folded. It starts with the same
+  next step: per trial, the nearest recruiting site, the miles, the contact, and what to
+  do. It says which age and sex the code rules used and where they came from.
+
+The three groups follow with their evidence, as before; each card also shows its site's
+contact. The page says how many trials were dropped because no site within the radius is
+recruiting.
+
+**Which site, and whom.** ClinicalTrials.gov gives each site its own status (`locations[].
+status`: RECRUITING, NOT_YET_RECRUITING, ACTIVE_NOT_RECRUITING, COMPLETED, WITHDRAWN,
+SUSPENDED, TERMINATED; checked live on Dec 9). The app keeps the nearest site inside the
+radius whose own status is recruiting. A trial that lists no site status at all keeps its
+nearest site, marked "site status not listed". A trial whose sites inside the radius list
+statuses but none is recruiting is dropped before the code rules and the ranker. Dec 9,
+Brooklyn breast cancer: 19 of the 271 trials found within 50 miles were dropped this way.
+The contacts are the site's own (name, role, phone, extension, email), those with a phone
+or an email first. When the site lists no phone or email, the study's central contacts
+follow, marked as such.
 
 ## Progress, and one screen per click
 
@@ -122,8 +198,9 @@ ran, so it looked broken. He kept clicking, and every click started another scre
 - **One click, one screen.** The first click greys out the button and it reads
   "Screening...". On the server, the same form sent twice (a double click) goes to the
   screen it started, running or done. A form with the same inputs as a screen still
-  running (note, condition, place, radius, top_k and every other field) joins that
-  screen. Only a changed form, or a try after a failed screen, starts a new one.
+  running (note, condition, place, radius, top_k and every other field, Age and Sex
+  included) joins that screen. Only a changed form, or a try after a failed screen, starts
+  a new one.
 - The server keeps the last 50 finished screens in memory, so their pages keep working
   until it stops.
 - An error (a place it cannot find, the model, the network) shows on the screen's page
@@ -173,6 +250,32 @@ the search; nothing is searched until they press **Screen this patient**.
 - The place box takes a ZIP code or a city and state ("Brooklyn, NY"). A city is placed
   at the middle of its ZIP codes.
 
+**Age and sex.** The code rules check the trial's age and sex fields against the patient's
+age and sex. Code reads them from the note (`trialsieve/patient.py`), never a model, and
+the form shows them in two fields, Age and Sex, with the words they came from ("Read from
+"45-year-old woman""). On Dec 8 the TA added "Accompanied by her husband, a 47-year-old
+man." to the Brooklyn note: the app read a 47-year-old man and ruled out 73 trials
+instead of 10. Now:
+
+- A mention that belongs to someone else is left out, and the form says so ("Left out as
+  someone else's: "47-year-old man""). That is one in a clause about a relative or a
+  companion (husband, wife, partner, mother, daughter, family history, accompanied by,
+  caregiver, friend, donor and the like), or one that describes one ("her 70-year-old
+  father", "male partner", "a 47-year-old man, her husband"). The patient as the subject
+  wins ("The patient is a 45-year-old woman").
+- Pronouns cross-check the sex. When the evidence conflicts (the note calls the patient
+  both a woman and a man, or says "male" but mostly "she"), the sex is left blank, which
+  never rules out a trial, and the form asks the coordinator to confirm it.
+- The coordinator can change either field before pressing Screen. What they changed
+  replaces the note's reading for the code rules: the filter before ranking and the
+  code-age and code-sex verdicts. The verdict then says, for example, "Age 52, entered by
+  the coordinator", with no quote. A changed age or sex starts a new screen.
+- Vinod's sentence at the start, in the middle or at the end of the Brooklyn note leaves
+  the reading at 45, female, and 10 trials ruled out by code, as without it (the tests
+  check all three). On the 75 TREC 2021 notes, no age or sex reading changed.
+- `/api/extract` returns `age`, `sex` and `patient_hint` with the condition and place;
+  the page fills Age and Sex unless the coordinator typed there.
+
 ## Cost, time and the call log
 
 Every model call, in the app and in the evals, leaves one JSON line: trace ID (one per
@@ -211,7 +314,8 @@ replay.
 .venv/bin/python -m app --panel --top-k 20 --no-record --out FOLDER
 .venv/bin/python -m app --panel --only depression-boston # one patient again; its row is updated
 .venv/bin/python -m app --panel --max-usd 0.50           # no real model call past 50 cents
-.venv/bin/python -m app --panel --judge mock             # free: every rule stays unknown
+.venv/bin/python -m app --panel --judge mock             # free: every rule stays unknown; nothing recorded
+.venv/bin/python -m app --panel --outside                # the five notes written by others too: 13 screens
 ```
 
 - Answers already in `data/model_cache` cost nothing, so a rerun of the same notes and
@@ -222,6 +326,17 @@ replay.
   for those in flight. An HTTP 402 (prepaid credit used up) stops every later call.
 - A screen with a failed or refused call is flagged and not recorded, so the replay never
   shows rules as unknown that the model did not judge.
+- The Demo Day recordings (`app/recordings`) only take a screen a model judged with the
+  embedding ranker's choice of trials. Before Dec 9, `python -m app --panel` on a laptop
+  with no key fell back to the mock judge and recorded its "unknown to every rule" over
+  the eight Gemini recordings; with no ranker installed it recorded nearest-first screens.
+  Now neither is recorded, and the panel prints why.
+- The table's "No recruiting site near" column counts the trials dropped because no site
+  inside the radius is recruiting, so the numbers add up: searched = no recruiting site
+  near + ruled out by code + the rest, from which the ranker picks the trials it judges.
+- `--outside` adds the five notes written by others. Each is searched for its stated
+  condition at its stated ZIP code, as a coordinator would type them; `--only` takes their
+  ids too. The panel's README names the command that made it.
 - The README's numbers sit between two marker lines; a rerun replaces only those, so notes
   written around them stay.
 
@@ -270,9 +385,13 @@ Each recording is `recordings/<id>.json.gz`: the note, what was read from it, an
 result (every rule, verdict and quote, the worksheet, the screen's model calls, the ranks
 and each trial's cost). Replay shows exactly that and runs nothing, so a later prompt
 change cannot break it. Next to it, `recordings/<id>_ctgov.json.gz` keeps every
-ClinicalTrials.gov answer its search got (the fields the app reads, sites near the patient,
-no contact details); the smoke test runs the real pipeline offline on the Brooklyn
-patient's two pages.
+ClinicalTrials.gov answer its search got: the fields the app reads, and the sites near the
+patient with their own status and contacts, plus the study's central contacts (public on
+ClinicalTrials.gov; since Dec 9). The smoke test runs the real pipeline offline on the
+Brooklyn patient's two pages, refreshed on Dec 9 with statuses and contacts (the search
+only, no model call). The screens recorded on Dec 3 have no site contacts, so their next
+step shows the site but no one to contact, until the panel records them again; their age
+and sex line is read again from the note by the same code.
 
 The current recordings are the Dec 3 panel run (12:19 to 12:22 PM ET): Gemini with prompt
 v3, MPNet, code rules first, top_k 15, every call new, $0.678 for the eight. Record again
@@ -287,16 +406,19 @@ must drop no expert-eligible trial.
 
 | Filter | Where | Status |
 |---|---|---|
-| Age | `trialsieve/hard_rules.py` | Jules, measured |
-| Sex | `trialsieve/hard_rules.py` | Jules, measured |
-| Recruiting status | `trialsieve/hard_rules.py` | Jules; on via `Policy(check_recruiting=True)` |
+| Age | `trialsieve/hard_rules.py`, read by `trialsieve/patient.py` | Jules, measured; someone else's age left out since Dec 9 |
+| Sex | `trialsieve/hard_rules.py`, read by `trialsieve/patient.py` | Jules, measured; conflicts left blank since Dec 9 |
+| Recruiting status | the trial's: `trialsieve/hard_rules.py`; each site's: `app/search.py` | Jules; on via `Policy(check_recruiting=True)`. Site status checked since Dec 9 |
 | **Distance** | `app/search.py` | **this app** |
 
 Distance is filtered twice on purpose. ClinicalTrials.gov narrows by radius
-server-side, then `_nearest_site()` measures the great-circle distance to every
+server-side, then `choose_site()` measures the great-circle distance to every
 listed site and drops anything outside the radius. The miles the app shows are
-ones we computed, not ones we were told, and the nearest site travels with the
-trial so the worksheet can say where the patient would go.
+ones we computed, not ones we were told. Recruiting status is checked twice too: the
+search asks for recruiting trials, and `choose_site()` keeps only a site inside the radius
+that is itself recruiting (or a trial that lists no site status, marked so). The chosen
+site travels with the trial, with its contacts, so the page and the worksheet can say
+where the patient would go and whom to call.
 
 ## Known gaps
 
@@ -316,22 +438,34 @@ trial so the worksheet can say where the patient would go.
   notes, not how accurate it is; a few exclusions look wrong
   (`results/2026-12-03/demo-panel/README.md`).
 - **City lookups are approximate** (the middle of the city's ZIP codes); a ZIP code is better.
+- **What the coordinator enters reaches the code rules only.** The model still reads the
+  note for age or sex rules in the trial's text. If the note itself is wrong, fix the note.
+- **Age and sex rules are rules, not understanding.** A note narrated by a relative ("The
+  mother reports her 4-year-old son ...") can leave the age or sex blank. Blank never rules
+  out a trial, and the form asks the coordinator to fill it in.
+- **Contacts are as ClinicalTrials.gov lists them.** Some sites list only an investigator's
+  name; then the study's central contact is shown, marked. A site's status can lag behind
+  the truth by weeks.
+- **Contact this site needs a mail app** for the email; otherwise copy the address shown.
 
 ## Layout
 
 | File | Lines | What |
 |---|---|---|
-| `examples.json`, `examples.py` | 46 | The eight made-up example patients, and loading them |
+| `examples.json`, `examples.py` | 64 | The eight made-up example patients, and loading them and the outside notes |
+| `outside_notes.json` | | Five notes written by others (PMC-Patients case reports), with source, license, condition, ZIP code, age and sex |
 | `extract.py` | 247 | Reading the condition and place from the note: model step, checks, offline rules |
 | `geo.py` | 199 | ZIP and city lookup with cache, haversine distance |
-| `search.py` | 129 | Live search, every page up to 1,000 trials, nearest site, distance filter |
+| `search.py` | 189 | Live search, every page up to 1,000 trials, the nearest site that is recruiting and its contacts, distance filter |
 | `ranker.py` | 237 | The `Ranker` protocol, Nazgul's embedding ranker (MiniLM, and MPNet, the app's since Dec 3) with the embedding cache, the nearest-first fallback |
-| `pipeline.py` | 291 | One screen end to end, with its progress, time, model calls, cost, ranks and each trial's cost |
+| `pipeline.py` | 361 | One screen end to end, with its progress, time, model calls, cost, ranks, each trial's cost and site, and the age and sex used |
 | `jobs.py` | 122 | Screens in the background: one screen per click, the last 50 kept |
-| `serve.py` | 824 | The web page and its picker, a screen's progress page, replay mode, the command line |
-| `panel.py` | 487 | `python -m app --panel`: every example patient, the table, the summary, the spending guard |
-| `replay.py` | 210 | Saving and loading recorded screens |
+| `serve.py` | 1099 | The web page and its picker, Age and Sex, the next step, a screen's progress page, replay mode, the command line |
+| `panel.py` | 542 | `python -m app --panel`: every example patient (and the outside notes), the table, the summary, the spending guard, what may be recorded |
+| `replay.py` | 231 | Saving and loading recorded screens, and the search answers with site status and contacts |
 | `prompts/extract_v1.txt` | | The note-reading prompt |
 | `recordings/` | | The example patients' recorded screens and ClinicalTrials.gov answers; the Dec 2 recording |
+| `../trialsieve/patient.py` | 400 | The patient's age and sex from the note, never anyone else's; what the coordinator enters |
+| `../trialsieve/worksheet.py` | 156 | The worksheet: the next step first, then the three groups |
 | `../trialsieve/calllog.py` | 187 | The call-log format, the price table, the writer |
 | `../trialsieve/cost_report.py` | 285 | `python -m trialsieve cost-report` |

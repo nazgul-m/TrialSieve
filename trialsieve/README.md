@@ -12,7 +12,7 @@ that answers unknown, so everything still runs offline.
 |---|---|
 | `schema.py` | The output format every part shares: `Rule`, `Verdict`, `TrialScreen` (JSON in and out). |
 | `criteria.py` | Splits eligibility text into rules, once, no model. Live API format and the TREC files. |
-| `patient.py`, `hard_rules.py` | Age and sex from the note (with the exact words), checked against the trial's own age and sex fields. |
+| `patient.py`, `hard_rules.py` | Age and sex from the note (with the exact words), checked against the trial's own age and sex fields. A relative's or companion's age or sex is left out, and a sex the note contradicts is left blank (Dec 9; no TREC 2021 reading changed). An age or sex the coordinator enters replaces the note's. |
 | `judge.py`, `prompts/judge_v2.txt`, `prompts/judge_v3_check.txt` | The judge interface: `MockJudge`, `RecordedJudge` (hand labels or cached answers), `LLMJudge` (prompt + strict JSON parsing; you pass the model call in). `judge_v3`, the default since Dec 3 (`judge.DEFAULT_PROMPT`), is v2 plus a second look at every rule that would exclude the patient. v1 and v2 are kept for comparison. |
 | `gemini.py` | The model call: Gemini API key or Vertex AI, JSON schema, retries, disk cache, token counts. `make_judge()` picks Gemini when set up, else the mock. |
 | `label_tool.py` | The hand-labeling page (`python -m trialsieve label`). |
@@ -20,7 +20,7 @@ that answers unknown, so everything still runs offline.
 | `screen.py` | The pipeline and the three groups. Code rules first; if they exclude, the model is never called. Unknown never excludes. `--likely strict` (default), `routine` or `one_open` sets how strict "likely eligible" is. |
 | `metrics.py` | Missed eligible patients, excluded trials shown as likely eligible, the excluding AUROC TrialGPT reports, rule-level agreement with hand labels; 95% intervals by patient bootstrap. |
 | `ctgov.py`, `trec.py` | ClinicalTrials.gov lookups by NCT ID (cached), and a small reader for TrialGPT's TREC files (swap for the team loader when it lands). |
-| `worksheet.py` | The one-page worksheet a coordinator reads. |
+| `worksheet.py` | The one-page worksheet a coordinator reads: the next step first (the nearest recruiting site, its contact, what to confirm), then the three groups. |
 
 ## Run it
 
