@@ -1,0 +1,160 @@
+{
+ "about": "Five patient notes written outside the team, for testing the app on text it was not tuned to. Source: PMC-Patients, patient summaries from published case reports (Hugging Face dataset zhengyun21/PMC-Patients, CC BY-NC-SA 4.0; cite Zhao et al., Scientific Data 10:909, 2023). Chosen on Dec 9, 2026 by a rule fixed before any summary was read: in the dataset's own order (PMC-Patients.csv, patient_id from 0; the datasets-server rows API returned an error that day), the first five summaries that (1) give one age of 18 to 89 years in the dataset's age field, (2) run 150 to 600 words, (3) name a condition the app's offline rules (app/extract.condition_by_rules) find and that is a cancer they know or one of type 2 diabetes, heart failure, Alzheimer disease, Parkinson disease, multiple sclerosis, rheumatoid arthritis, lupus, Crohn disease, ulcerative colitis, psoriasis, COPD, asthma, depression, HIV, chronic kidney disease or atrial fibrillation, and (4) have a condition not already taken. They are patient ids 13, 15, 18, 20 and 24 of the first 25 rows. None was swapped after reading. The text is used unchanged. condition: what a coordinator would search, read from the summary (the rule's match is in source.rule_condition). place: the summaries give no US place, so each gets, in order, the ZIP code of a major US academic medical center (10032, 02215, 77030, 21287, 94143). age and sex: a careful reading of each summary; they agree with the dataset's own age and gender fields.",
+ "notes": [
+  {
+   "id": "case-breast-new-york",
+   "title": "Breast cancer, ER-positive, on ovarian suppression, New York NY",
+   "note": "A 36-year-old G4P2 premenopausal woman with a family history of colorectal, hepatobiliary cancers felt an abnormal right breast lump. Diagnostic mammogram and ultrasound showed a hypoechoic lesion in the upper outer quadrant of right breast measuring 14 mm x 13 mm x 18 mm and 5 x 4 mm satellite lesion is noted 6 mm inferior to the dominant mass, BI-RADS 5 highly suggestive of malignancy. Due to concern for multifocal disease, MRI breast with without contrast was done and it showed 2.3 x 1.1 x 2.7 cm irregular-shaped, heterogeneous mass with irregular margins in the upper outer quadrant of right breast, 7 cm from the nipple, 1.2 cm from the skin and there was an additional mass measuring 8 mm x 4 mm x 1.6 cm at 12:00 along with 4 mm lesion, 7 mm from the nipple at 10:00 (Figures (a) and (b)). Right breast biopsy from the dominant lesion showed invasive mammary carcinoma with features of both lobular and ductal carcinoma, Nottingham histological grade 2, estrogen receptor 90%, progesterone receptor 100%, HER2 2+ by IHC but negative by FISH, Ki-67 50%.\\nStatus post right breast simple mastectomy and axillary lymph node evaluation. Surgical pathology showed a multifocal invasive mammary carcinoma of the breast with ductal and lobular features, size of largest invasive carcinoma was 55 mm, size of additional invasive foci was 1.5 mm, Nottingham histological grade 2 of 3, low to intermediate nuclear grade DCIS without central necrosis measuring at least 6 mm, margins uninvolved, one benign sentinel lymph node. Pathological staging (m)pT3 (sn)N0. Oncotype DX breast recurrence score of 16 (for patients <50 years of age, benefit from chemotherapy 1.6%). Genetic testing did not reveal any clinically significant mutations. The patient has received adjuvant PMRT 5000 cGy dose, 25 fractions along with 1000 cGy scar boost. Based on TEXT/SOFT data ovarian suppression could be considered in patients with high-risk features. The patient's tumor was multifocal, and the largest lesion measured 5.5 cm. The patient elected against surgical menopause. The patient was started on ovarian suppression with goserelin 3.6 mg every 28 days along with letrozole 2.5 mg once daily.\\nSixteen months after initiation of ovarian suppression patient started having a regular menstrual cycle while on goserelin. No medication interaction or missed doses were noted. The patient's BMI was 41.1 and BSA was 2.19 m2. Estradiol was 92 pg/mL and follicle-stimulating hormone (FSH) was 4.3 mIU/mL in the premenopausal range. Few prior case reports showing failure of goserelin ovarian ablation in a premenopausal woman were reported. Given high-risk disease, discussed benefit of continued ovarian suppression plus AIs versus tamoxifen alone, and discussed the role of oophorectomy which results are reliable and prompt reduction in circulating estrogens. The patient was hesitant and wished to wait before the oophorectomy. She was started on triptorelin 3.75 mg IM once every 28 days.",
+   "condition": "breast cancer",
+   "place": "10032",
+   "place_note": "ZIP code of Columbia University Irving Medical Center, New York, NY: the case report gives no US place, so a coordinator would type one.",
+   "age": "36",
+   "sex": "female",
+   "source": {
+    "dataset": "zhengyun21/PMC-Patients",
+    "dataset_url": "https://huggingface.co/datasets/zhengyun21/PMC-Patients",
+    "file": "PMC-Patients.csv",
+    "patient_id": "13",
+    "patient_uid": "8674405-1",
+    "pmid": "34956746",
+    "pmcid": "PMC8674405",
+    "article_title": "Goserelin Ovarian Ablation Failure in Premenopausal Women With Breast Cancer",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34956746/",
+    "license": "CC BY-NC-SA 4.0",
+    "attribution": "Patient summary from PMC-Patients (Zhao et al., Scientific Data 10:909, 2023), patient 8674405-1, taken from the case report \"Goserelin Ovarian Ablation Failure in Premenopausal Women With Breast Cancer\" (PMID 34956746, PMC8674405). CC BY-NC-SA 4.0. Used unchanged.",
+    "rule_condition": "breast cancer",
+    "dataset_age": [
+     [
+      36.0,
+      "year"
+     ]
+    ],
+    "dataset_gender": "F"
+   }
+  },
+  {
+   "id": "case-langerhans-boston",
+   "title": "Langerhans cell sarcoma of the skin, Boston MA",
+   "note": "We report a case of a 45-year-old woman, a non-smoker, treated for type II diabetes under insulin and primary hyperparathyroidism. Her medical history dates back to 2006 with an infiltrated nodule associated with ulcers that grew gradually in her right thigh. The patient underwent surgery with an anatomopathological study. Skin biopsy objectified ulcerated epidermotropic dermo-hypodermal tumor proliferation whose morphological appearance and immunohistochemical data are in favor of LCH. Langerhans cells present positivity of the anti-PS100 antibody, anti-CD1a antibody, and anti-Ki67 antibody (60%), and negativity of the anti-CD68 antibody. The patient subsequently received 25 sessions of radiotherapy followed by six courses of chemotherapy with a low dose of oral methotrexate. After these treatments, skin lesions are stable. In 2020, the patient complained of an increase in skin lesions, with the appearance of several infiltrating nodules, scaling, crusted papules, and ulcerated plaques. The patient received chemotherapy as single-system LCH (SS-LCH) based on methotrexate, associated with prednisone and vinblastine, with the obtainment of stable response and limited regression of the lesions. After two courses, the patient was lost to follow-up. One year later, the oncologist referred the patient to the hematology department for a major increase in skin lesions, with the appearance of new ones on her thigh. Dermatological examination found ulcers and necrotic lesions, purplish, well-limited, of variable size, not painful, not warm to the skin, and localized to the right thigh. The mucous membranes and integuments were unharmed (Figure ).\\nFurthermore, the examination found an afebrile, obese patient (body mass index (BMI) at 44.8). Abdominal and cardiovascular examinations were unremarkable. The physical examination did not find any tumoral syndromes, and the patient did not present have B signs (fever, weight loss, and night sweats). A complete assessment was carried out in favor of a cutaneous location without visceral involvement. A CT scan of the chest and abdomen was normal. Extensive investigation revealed no systemic involvement, central nervous system (CNS) evaluation was not done, serum thyroid hormone levels were normal, endocrine workup was performed, including cortisolemia, and parathormone assessment were done in favor of primary hyperparathyroidism. A skin biopsy was performed. The microscopic examination revealed a cutaneous tissue with an infiltrate of large cells involving the dermis and realizing an epidermotropism. The infiltrate was composed of atypical cells with abundant, pale eosinophilic cytoplasm, irregular and elongated or lobed nuclei with prominent nuclear grooves and folds, fine chromatin, and indistinct nucleoli. Multinucleated giant tumor cells, high cytonuclear atypia, and marked nuclear pleomorphism were seen. The mitotic figures were increased. The neoplastic cells also showed a mixed inflammatory background with variable numbers of reactive lymphocytes, plasma cells, benign histiocytes, and eosinophils associated (Figure ).\\nThe immunohistochemical stains had shown a diffuse strong and heterogeneous positivity for CD1a and S100 and variable positivity for CD45. All other markers studied were negative, including CD68, cytokeratins (AE1/AE3), and melanocytic marker (MelanA). The Ki-67 proliferation index was high (50%) (Figure ).\\nIn the light of microscopic and phenotypic results, the diagnosis of Langerhans cell sarcoma was confirmed. The patient did not receive any maintenance therapy and she received only two courses of chemotherapy; consequently, the patient was included in the LCH protocol as single-system LCH (SS-LCH), and she received the same chemotherapy combining prednisone (60 mg / m2), high-dose of methotrexate (5000 mg/m2), and vinblastine (10 mg/m2). The evolution was favorable after five cycles of chemotherapy with significant regression of lesions in the thigh without the appearance of any new lesions (Figure ).",
+   "condition": "Langerhans cell sarcoma",
+   "place": "02215",
+   "place_note": "ZIP code of Dana-Farber Cancer Institute and Beth Israel Deaconess, Boston, MA: the case report gives no US place, so a coordinator would type one.",
+   "age": "45",
+   "sex": "female",
+   "source": {
+    "dataset": "zhengyun21/PMC-Patients",
+    "dataset_url": "https://huggingface.co/datasets/zhengyun21/PMC-Patients",
+    "file": "PMC-Patients.csv",
+    "patient_id": "15",
+    "patient_uid": "8674685-1",
+    "pmid": "34956752",
+    "pmcid": "PMC8674685",
+    "article_title": "Unusual Cutaneous Location of Langheransian Histiocytosis: A Case Report",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34956752/",
+    "license": "CC BY-NC-SA 4.0",
+    "attribution": "Patient summary from PMC-Patients (Zhao et al., Scientific Data 10:909, 2023), patient 8674685-1, taken from the case report \"Unusual Cutaneous Location of Langheransian Histiocytosis: A Case Report\" (PMID 34956752, PMC8674685). CC BY-NC-SA 4.0. Used unchanged.",
+    "rule_condition": "sarcoma",
+    "dataset_age": [
+     [
+      45.0,
+      "year"
+     ]
+    ],
+    "dataset_gender": "F"
+   }
+  },
+  {
+   "id": "case-endometrial-houston",
+   "title": "Endometrial cancer spread to the colon, Houston TX",
+   "note": "A 67-year-old Caucasian female presented to our hospital with a chief complaint of persistent bright red blood per rectum. Her medical history was significant for hypertension, hyperlipidemia, diabetes mellitus type 2, coronary artery disease with three prior myocardial infarctions, recurrent cerebrovascular accidents requiring anticoagulation with warfarin, gastroesophageal reflux disease, asthma, and endometrial cancer status post radiation therapy. Fifteen months prior to the current presentation, the patient was noted to have a grade 1 endometrial adenoma but was not considered a good surgical candidate due to multiple comorbidities. Vaginal hysterectomy was considered but due to her long and narrow vagina, this option was deferred initially. Her only treatment option was radiation therapy and brachytherapy. She eventually underwent total abdominal hysterectomy with bilateral salpingo-oopherectomy due to continued pelvic pain. The patient denied any prior history of gastrointestinal (GI) bleeding. Her bleeding was described as one large episode of bright red blood per rectum associated with blood clots. She denied any abdominal pain, nausea, vomiting, diarrhea, constipation, or melena. The most recent colonoscopy was performed four months ago and revealed three diminutive polyps in the transverse colon with pathology confirming tubular adenoma.\\nHer physical examination was significant for mild left-sided abdominal tenderness but was otherwise unremarkable. Rectal examination was notable for nonbleeding hemorrhoids and no visible blood. Blood work revealed white blood cells of 14.3k/uL (normal range 4.3-10.0 k/uL) and hemoglobin of 9.6 g/dL (normal range 11.8-14.8 g/dL), which is similar to the patient’s baseline. Creatinine was slightly elevated to 1.2 and blood urea nitrogen was elevated to 39. International normalized ratio was 2.0. Due the large volume of hematochezia and presence of anemia, the patient was admitted to the hospital and underwent a colonoscopy, which revealed a large, fungating, friable, and ulcerated nonobstructing mass in the sigmoid colon. The mass was noncircumferential, measured 4 cm in length, and was located 15-19 cm from the anal verge (Figures , ). Biopsies were obtained with cold forceps for histology and the proximal and distal margins of the mass were tattooed. Histology showed invasive and moderately differentiated carcinoma without visible goblet cells. Given the patient’s history of endometrial cancer, immunohistochemistry was performed and was consistent with an endometrial (endometrioid subtype) primary.\\nPan-computed tomography was negative for any obvious distant disease. The tumor marker carcinoembryonic antigen level was normal as well. The patient subsequently underwent surgical resection of the affected colon followed by radiation therapy. At a follow-up visit one year later, the patient was doing well without active GI complaints.",
+   "condition": "endometrial cancer",
+   "place": "77030",
+   "place_note": "ZIP code of Texas Medical Center, Houston, TX: the case report gives no US place, so a coordinator would type one.",
+   "age": "67",
+   "sex": "female",
+   "source": {
+    "dataset": "zhengyun21/PMC-Patients",
+    "dataset_url": "https://huggingface.co/datasets/zhengyun21/PMC-Patients",
+    "file": "PMC-Patients.csv",
+    "patient_id": "18",
+    "patient_uid": "8675572-1",
+    "pmid": "34956768",
+    "pmcid": "PMC8675572",
+    "article_title": "Metastatic Endometrial Cancer to the Sigmoid Colon Masquerading as Primary Colorectal Cancer",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34956768/",
+    "license": "CC BY-NC-SA 4.0",
+    "attribution": "Patient summary from PMC-Patients (Zhao et al., Scientific Data 10:909, 2023), patient 8675572-1, taken from the case report \"Metastatic Endometrial Cancer to the Sigmoid Colon Masquerading as Primary Colorectal Cancer\" (PMID 34956768, PMC8675572). CC BY-NC-SA 4.0. Used unchanged.",
+    "rule_condition": "endometrial cancer",
+    "dataset_age": [
+     [
+      67.0,
+      "year"
+     ]
+    ],
+    "dataset_gender": "F"
+   }
+  },
+  {
+   "id": "case-merkel-baltimore",
+   "title": "Merkel cell carcinoma in the liver, Baltimore MD",
+   "note": "Our patient is a 78-year-old male with a past medical history of cutaneous T-cell lymphoma/mycosis fungoides (on regular outpatient extracorporeal photopheresis), type II diabetes mellitus, atrial flutter on Xarelto, and sick sinus syndrome on dual-chamber pacemaker, presented to the hospital with right upper quadrant abdominal pain. The patient was a former smoker and denied any alcohol use.\\nIn the emergency department, he was hemodynamically stable. Laboratory workup was significant for abnormally elevated liver function tests including aspartate aminotransferase/alanine aminotransferase (AST/ALT) of 204/188 U/L, alkaline phosphatase (ALP) of 550 U/L, and total bilirubin of 2.5 mg/dL. Ultrasound of the abdomen was negative for any focal liver or gallbladder lesions. There was no evidence of intrahepatic or extrahepatic biliary duct dilation. Hepatobiliary iminodiacetic acid (HIDA) scan was normal, and hence cholecystitis was ruled out. CT abdomen and pelvis and CT angiography of the chest were negative for acute pathology. As the patient had a pacemaker, magnetic resonance cholangiopancreatography (MRCP) could not be performed. Further laboratory evaluation for elevated liver enzymes, including viral hepatitis panel, thyroid-stimulating hormone (TSH), iron panel, antinuclear antibody (ANA), anti-mitochondrial antibody, alpha-1-antitrypsin antibody, anti-smooth muscle antibody, and ceruloplasmin was negative.\\nGiven that the patient has a history of cutaneous T-cell lymphoma, the important differential diagnosis included leukemic infiltration of the liver and adverse reaction to the prior chemotherapy. However, the patient received only a short course of the chemotherapeutic regimen mogamulizumab (due to insurance issues), and hence it was unlikely to cause this current clinical picture. Subsequently, a percutaneous liver biopsy was performed to confirm the diagnosis, which showed replacement of the normal liver parenchymal cells by high-grade tumor cells with a high nuclear-cytoplasmic ratio (Figures -). The tumor cells showed positive immunohistochemical staining for cytokeratin AE1/AE3, cytokeratin 20 (CK20), synaptophysin, chromogranin, and negative for CK7, caudal type homeobox transcription factor 2 (CDX-2), and thyroid transcription factor 1 (TTF-1) (Figures -). All these features were suggestive of metastatic Merkel cell carcinoma. There was no evidence of leukemic infiltrates. As the patient had no evidence of MCC involvement of the skin, he was diagnosed with metastatic MCC of the liver of unknown primary.\\nHematology/Oncology and Dermatology was consulted. Considering the medical comorbidities, the patient and family opted for comfort care measures and were discharged home.",
+   "condition": "Merkel cell carcinoma",
+   "place": "21287",
+   "place_note": "ZIP code of Johns Hopkins Hospital, Baltimore, MD: the case report gives no US place, so a coordinator would type one.",
+   "age": "78",
+   "sex": "male",
+   "source": {
+    "dataset": "zhengyun21/PMC-Patients",
+    "dataset_url": "https://huggingface.co/datasets/zhengyun21/PMC-Patients",
+    "file": "PMC-Patients.csv",
+    "patient_id": "20",
+    "patient_uid": "8675577-1",
+    "pmid": "34956771",
+    "pmcid": "PMC8675577",
+    "article_title": "An Extremely Rare Case of Metastatic Merkel Carcinoma of the Liver",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34956771/",
+    "license": "CC BY-NC-SA 4.0",
+    "attribution": "Patient summary from PMC-Patients (Zhao et al., Scientific Data 10:909, 2023), patient 8675577-1, taken from the case report \"An Extremely Rare Case of Metastatic Merkel Carcinoma of the Liver\" (PMID 34956771, PMC8675577). CC BY-NC-SA 4.0. Used unchanged.",
+    "rule_condition": "lymphoma",
+    "dataset_age": [
+     [
+      78.0,
+      "year"
+     ]
+    ],
+    "dataset_gender": "M"
+   }
+  },
+  {
+   "id": "case-bladder-san-francisco",
+   "title": "Bladder cancer, non-muscle-invasive, San Francisco CA",
+   "note": "The patient was a 68-year-old female with a G3P2 (G, gravidity; P, parity) pregnancy history who had undergone a pancreatoduodenectomy of the pancreas to remove a tumor (adenocarcinoma) of the duodenal papillae at our hospital five years ago. She underwent computed tomography (CT) during the postoperative follow-up and was suspected of having an ovarian tumor (Figure ); thus, she visited our Department of Obstetrics and Gynecology. Transvaginal ultrasound showed a mass with abundant internal blood flow in the bladder mucosa (Figure ). Although the patient had no urinary tract symptoms, an examination by a urologist was deemed necessary. Accordingly, the patient was referred to the Department of Urology, and urinalysis and urine cytology were performed because early-stage bladder cancer was suspected. Urinalysis showed no hematuria, but urine cytology showed dysmorphic cells that were indicative of a tumor. Cystoscopy revealed a stalked papillary tumor at the apex of the posterior wall of the bladder. Transurethral resection of bladder tumor was performed the following month. A 2-cm papillary tumor was found at the apex of the bladder (Figure ), and the lesion was resected, followed by intravesical chemotherapy administration. The pathological diagnosis revealed that the removed mass was a non-muscle-invasive bladder tumor (transitional cell carcinoma, stage 0a). At the three-month postoperative follow-up, no recurrence was noted. Postoperative CT examination has not yet been performed.",
+   "condition": "bladder cancer",
+   "place": "94143",
+   "place_note": "ZIP code of UCSF, San Francisco, CA: the case report gives no US place, so a coordinator would type one.",
+   "age": "68",
+   "sex": "female",
+   "source": {
+    "dataset": "zhengyun21/PMC-Patients",
+    "dataset_url": "https://huggingface.co/datasets/zhengyun21/PMC-Patients",
+    "file": "PMC-Patients.csv",
+    "patient_id": "24",
+    "patient_uid": "8675591-1",
+    "pmid": "34956801",
+    "pmcid": "PMC8675591",
+    "article_title": "A Case of Incidental Detection of Asymptomatic Bladder Cancer by Transvaginal Ultrasound",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34956801/",
+    "license": "CC BY-NC-SA 4.0",
+    "attribution": "Patient summary from PMC-Patients (Zhao et al., Scientific Data 10:909, 2023), patient 8675591-1, taken from the case report \"A Case of Incidental Detection of Asymptomatic Bladder Cancer by Transvaginal Ultrasound\" (PMID 34956801, PMC8675591). CC BY-NC-SA 4.0. Used unchanged.",
+    "rule_condition": "bladder cancer",
+    "dataset_age": [
+     [
+      68.0,
+      "year"
+     ]
+    ],
+    "dataset_gender": "F"
+   }
+  }
+ ]
+}
