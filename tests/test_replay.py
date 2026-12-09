@@ -14,6 +14,7 @@ import pytest
 
 from app import panel, replay
 from app.examples import load as load_examples
+from app.examples import load_outside
 from app.pipeline import Result
 from app.ranker import NearestFirst
 from app.serve import DEFAULT_TOP_K, load_replays, make_server
@@ -115,15 +116,19 @@ def test_a_recording_keeps_everything_the_page_and_worksheet_show(recorded):
 
 
 def test_every_example_patient_has_a_recording_for_demo_day(serve_replays, no_network):
-    """The Demo Day backup: each example patient screened live with the final setup, complete, and served."""
+    """The Demo Day backup: each example patient screened live with the final setup, complete, and served.
+    The notes written outside the team may be recorded too (`--panel --outside`)."""
     recordings = replay.load_all()
-    assert [r.example_id for r in recordings] == [e.id for e in load_examples()]
+    made_up, outside = [e.id for e in load_examples()], load_outside()
+    assert [r.example_id for r in recordings if r.example_id in made_up] == made_up
+    assert all(r.example_id in {e.id for e in outside} for r in recordings if r.example_id not in made_up)
     for rec in recordings:
         result = rec.result
         assert result.judge_name == "model:gemini-3.5-flash-lite" and result.ranker_name == "embeddings-mpnet"
         assert {c["prompt_version"] for c in result.calls if c["step"] != "extract"} == {"judge_v3", "judge_v3_check"}
-        assert result.model_errors == 0 and len(result.screens) == rec.inputs["top_k"] == DEFAULT_TOP_K
-        assert rec.title == next(e.title for e in load_examples() if e.id == rec.example_id)
+        assert result.model_errors == 0 and len(result.screens) <= rec.inputs["top_k"] == DEFAULT_TOP_K
+        assert rec.title == next(e.title for e in load_examples() + outside if e.id == rec.example_id)
+        assert result.patient["age"]["text"]  # the age and sex used, recorded or read again from the note
     base = serve_replays(recordings)
     assert f"{len(recordings)} example patients" in get(base + "/")
     for rec in recordings:

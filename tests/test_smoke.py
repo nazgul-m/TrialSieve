@@ -1,12 +1,14 @@
 """End to end, offline: the real server and pipeline with the mock judge, on ClinicalTrials.gov answers
 recorded for the Brooklyn example patient (app/recordings/breast-her2-brooklyn_ctgov.json.gz: every
-page the search read, sites near the patient only). No network, no key.
+page the search read, sites near the patient only, each with its own status and contacts; refreshed
+on Dec 9). No network, no key.
 
 CI runs this file on its own as the smoke test; `python -m pytest -q tests/test_smoke.py`.
 """
 from __future__ import annotations
 
 import contextlib
+import html
 import json
 import re
 import threading
@@ -121,6 +123,7 @@ def test_the_demo_patient_end_to_end_with_the_mock_judge(app_server, recorded_we
     # 1. Pasting the note fills the condition and the place (offline rules with the mock judge)
     read = json.loads(post(base + "/api/extract", note=EXAMPLE, trace=trace))
     assert (read["condition"], read["location"], read["source"]) == ("breast cancer", "11215", "rules")
+    assert (read["age"], read["sex"]) == ("45", "female") and '"45-year-old woman"' in read["patient_hint"]
 
     # 2. Pressing Screen with no condition shows what was read, and searches nothing yet
     check = post(base + "/", note=EXAMPLE, condition="", location="", radius="50", top_k="15", trace=trace)
@@ -150,6 +153,24 @@ def test_the_demo_patient_end_to_end_with_the_mock_judge(app_server, recorded_we
     assert "This screen: 15 trials screened in" in page and "no model calls ($0)" in page
     assert field(page, "trace") != trace  # the next screen gets its own trace
     assert log.records == [] and no_network == []
+
+    # 4. Trials whose sites near the patient are not recruiting are dropped, and the page says how many
+    def open_near(study):
+        near_sites = [loc for loc in study["protocolSection"]["contactsLocationsModule"]["locations"]
+                      if miles_between(PLACE["lat"], PLACE["lon"], loc["geoPoint"]["lat"], loc["geoPoint"]["lon"]) <= 50]
+        return bool(near_sites) and any(loc.get("status") == "RECRUITING" for loc in near_sites)
+
+    closed = near - sum(1 for s in studies if open_near(s))
+    assert closed > 0 and f"<b>{closed}</b> trials were dropped: no site within 50 miles is recruiting" in page
+
+    # 5. The next step comes first, with the age and sex used; then the worksheet; then the groups
+    places = [page.index(f"<h2>{h}</h2>") for h in ("Next step", "Screening worksheet", "Likely eligible")]
+    assert places == sorted(places)
+    text = html.unescape(page)
+    assert 'Age and sex used by the code rules: Age 45 and sex female, read from the note: "45-year-old woman".' in text
+    assert "No trial is likely eligible yet" in text  # the mock judge: start with the trials that need information
+    assert "Then contact:" in text and re.search(r"href='(tel:|mailto:)", page)  # contacts from ClinicalTrials.gov
+    assert (field(page, "age"), field(page, "age_read")) == ("45", "45")
 
 
 def test_a_city_instead_of_a_zip_and_a_bad_place(app_server, monkeypatch):

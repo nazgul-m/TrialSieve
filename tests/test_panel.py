@@ -269,3 +269,66 @@ def test_the_summary_keeps_paths_from_the_repo_root():
 
     assert panel.shown_path(REPO_ROOT / "results" / "x" / "model_calls.jsonl") == "results/x/model_calls.jsonl"
     assert panel.shown_path(Path("/elsewhere/model_calls.jsonl")) == "/elsewhere/model_calls.jsonl"
+
+
+def test_the_demo_day_recordings_are_never_replaced_by_a_mock_or_nearest_first_screen(offline, tmp_path,
+                                                                                       monkeypatch):
+    """Dec 9: `python -m app --panel` on a laptop with no key fell back to the mock judge and recorded its
+    "unknown to every rule" over the eight Gemini recordings (and with no ranker, nearest-first screens)."""
+    demo = tmp_path / "recordings"
+    monkeypatch.setattr(replay, "RECORDINGS", demo)
+    settings = panel.Settings(judge_pref="mock", top_k=3, record_dir=demo)
+    summary = panel.run(EXAMPLES[:1], settings, NearestFirst(), tmp_path / "out", echo=quiet)
+    row = summary["patients"][0]
+    assert row["recorded"] is False and row["not_recorded"] == "the mock judge answered, so every rule is unknown"
+    assert not demo.exists()
+    assert "Not recorded for the replay: " in (tmp_path / "out" / "README.md").read_text()
+
+    class Done:  # a complete model screen, ranked nearest-first because the ranker is missing
+        judge_name, model_errors, ranker_name = "model:gemini-3.5-flash-lite", 0, "nearest-first"
+
+    assert "ranker is not installed" in panel.not_recordable(Done())
+    assert panel.not_recordable(Done(), demo=False) == ""  # another folder (tests, tools): only failed calls count
+    Done.ranker_name = "embeddings-mpnet"
+    assert panel.not_recordable(Done()) == ""
+
+
+def test_a_note_written_outside_the_team_is_screened_at_its_zip_code_for_its_condition(offline, tmp_path):
+    from app.examples import load_outside
+
+    case = load_outside()[0]  # breast cancer, ZIP 10032; the case report names no US place
+    zips = json.loads(geo.CACHE.read_text())
+    zips[case.place] = {"city": "New York City", "state": "NY", "lat": 40.8417, "lon": -73.9393}
+    geo.CACHE.write_text(json.dumps(zips))
+    summary = panel.run([case], panel.Settings(judge_pref="mock", top_k=3, record_dir=None), NearestFirst(),
+                        tmp_path / "out", echo=quiet)
+    (row,) = summary["patients"]
+    assert (row["condition"], row["place"], row["made_up"]) == (case.condition, "New York City, NY 10032", False)
+    assert "Age 36 and sex female" in row["patient"]
+    readme = (tmp_path / "out" / "README.md").read_text()
+    assert f"Written outside the team (published case reports, app/outside_notes.json): {case.title}" in readme
+
+
+def test_the_numbers_add_up_with_trials_that_have_no_recruiting_site_near(offline, monkeypatch, tmp_path):
+    """Searched = no recruiting site near + ruled out by code + the rest, from which the ranker picks."""
+    def ctgov(url: str, *args, **kwargs) -> dict:
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        lat, lon = map(float, re.match(r"distance\(([-\d.]+),([-\d.]+),", query["filter.geo"]).groups())
+        studies = [study(f"NCT000000{n:02d}", lat + 0.01 * n, lon) for n in range(1, 6)]
+        for s, status in zip(studies, ["RECRUITING", "RECRUITING", "COMPLETED", "WITHDRAWN", "RECRUITING"]):
+            s["protocolSection"]["contactsLocationsModule"]["locations"][0]["status"] = status
+        studies.append(study("NCT00000098", lat, lon, sex="MALE"))  # the patient is a woman
+        return {"studies": studies, "totalCount": len(studies)}
+
+    monkeypatch.setattr(search, "_get", ctgov)
+    summary = panel.run(EXAMPLES[:1], panel.Settings(judge_pref="mock", top_k=2, record_dir=None), NearestFirst(),
+                        tmp_path / "out", echo=quiet)
+    row = summary["patients"][0]
+    assert (row["searched"], row["no_open_site"], row["ruled_out_by_code"], row["judged"]) == (6, 2, 1, 2)
+    assert row["no_open_site_ids"] == ["NCT00000003", "NCT00000004"]
+    assert "| Total | 6 | 2 | 1 | 2 |" in (tmp_path / "out" / "README.md").read_text()
+
+
+def test_only_takes_the_outside_notes_ids_too(no_network, no_key):
+    with pytest.raises(SystemExit, match="case-breast-new-york"):
+        app_main(["--panel", "--only", "no-such-patient", "--judge", "mock"])
