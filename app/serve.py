@@ -167,6 +167,8 @@ summary{cursor:pointer;color:#6b6963}
 .cta:hover{background:#244a2f}
 ol.check{margin:4px 0 2px;padding-left:22px;font-size:13px}
 .sheet .ws{max-height:460px}
+td,li,h3,.where,.who,.used,.warn,.ws,.act p{overflow-wrap:anywhere}
+.row+.row{margin-top:12px}
 """
 
 # Reads the note as soon as it is pasted, and fills the fields the coordinator has not typed

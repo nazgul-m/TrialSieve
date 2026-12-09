@@ -61,7 +61,10 @@ def next_steps(screens: list[TrialScreen], sites: dict | None = None, most_info:
                 out.append(f"   Contact: {contact_text(site.get('contacts'))}")
             confirm = "; ".join(s.to_check[:CHECK_FIRST]) if s.to_check else "nothing left open on the list"
             more = f" (and {len(s.to_check) - CHECK_FIRST} more)" if len(s.to_check) > CHECK_FIRST else ""
-            out.append(f"   Next step: email or call the site contact about a referral. Confirm: {confirm}{more}.")
+            how = ("email or call the site contact about a referral" if site else
+                   f"find the nearest recruiting site on https://clinicaltrials.gov/study/{s.nct_id} and ask about "
+                   f"a referral")
+            out.append(f"   Next step: {how}. Confirm: {confirm}{more}.")
         out.append("")
     else:
         out.append("No trial is likely eligible yet. Start with the needs-information trials: check the "
