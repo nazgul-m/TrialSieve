@@ -48,7 +48,7 @@ from trialsieve import calllog, gemini
 from trialsieve.gemini import REPO_ROOT, ModelError, configured, make_judge
 from trialsieve.patient import age_text, read_patient, sex_text
 from trialsieve.schema import Group
-from trialsieve.worksheet import CHECK_FIRST, contact_text
+from trialsieve.worksheet import CHECK_FIRST, contact_name, contact_text
 
 from . import extract as reading
 from . import replay as replaying
@@ -344,9 +344,9 @@ def picker(choices: list, selected: str = "") -> str:
     theirs = [c for c in choices if c[0] in OUTSIDE_IDS]
     if theirs:
         label, about = "Example patients", (
-            "<p class=hint>Written by others: patient summaries from published case reports, unchanged "
-            "(PMC-Patients, Zhao et al. 2023, CC BY-NC-SA 4.0). They give no US place, so each brings the ZIP "
-            "code of an academic medical center.</p>")
+            "<p class=hint>Two groups: made up by the team, and written by others (patient summaries from "
+            "published case reports, unchanged; PMC-Patients, Zhao et al. 2023, CC BY-NC-SA 4.0). Those reports "
+            "give no US place, so each brings the ZIP code of an academic medical center.</p>")
         options = "".join(f"<optgroup label=\"{name}\">{''.join(option(*c) for c in group)}</optgroup>"
                           for name, group in (("Made up by the team", ours),
                                               ("Written by others (published case reports)", theirs)) if group)
@@ -489,7 +489,7 @@ def contact_html(contacts, most: int = 3) -> str:
     """Each contact as name (role), phone link, email link; the study's central contact marked."""
     items = []
     for c in (contacts or [])[:most]:
-        name = html.escape(c.get("name") or ("Study contact" if c.get("central") else "Site contact"))
+        name = html.escape(contact_name(c) or ("Study contact" if c.get("central") else "Site contact"))
         tags = [t for t in ((c.get("role") or "").replace("_", " ").lower(),
                             "the study's central contact" if c.get("central") else "") if t]
         bits = [name + (f" ({', '.join(tags)})" if tags else "")]
@@ -525,7 +525,7 @@ def contact_action(scr, site: dict | None) -> tuple[str, str]:
     contacts = (site or {}).get("contacts") or []
     mail = next((c for c in contacts if c.get("email")), None)
     if mail:
-        who = mail.get("name") or mail["email"]
+        who = contact_name(mail) or mail["email"]
         return (referral_email(mail["email"], scr, site),
                 f"Emails {who}{' (the study' + chr(39) + 's central contact)' if mail.get('central') else ''}; "
                 f"the email has no patient details.")
@@ -718,7 +718,7 @@ def reading_hint(ex: reading.Extracted, replayed: bool = False) -> str:
     elif ex.city and not ex.state and not ex.zip_code:
         parts.append("Add the state to the city.")
     else:
-        parts.append("Check both fields; you can change them before the search.")
+        parts.append("Check what was read; you can change it before the search.")
     return " ".join(parts)
 
 

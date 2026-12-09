@@ -6,6 +6,8 @@ first rules to check in the chart. The three groups with their evidence follow.
 """
 from __future__ import annotations
 
+import re
+
 from .schema import Effect, Group, Kind, TrialScreen, effect
 
 _TITLES = {
@@ -16,11 +18,22 @@ _TITLES = {
 CHECK_FIRST = 3  # rules to check in the chart first, for a needs-information trial
 
 
+_NOT_A_NAME = re.compile(r"https?://|www\.|@|study id", re.I)
+
+
+def contact_name(c: dict) -> str:
+    """The contact's name as a person reads it, or "" when ClinicalTrials.gov's name field holds a
+    note instead (Dec 9: Roche's central contact is "Reference Study ID Number: WO46069
+    https://forpatients.roche.com/ No attachments to email below.")."""
+    name = " ".join(str(c.get("name") or "").split())
+    return "" if len(name) > 60 or _NOT_A_NAME.search(name) else name
+
+
 def contact_text(contacts: list[dict]) -> str:
     """"Jane Doe (contact), 212-555-0100 ext 2, jane@site.org; ..." with the study's central contact marked."""
     parts = []
     for c in contacts or []:
-        bits = [c.get("name") or ("Study contact" if c.get("central") else "Site contact")]
+        bits = [contact_name(c) or ("Study contact" if c.get("central") else "Site contact")]
         role = (c.get("role") or "").replace("_", " ").lower()
         tags = [t for t in (role, "the study's central contact" if c.get("central") else "") if t]
         if tags:

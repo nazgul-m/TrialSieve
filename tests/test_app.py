@@ -321,3 +321,23 @@ def test_a_screen_says_how_the_search_went_and_in_which_order_it_judged(monkeypa
     assert "The search stopped at 3 of the 1234 trials it matched." in result.stats_line()
     again = pipeline.Result.from_dict(result.to_dict())
     assert (again.ranked, again.search_total, again.timings) == (result.ranked, 1234, result.timings)
+
+
+def test_a_contact_name_that_is_really_a_note_is_not_shown_as_a_name():
+    """Dec 9: Roche's central contact on ClinicalTrials.gov has a note in its name field."""
+    from app.serve import contact_action, contact_html
+    from trialsieve.worksheet import contact_name, contact_text
+
+    roche = {"name": "Reference Study ID Number: WO46069 https://forpatients.roche.com/ No attachments to email below.",
+             "role": "CONTACT", "phone": "888-662-6728 (U.S. only)", "phone_ext": "",
+             "email": "global-roche-genentech-trials@gene.com", "central": True}
+    assert contact_name(roche) == "" and contact_name({"name": "Cheng Quah, MD"}) == "Cheng Quah, MD"
+    assert "forpatients" not in contact_html([roche]) and "Study contact" in contact_html([roche])
+    assert "forpatients" not in contact_text([roche]) and contact_text([roche]).startswith("Study contact")
+
+    class Scr:
+        nct_id, title, to_check = "NCT07413939", "RO7771950 versus tucatinib", []
+
+    href, what = contact_action(Scr, {"facility": "Montefiore", "contacts": [roche]})
+    assert href.startswith("mailto:global-roche-genentech-trials@gene.com")
+    assert what.startswith("Emails global-roche-genentech-trials@gene.com (the study's central contact)")
