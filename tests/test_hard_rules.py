@@ -1,7 +1,8 @@
 import pytest
 
 from trialsieve.hard_rules import check_age, check_sex, check_status, parse_ct_age, run_hard_rules
-from trialsieve.patient import extract_age, extract_sex
+from trialsieve.patient import (Fact, age_text, entered, entered_age, entered_sex, extract_age, extract_sex,
+                                read_patient, sex_text)
 from trialsieve.schema import Label
 from trialsieve.trial import Trial
 
@@ -94,3 +95,75 @@ def test_gestational_age_in_weeks_is_not_used_to_exclude():
     rule, v = _age("A 3-day-old female infant", lo="33 Weeks")
     assert v.label == Label.UNKNOWN and "gestation" in v.reason
     assert _age("A 3-day-old female infant", hi="2 Weeks")[1].label == Label.MET  # short limits still apply
+
+
+# ---- whose age and sex (Dec 8: "Accompanied by her husband, a 47-year-old man.") --------------------
+@pytest.mark.parametrize("note, age, sex, skipped", [
+    ("Accompanied by her husband, a 47-year-old man. 45-year-old woman with breast cancer.", "45", "female",
+     ("47-year-old man",)),
+    ("45-year-old woman with breast cancer. Her 70-year-old father has hypertension.", "45", "female",
+     ("70-year-old",)),
+    ("She came with her husband (47-year-old man). The patient is a 45-year-old woman.", "45", "female",
+     ("47-year-old man",)),
+    ("A 47-year-old man, her husband, brought her in. She is a 45-year-old woman with asthma.", "45", "female",
+     ("47-year-old man",)),
+    ("A 47-year-old man accompanied her to clinic. She is a 45-year-old woman with asthma.", "45", "female",
+     ("47-year-old man",)),
+    ("Accompanied by a 47-year-old man. She is a 45-year-old woman with asthma.", "45", "female",
+     ("47-year-old man",)),
+    ("Family history: mother, a 70-year-old woman with breast cancer. 50-year-old man with lung cancer.",
+     "50", "male", ("70-year-old woman",)),
+    ("62-year-old woman. She has a male partner and a 20-year-old daughter.", "62", "female",
+     ("male", "20-year-old")),
+    ("She has a 4-year-old child at home; 30-year-old woman with lupus.", "30", "female", ("4-year-old",)),
+])
+def test_someone_elses_age_or_sex_is_left_out(note, age, sex, skipped):
+    reading = read_patient(note)
+    assert (age_text(reading.age), sex_text(reading.sex)) == (age, sex)
+    assert reading.skipped == skipped and reading.problems == ()
+
+
+@pytest.mark.parametrize("note, age", [
+    ("A 34-year-old mother of two presents with a breast lump.", "34"),  # the relative is the patient
+    ("A 60-year-old grandmother presents with chest pain.", "60"),
+    ("Brought in by EMS, a 70-year-old man was found down at home.", "70"),
+    ("Seen by her family physician; a 52-year-old woman with diabetes.", "52"),  # not family
+    ("A 45-year-old woman with abdominal pain accompanied by nausea.", "45"),  # accompanied by a symptom
+    ("A 4-year-old child presents with fever.", "4"),
+])
+def test_the_patient_is_not_left_out(note, age):
+    reading = read_patient(note)
+    assert age_text(reading.age) == age and reading.skipped == ()
+
+
+def test_conflicting_sex_is_left_blank_and_flagged_for_the_coordinator():
+    both = read_patient("45-year-old woman with breast cancer. He is a 47-year-old man.")
+    assert age_text(both.age) == "45" and both.sex is None
+    assert both.problems == ('The note calls the patient both "woman" and "man", so the sex is left blank: '
+                             'confirm it.',)
+    pronouns = read_patient("70 y/o male with COPD. She reports dyspnea. She uses oxygen at home. Her inhaler "
+                            "was changed. Her daughter says he is worse.")
+    assert pronouns.sex is None and "mostly" in pronouns.problems[0]
+    assert extract_sex("45-year-old woman with breast cancer. He is a 47-year-old man.") is None
+    # a sex the code cannot settle never excludes a trial
+    assert check_sex(Trial("NCT0", sex="MALE"), both.sex)[1].label == Label.UNKNOWN
+
+
+def test_what_the_coordinator_enters_replaces_the_notes_reading():
+    note = "45-year-old woman with breast cancer. He is a 47-year-old man."
+    fixed = entered(read_patient(note), age="52", sex="female")
+    assert fixed.age == Fact((52.0, 53.0 - 1e-9), None, basis="coordinator") and fixed.sex.value == "FEMALE"
+    assert fixed.problems == ()  # the conflict is settled by the coordinator
+    assert entered(read_patient(note), age="").age.value is None  # left blank on purpose: unknown
+    assert age_text(entered_age("5 months")) == "5 months" and entered_age(52).value[0] == 52
+    with pytest.raises(ValueError):
+        entered_age("fifty")
+    with pytest.raises(ValueError):
+        entered_sex("x")
+    rule, v = check_age(Trial("NCT0", min_age="18 Years"), fixed.age)
+    assert (v.label, v.quote, v.reason) == (Label.MET, None, "Age 52, entered by the coordinator: within the "
+                                                                "trial's age limits.")
+    blank = check_age(Trial("NCT0", min_age="18 Years"), entered_age(""))[1]
+    assert blank.label == Label.UNKNOWN and blank.reason == "The coordinator left the age blank."
+    (r, v), = run_hard_rules(note, Trial("NCT0", sex="FEMALE"), facts=fixed)
+    assert v.label == Label.MET and v.reason == "Sex female, entered by the coordinator: the trial takes female patients."

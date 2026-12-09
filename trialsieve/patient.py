@@ -81,6 +81,8 @@ _STOP = {"with", "who", "and", "is", "was", "has", "had", "of", "in", "for", "to
          "presents", "presented", "presenting", "that", "whose", "which", "complains", "complaining", "since"}
 _PERSON = {"man", "woman", "male", "female", "boy", "girl", "gentleman", "lady", "patient", "pt", "person",
            "adult", "individual", "infant", "baby", "child", "kid", "teenager", "adolescent", "veteran"}
+# "She has a 4-year-old child": a child the patient has
+_HAS_A = re.compile(r"\b(?:has|have|had)\s+(?:a|an|one|two|three|four|five|\d+)\s+$", re.I)
 # "a 47-year-old man, her husband"; "a 47-year-old man accompanied her" (active: he is the companion)
 _APPOSITIVE_AFTER = re.compile(rf"\s*,\s*{_POSSESSIVE}\s+(?:\w+\s+)?(?:{_RELATIVE})\b", re.I)
 _ESCORT_AFTER = re.compile(r"\s*,?\s*(?:(?:who|that)\s+)?(?:accompanied|accompanies|escorted|escorts)\b(?!\s+by)", re.I)
@@ -128,6 +130,7 @@ class _Mention:
     other: bool = False  # someone else's
     marked: bool = False  # marked as the patient (the subject)
     strong: bool = False  # a sex word tied to an age ("47-year-old man", "48 M")
+    kind: str = "age"  # "age" or "sex"
 
 
 def _clause_start(note: str, pos: int) -> int:
@@ -175,8 +178,8 @@ def _someone_else(note: str, start: int, end: int) -> bool:
     if head and _is_relative(note, at, head):
         if possessive or not _HEAD_IS_PATIENT.match(note, at + len(head)):
             return True  # "her 70-year-old father", "male partner", "a 47-year-old husband"
-    elif head and possessive and re.fullmatch(rf"(?:{_YOUNG})", head, re.I):
-        return True  # "her 4-year-old child"
+    elif head and re.fullmatch(rf"(?:{_YOUNG})", head, re.I) and (possessive or _HAS_A.search(before)):
+        return True  # "her 4-year-old child", "she has a 4-year-old son"
     tail = end if not head else at + len(head)
     return bool(_APPOSITIVE_AFTER.match(note, tail) or _ESCORT_AFTER.match(note, tail))
 
@@ -223,12 +226,13 @@ def _sex_mentions(note: str, ages: list[_Mention]) -> list[_Mention]:
         quote = lm.group(0).strip()
         start = lm.start() + (len(lm.group(0)) - len(lm.group(0).lstrip()))
         found.append(_Mention(start, start + len(quote),
-                              Fact("FEMALE" if lm.group("l") == "F" else "MALE", quote, start=start), strong=True))
+                              Fact("FEMALE" if lm.group("l") == "F" else "MALE", quote, start=start), strong=True,
+                              kind="sex"))
     age_ends = [a.end for a in ages]
     for wm in _SEX_RE.finditer(note):
         tied = any(0 <= wm.start() - e <= 25 and not re.search(r"[.;,\n]", note[e:wm.start()]) for e in age_ends)
         found.append(_Mention(wm.start(), wm.end(), Fact(_SEX_WORDS[wm.group(1).lower()], wm.group(0),
-                                                         start=wm.start()), strong=tied))
+                                                         start=wm.start()), strong=tied, kind="sex"))
     return found
 
 
@@ -255,15 +259,20 @@ def _first(mentions: list[_Mention]) -> _Mention | None:
 
 
 def _skipped_words(note: str, mentions: list[_Mention]) -> tuple[str, ...]:
-    """Someone else's mentions as phrases ("47-year-old man"), in the note's order."""
-    spans = sorted((m.start, m.end) for m in mentions if m.other)
-    merged: list[list[int]] = []
-    for s, e in spans:
-        if merged and s - merged[-1][1] <= 25 and not re.search(r"[.;,\n]", note[merged[-1][1]:s]):
-            merged[-1][1] = max(merged[-1][1], e)
+    """Someone else's mentions as phrases, in the note's order: an age and the sex word right
+    after it together ("47-year-old man")."""
+    spans = sorted((m.start, m.end, m.kind) for m in mentions if m.other)
+    merged: list[list] = []
+    for s, e, kind in spans:
+        last = merged[-1] if merged else None
+        if (last and last[2] == "age" and kind == "sex" and s - last[1] <= 25
+                and not re.search(r"[.;,\n]", note[last[1]:s])):
+            last[1], last[2] = max(last[1], e), "both"
+        elif last and s < last[1]:
+            continue  # the same words seen twice ("48 M" as an age and a sex)
         else:
-            merged.append([s, e])
-    return tuple(dict.fromkeys(note[s:e] for s, e in merged))
+            merged.append([s, e, kind])
+    return tuple(dict.fromkeys(note[s:e] for s, e, _ in merged))
 
 
 @lru_cache(maxsize=512)
