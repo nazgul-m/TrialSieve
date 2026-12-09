@@ -14,7 +14,11 @@ already in data/model_cache).
 Each example has two files in recordings/, both gzipped JSON: `<id>.json.gz`, the screen,
 and `<id>_ctgov.json.gz`, every ClinicalTrials.gov answer its search got (trimmed to the
 fields the app reads, and to sites near the patient), so the offline smoke test can run
-the real pipeline on them with the mock judge.
+the real pipeline on them with the mock judge. Since Dec 9 a recording keeps each site's
+own status and contacts, and the study's central contacts: public details from
+ClinicalTrials.gov that the page's next step shows. Recordings made before then have
+neither, and their page says less (no contact, and the age and sex line is worked out
+again from the note by the same code).
 
 `demo_patient.json` and `demo_patient_ctgov.json.gz` are the Dec 2 recording of the old
 five-sentence note (prompt v2, MiniLM). The replay no longer serves them by default; they
@@ -36,7 +40,7 @@ from trialsieve import calllog
 from . import search
 from .extract import Extracted
 from .geo import miles_between
-from .pipeline import Result
+from .pipeline import Result, patient_facts
 
 HERE = Path(__file__).resolve().parent
 RECORDINGS = HERE / "recordings"
@@ -92,8 +96,13 @@ def load(path: str | Path = DEMO) -> Recording:
     d = _read_json(path)
     if d.get("format") != FORMAT:
         raise ValueError(f"{path} is not a TrialSieve replay recording ({FORMAT})")
+    result = Result.from_dict(d["result"])
+    if not result.patient:  # recorded before Dec 9: the same code reads the age and sex again
+        from trialsieve.patient import read_patient
+
+        result.patient = patient_facts(d["note"], read_patient(d["note"]))
     return Recording(note=d["note"], inputs=d["inputs"], extraction=Extracted(**d["extraction"]),
-                     result=Result.from_dict(d["result"]), recorded_at=d["recorded_at"],
+                     result=result, recorded_at=d["recorded_at"],
                      code_version=d.get("code_version", ""), example_id=d.get("example_id", ""),
                      title=d.get("title", ""))
 
@@ -104,8 +113,9 @@ def load_all(folder: str | Path = RECORDINGS) -> list[Recording]:
     The Dec 2 recording, which belongs to no example, is left out; replay it by name.
     """
     from .examples import load as load_examples
+    from .examples import load_outside
 
-    order = {e.id: i for i, e in enumerate(load_examples())}
+    order = {e.id: i for i, e in enumerate(load_examples() + load_outside())}
     found = []
     for path in sorted(Path(folder).glob("*.json.gz")):
         if path.name.endswith("_ctgov.json.gz"):
@@ -133,17 +143,24 @@ def eastern(ts: str) -> str:
 
 
 # ---- recording ---------------------------------------------------------------------------
+SITE_FIELDS = ("facility", "status", "city", "state", "zip", "country", "contacts", "geoPoint")
+
+
 def _trim_study(study: dict, lat: float, lon: float, keep_miles: float) -> dict:
-    """Only what the app reads; sites near the patient only, without contact details."""
+    """Only what the app reads: sites near the patient, each with its own status and contacts,
+    and the study's central contacts (public details from ClinicalTrials.gov)."""
     p = study.get("protocolSection", {})
     keep = {k: p[k] for k in ("identificationModule", "statusModule", "conditionsModule", "eligibilityModule",
                                "descriptionModule") if k in p}
+    module = p.get("contactsLocationsModule", {}) or {}
     sites = []
-    for loc in p.get("contactsLocationsModule", {}).get("locations") or []:
+    for loc in module.get("locations") or []:
         point = loc.get("geoPoint") or {}
         if "lat" in point and "lon" in point and miles_between(lat, lon, point["lat"], point["lon"]) <= keep_miles:
-            sites.append({k: loc[k] for k in ("facility", "city", "state", "geoPoint") if k in loc})
+            sites.append({k: loc[k] for k in SITE_FIELDS if k in loc})
     keep["contactsLocationsModule"] = {"locations": sites}
+    if module.get("centralContacts"):
+        keep["contactsLocationsModule"]["centralContacts"] = module["centralContacts"]
     return {"protocolSection": keep}
 
 
@@ -180,12 +197,15 @@ def record(note: str, inputs: dict, extraction: Extracted, judge, ranker, call_l
            trace_id: str, out: Path | None = None, ctgov_out: Path | None = None, example_id: str = "",
            title: str = "", save_if=None) -> Recording:
     """Run one live screen; save it for replay (`out`) and its ClinicalTrials.gov answers
-    (`ctgov_out`), each when given and when `save_if(result)` allows. Both are gzipped JSON."""
+    (`ctgov_out`), each when given and when `save_if(result)` allows. Both are gzipped JSON.
+    `inputs` may carry the age and sex the coordinator entered ("age", "sex")."""
     from .pipeline import screen
 
+    entered = {k: inputs[k] for k in ("age", "sex") if inputs.get(k) is not None}
     with keep_ctgov_answers() as answers:
         result = screen(note, inputs["condition"], inputs["location"], radius_miles=inputs["radius_miles"],
-                        top_k=inputs["top_k"], judge=judge, ranker=ranker, call_log=call_log, trace_id=trace_id)
+                        top_k=inputs["top_k"], judge=judge, ranker=ranker, call_log=call_log, trace_id=trace_id,
+                        **entered)
     rec = Recording(note=note, inputs=inputs, extraction=extraction, result=result,
                     recorded_at=result.started_at, code_version=_code_version(), example_id=example_id,
                     title=title)
@@ -202,7 +222,8 @@ def record(note: str, inputs: dict, extraction: Extracted, judge, ranker, call_l
                  for url, answer in answers]
         _write_json_gz(Path(ctgov_out), {
             "recorded_at": result.started_at, "place": rec.to_dict()["result"]["place"], "inputs": inputs,
-            "note": f"Sites kept within {keep_miles:.0f} miles; contact details removed.", "pages": pages})
+            "note": (f"Sites kept within {keep_miles:.0f} miles, with their status and contacts, and the "
+                     f"study's central contacts (public on ClinicalTrials.gov)."), "pages": pages})
     return rec
 
 

@@ -8,7 +8,7 @@ import pytest
 from app.geo import Place, lookup_zip, miles_between
 from app.pipeline import zip_from_note
 from app.ranker import NearestFirst
-from app.search import Candidate, _nearest_site
+from app.search import Candidate, choose_site, site_contacts
 from trialsieve.trial import Trial
 
 
@@ -39,28 +39,77 @@ def test_miles_between_is_symmetric():
 
 # --- nearest site -----------------------------------------------------------
 
-def study_with(*points):
-    return {"protocolSection": {"contactsLocationsModule": {"locations": [
-        {"facility": f"Site {i}", "city": "Somewhere", "state": "New York",
-         "geoPoint": {"lat": lat, "lon": lon}}
-        for i, (lat, lon) in enumerate(points)]}}}
+def study_with(*points, statuses=None, contacts=None, central=None):
+    """A study with one site per point; `statuses` per site (None: the trial lists no site status)."""
+    locations = []
+    for i, (lat, lon) in enumerate(points):
+        loc = {"facility": f"Site {i}", "city": "Somewhere", "state": "New York", "zip": f"1120{i}",
+               "geoPoint": {"lat": lat, "lon": lon}}
+        if statuses is not None:
+            loc["status"] = statuses[i]
+        if contacts is not None:
+            loc["contacts"] = contacts[i]
+        locations.append(loc)
+    module = {"locations": locations}
+    if central is not None:
+        module["centralContacts"] = central
+    return {"protocolSection": {"identificationModule": {"nctId": "NCT00000009"}, "contactsLocationsModule": module}}
 
 
-def test_nearest_site_picks_the_closest_of_several():
+HERE = (40.6669, -73.9828)  # Brooklyn 11215
+
+
+def test_the_site_kept_is_the_closest_of_several():
     study = study_with((41.3, -72.9), (40.67, -73.98), (42.9, -78.8))
-    found = _nearest_site(study, 40.6669, -73.9828)
-    assert found is not None
-    assert found[0] == "Site 1"
-    assert found[3] < 1
+    found, why = choose_site(study, *HERE, radius_miles=50)
+    assert why == "" and found.site == "Site 1" and found.miles < 1
+    assert found.status == "" and found.zip_code == "11201"  # no site status listed: kept, marked as such
+    assert found.details()["status"] == "" and found.trial.nct_id == "NCT00000009"
 
 
-def test_nearest_site_is_none_when_no_location_has_coordinates():
-    study = {"protocolSection": {"contactsLocationsModule": {"locations": [{"facility": "No point"}]}}}
-    assert _nearest_site(study, 40.0, -74.0) is None
+def test_no_site_inside_the_radius_or_no_coordinates_is_too_far():
+    assert choose_site(study_with((42.9, -78.8)), *HERE, radius_miles=50) == (None, "far")
+    no_point = {"protocolSection": {"contactsLocationsModule": {"locations": [{"facility": "No point"}]}}}
+    assert choose_site(no_point, *HERE, radius_miles=50) == (None, "far")
+    assert choose_site({"protocolSection": {}}, *HERE, radius_miles=50) == (None, "far")
 
 
-def test_nearest_site_is_none_when_there_are_no_locations():
-    assert _nearest_site({"protocolSection": {}}, 40.0, -74.0) is None
+def test_the_nearest_site_that_is_recruiting_is_kept_not_the_nearest_site():
+    """Dec 8 (Vinod): the app listed sites that had stopped recruiting; three likely-eligible trials had
+    no open site within 50 miles."""
+    study = study_with((40.67, -73.98), (40.84, -73.94), (40.9, -73.1),
+                       statuses=["COMPLETED", "RECRUITING", "RECRUITING"])
+    found, why = choose_site(study, *HERE, radius_miles=50)
+    assert why == "" and found.site == "Site 1" and found.status == "RECRUITING" and 10 < found.miles < 15
+
+
+def test_a_trial_whose_sites_nearby_are_not_recruiting_is_dropped():
+    closed = study_with((40.67, -73.98), (40.84, -73.94), statuses=["ACTIVE_NOT_RECRUITING", "WITHDRAWN"])
+    assert choose_site(closed, *HERE, radius_miles=50) == (None, "closed")
+    # recruiting, but only 200 miles away: nothing open inside the radius either
+    far_open = study_with((40.67, -73.98), (42.9, -78.8), statuses=["COMPLETED", "RECRUITING"])
+    assert choose_site(far_open, *HERE, radius_miles=50) == (None, "closed")
+    # "not yet recruiting" counts only when the search asks for trials opening soon
+    soon = study_with((40.67, -73.98), statuses=["NOT_YET_RECRUITING"])
+    assert choose_site(soon, *HERE, radius_miles=50)[1] == "closed"
+    assert choose_site(soon, *HERE, radius_miles=50,
+                       statuses=("RECRUITING", "NOT_YET_RECRUITING"))[0].status == "NOT_YET_RECRUITING"
+
+
+def test_the_site_contact_comes_first_and_the_central_contact_only_when_the_site_lists_no_way_to_reach_it():
+    pi = {"name": "Dr. A", "role": "PRINCIPAL_INVESTIGATOR"}
+    office = {"name": "Trials office", "role": "CONTACT", "phone": "212-555-0100", "phoneExt": "12",
+              "email": "trials@site.org"}
+    central = [{"name": "Study desk", "role": "CONTACT", "phone": "800-555-0199", "email": "desk@sponsor.com"}]
+    site = {"contacts": [pi, office]}
+    reached = site_contacts(site, {"centralContacts": central})
+    assert [c["name"] for c in reached] == ["Trials office", "Dr. A"]  # reachable first; no central contact
+    assert reached[0] == {"name": "Trials office", "role": "CONTACT", "phone": "212-555-0100", "phone_ext": "12",
+                          "email": "trials@site.org", "central": False}
+    only_pi = site_contacts({"contacts": [pi]}, {"centralContacts": central})
+    assert [(c["name"], c["central"]) for c in only_pi] == [("Dr. A", False), ("Study desk", True)]
+    assert [c["name"] for c in site_contacts({}, {"centralContacts": central})] == ["Study desk"]
+    assert site_contacts({}, {}) == []
 
 
 # --- reading the ZIP out of a note -----------------------------------------
@@ -118,6 +167,24 @@ def test_pass_through_ranker_respects_top_k():
 
 def test_candidate_describes_where_the_patient_would_go():
     assert candidate("NCT1", 2.4).where() == "Site (Brooklyn, New York) - 2 miles"
+
+
+def test_the_search_drops_and_counts_trials_with_no_recruiting_site_nearby(monkeypatch):
+    import app.search as search
+
+    def study(nct, statuses):
+        found = study_with(*[HERE] * len(statuses), statuses=statuses)
+        found["protocolSection"]["identificationModule"]["nctId"] = nct
+        return found
+
+    answer = {"studies": [study("NCT00000001", ["RECRUITING"]), study("NCT00000002", ["COMPLETED", "WITHDRAWN"]),
+                          study("NCT00000003", [None]), study_with((42.9, -78.8))], "totalCount": 4}
+    answer["studies"][2]["protocolSection"]["contactsLocationsModule"]["locations"][0].pop("status")
+    monkeypatch.setattr(search, "_get", lambda url, *a, **k: answer)
+    found = search.search_near("breast cancer", *HERE, radius_miles=50)
+    assert [c.trial.nct_id for c in found] == ["NCT00000001", "NCT00000003"]
+    assert found.no_open_site == ["NCT00000002"]  # counted, so the page can say how many
+    assert [c.status for c in found] == ["RECRUITING", ""]  # the second lists no site status
 
 
 # --- which ranker the app uses ---------------------------------------------

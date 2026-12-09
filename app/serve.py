@@ -6,9 +6,16 @@ Run it:
     python -m app --judge mock     # the same with no model calls (every rule stays unknown)
     python -m app --replay         # every recorded example patient: no network, no key
     python -m app --panel          # screen every example patient live, print a table, record each
+    python -m app --panel --outside  # the same with the five notes written outside the team
 
-The page offers eight made-up example patients (app/examples.json) in a picker; choosing
-one fills the note and reads the condition and place from it, as pasting a note does.
+The page offers eight made-up example patients (app/examples.json) and five notes written
+outside the team (app/outside_notes.json, published case reports) in a picker; choosing one
+fills the note and reads the condition, place, age and sex from it, as pasting a note does.
+
+The results start with the next step: for each likely-eligible trial, the nearest site that
+is still recruiting, its contact and a "Contact this site" button; for each trial that needs
+information, the first rules to check in the chart. The worksheet follows, then the three
+groups with their evidence.
 
 Python's own http.server, no web framework, so a clean checkout runs on any machine with
 Python 3.10 or newer. The whole project keeps this property: `trialsieve` has no
@@ -39,12 +46,15 @@ from pathlib import Path
 
 from trialsieve import calllog, gemini
 from trialsieve.gemini import REPO_ROOT, ModelError, configured, make_judge
+from trialsieve.patient import age_text, read_patient, sex_text
 from trialsieve.schema import Group
+from trialsieve.worksheet import CHECK_FIRST, contact_text
 
 from . import extract as reading
 from . import replay as replaying
 from .examples import by_id
 from .examples import load as load_examples
+from .examples import load_outside
 from .jobs import Jobs, screen_key
 from .pipeline import screen
 
@@ -57,6 +67,8 @@ DEFAULT_TOP_K = 15
 MAX_TOP_K = 40
 
 EXAMPLES = load_examples()  # the made-up patients the picker offers (app/examples.json)
+OUTSIDE = load_outside()  # notes written outside the team, from published case reports (app/outside_notes.json)
+OUTSIDE_IDS = {e.id for e in OUTSIDE}
 PLACEHOLDER = ("Paste a de-identified referral or consult summary: age and sex, diagnosis, treatment so far, "
                "recent labs and tests, and the city, state and ZIP code where the patient lives.")
 
@@ -138,17 +150,40 @@ summary{cursor:pointer;color:#6b6963}
   white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;margin-top:10px;max-height:380px;overflow:auto}
 .dl{display:inline-block;margin-top:10px;font-size:13px}
 .empty{color:#8a8880;font-size:13px;background:#fff;border:1px dashed #ddd9d0;border-radius:8px;padding:14px 18px}
+.row>div.grow{flex:2 1 260px;display:flex;align-items:flex-end}
+.row>div.grow .hint{margin:0 0 9px}
+.next{background:#fff;border:1px solid #cfe0d3;border-left:4px solid #4a8a5c;border-radius:10px;
+  padding:16px 18px;margin:16px 0 8px}
+.next .gb{margin-bottom:4px}
+.used{font-size:13px;color:#4a4842;background:#f6f5f1;border-radius:6px;padding:8px 10px;margin:8px 0 12px}
+.act{border-top:1px solid #efeee9;padding:12px 0 10px}
+.act h3{font-size:15px;font-weight:600;margin:0 0 2px}
+.act h3 a{color:inherit;text-decoration:none;border-bottom:1px solid #d6d4cd}
+.act p{margin:2px 0;font-size:13px}
+.sub2{font-size:14px;font-weight:600;margin:18px 0 0}
+.who{color:#4a4842}.who a{color:#24406b}
+.cta{display:inline-block;margin:8px 10px 2px 0;padding:8px 16px;background:#2e5c3b;color:#fff;border-radius:6px;
+  font-weight:600;font-size:14px;text-decoration:none}
+.cta:hover{background:#244a2f}
+ol.check{margin:4px 0 2px;padding-left:22px;font-size:13px}
+.sheet .ws{max-height:460px}
 """
 
-# Reads the note as soon as it is pasted, and fills the two fields the coordinator has not
-# typed in. Without JavaScript, the "Read the note" button does the same on the server.
+# Reads the note as soon as it is pasted, and fills the fields the coordinator has not typed
+# in: condition, place, age and sex. Without JavaScript, the "Read the note" button does the
+# same on the server. age_read and sex_read keep what was read, so the server can tell what
+# the coordinator changed.
 JS = """
 (function () {
   var f = document.querySelector('form.screen');
   if (!f || !window.fetch || !window.URLSearchParams) return;
   var note = f.elements.note, cond = f.elements.condition, loc = f.elements.location;
-  var hint = document.getElementById('readhint');
-  [cond, loc].forEach(function (el) { el.addEventListener('input', function () { el.dataset.typed = '1'; }); });
+  var age = f.elements.age, sex = f.elements.sex;
+  var hint = document.getElementById('readhint'), phint = document.getElementById('patienthint');
+  [cond, loc, age, sex].forEach(function (el) {
+    if (!el) return;
+    ['input', 'change'].forEach(function (ev) { el.addEventListener(ev, function () { el.dataset.typed = '1'; }); });
+  });
   var last = note.value.trim();
   function read() {
     var text = note.value.trim();
@@ -162,6 +197,9 @@ JS = """
         if (d.condition && !(cond.dataset.typed && cond.value)) cond.value = d.condition;
         if (d.location && !(loc.dataset.typed && loc.value)) loc.value = d.location;
         hint.textContent = d.hint || '';
+        if (age) { if (!age.dataset.typed) age.value = d.age || ''; f.elements.age_read.value = d.age || ''; }
+        if (sex) { if (!sex.dataset.typed) sex.value = d.sex || ''; f.elements.sex_read.value = d.sex || ''; }
+        if (phint) phint.textContent = d.patient_hint || '';
       })
       .catch(function () { hint.textContent = ''; });
   }
@@ -175,7 +213,8 @@ JS = """
       var o = pick.options[pick.selectedIndex];
       if (!o || !o.value) return;
       note.value = o.getAttribute('data-note');
-      [cond, loc].forEach(function (el) { el.value = ''; delete el.dataset.typed; });
+      [cond, loc, age, sex].forEach(function (el) { if (el) { el.value = ''; delete el.dataset.typed; } });
+      if (o.getAttribute('data-place')) { loc.value = o.getAttribute('data-place'); loc.dataset.typed = '1'; }
       last = '';
       read();
     });
@@ -287,17 +326,92 @@ def page(body: str, banner: str = "", replay: bool = False, head: str = "") -> b
 
 
 def picker(choices: list, selected: str = "") -> str:
-    """The example patients, as (id, title, note). Works without JavaScript: Use reloads the page."""
+    """The example patients, as (id, title, note): the team's made-up ones, then the notes written
+    by others (published case reports), each in its own group. Works without JavaScript: Use
+    reloads the page."""
     if not choices:
         return ""
-    options = "".join(
-        f"<option value=\"{html.escape(cid)}\" data-note=\"{html.escape(note)}\""
-        f"{' selected' if cid == selected else ''}>{html.escape(title)}</option>"
-        for cid, title, note in choices)
-    return (f"<div class=pick><label for=example>Example patients (made up)</label>"
+    places = {e.id: e.place for e in OUTSIDE}
+
+    def option(cid: str, title: str, note: str) -> str:
+        place = f" data-place=\"{html.escape(places[cid])}\"" if places.get(cid) else ""
+        return (f"<option value=\"{html.escape(cid)}\" data-note=\"{html.escape(note)}\"{place}"
+                f"{' selected' if cid == selected else ''}>{html.escape(title)}</option>")
+
+    ours = [c for c in choices if c[0] not in OUTSIDE_IDS]
+    theirs = [c for c in choices if c[0] in OUTSIDE_IDS]
+    if theirs:
+        label, about = "Example patients", (
+            "<p class=hint>Written by others: patient summaries from published case reports, unchanged "
+            "(PMC-Patients, Zhao et al. 2023, CC BY-NC-SA 4.0). They give no US place, so each brings the ZIP "
+            "code of an academic medical center.</p>")
+        options = "".join(f"<optgroup label=\"{name}\">{''.join(option(*c) for c in group)}</optgroup>"
+                          for name, group in (("Made up by the team", ours),
+                                              ("Written by others (published case reports)", theirs)) if group)
+    else:
+        label, about = "Example patients (made up)", ""
+        options = "".join(option(*c) for c in choices)
+    return (f"<div class=pick><label for=example>{label}</label>"
             f"<div class=pickrow><select id=example name=example form=pick>"
             f"<option value=\"\">Choose one to fill in its note</option>{options}</select>"
-            f"<button type=submit form=pick class=ghost id=use>Use</button></div></div>")
+            f"<button type=submit form=pick class=ghost id=use>Use</button></div>{about}</div>")
+
+
+# ---- age and sex: read from the note by code, and what the coordinator changed ---------------
+def patient_hint(note: str, reading) -> str:
+    """The line beside Age and Sex: the words they came from, anything left out, and conflicts."""
+    if not note.strip():
+        return ""
+    words = reading.words(note)
+    if words:
+        parts = [f'Read from "{words}".']
+    else:
+        parts = [f'Age read from "{reading.age.quote}".' if reading.age else "The note gives no age."]
+        if reading.sex is not None and reading.sex.basis == "pronouns":
+            parts.append(f'Sex read from the pronouns ("{" ".join(reading.sex.quote.split()[:4])} ...").')
+        elif reading.sex is not None:
+            parts.append(f'Sex read from "{reading.sex.quote}".')
+        elif not reading.problems:
+            parts.append("The note gives no sex.")
+    if reading.skipped:
+        parts.append("Left out as someone else's: " + ", ".join(f'"{w}"' for w in reading.skipped) + ".")
+    parts += list(reading.problems)
+    parts.append("The code rules use these two: change them if they are wrong.")
+    return " ".join(parts)
+
+
+def patient_fields(note: str) -> dict:
+    """The age and sex the code rules read from the note: for the form, and for /api/extract."""
+    reading = read_patient(note or "")
+    return {"age": age_text(reading.age), "sex": sex_text(reading.sex),
+            "patient_hint": patient_hint(note or "", reading)}
+
+
+def entered_values(values: dict) -> dict:
+    """The age and sex the coordinator changed from what the form was filled with (age_read,
+    sex_read): pipeline.screen's `age` and `sex`. Unchanged fields are left out, so the note's
+    reading applies."""
+    out = {}
+    for name in ("age", "sex"):
+        now = " ".join(str(values.get(name) or "").split())
+        was = " ".join(str(values.get(f"{name}_read") or "").split())
+        if now.lower() != was.lower():
+            out[name] = now
+    return out
+
+
+def patient_form(values: dict) -> dict:
+    """What the Age and Sex fields show: what the coordinator changed stays, the rest follows the note."""
+    read = patient_fields(values.get("note") or "")
+    changed = entered_values(values)
+    sex = changed.get("sex", read["sex"]).lower()
+    sex = {"f": "female", "woman": "female", "m": "male", "man": "male"}.get(sex, sex)
+    out = {"age": changed.get("age", read["age"]), "sex": sex if sex in ("female", "male") else "",
+           "age_read": read["age"], "sex_read": read["sex"], "hint": read["patient_hint"]}
+    if changed:
+        out["hint"] = (f"{out['hint']} " if out["hint"] else "") + (
+            f"You changed the {' and the '.join(changed)}: the code rules use what you entered.")
+    return out
 
 
 def form(values: dict, hint: str = "", choices: list | None = None) -> str:
@@ -306,8 +420,11 @@ def form(values: dict, hint: str = "", choices: list | None = None) -> str:
     options = "".join(
         f"<option value={m}{' selected' if radius == m else ''}>{m} miles</option>"
         for m in ("10", "25", "50", "100"))
-    choices = [(e.id, e.title, e.note) for e in EXAMPLES] if choices is None else choices
+    choices = [(e.id, e.title, e.note) for e in EXAMPLES + OUTSIDE] if choices is None else choices
     note = " ".join(str(values.get("note") or "").split())
+    you = patient_form(values)
+    sexes = "".join(f"<option value=\"{v}\"{' selected' if you['sex'] == v else ''}>{t}</option>"
+                    for v, t in (("", "Not stated"), ("female", "Female"), ("male", "Male")))
     selected = values.get("example") or next((cid for cid, _, text in choices if " ".join(text.split()) == note), "")
     return f"""<form id=pick method=get action=/></form>
 <form class=screen method=post action=/>
@@ -325,6 +442,14 @@ def form(values: dict, hint: str = "", choices: list | None = None) -> str:
   <div><label for=top_k>Max trials to screen</label>
     <input id=top_k name=top_k value="{g('top_k', str(DEFAULT_TOP_K))}" inputmode=numeric></div>
 </div>
+<div class=row>
+  <div><label for=age>Age <span class=hint>years</span></label>
+    <input id=age name=age value="{html.escape(you['age'])}" placeholder="not stated" autocomplete=off></div>
+  <div><label for=sex>Sex</label><select id=sex name=sex>{sexes}</select></div>
+  <div class=grow><span id=patienthint class=hint>{html.escape(you['hint'])}</span></div>
+</div>
+<input type=hidden name=age_read value="{html.escape(you['age_read'])}">
+<input type=hidden name=sex_read value="{html.escape(you['sex_read'])}">
 <input type=hidden name=trace value="{g('trace')}">
 <button type=submit>Screen this patient</button></form>"""
 
@@ -347,7 +472,77 @@ def rules_table(scr) -> str:
     return f"<table>{''.join(rows)}</table>" if rows else ""
 
 
-def card(scr, where: str, css_class: str) -> str:
+# ---- whom to contact ---------------------------------------------------------------------------
+def _status(site: dict) -> str:
+    status = (site.get("status") or "").replace("_", " ").lower()
+    return status or "site status not listed"
+
+
+def tel_href(contact: dict) -> str:
+    ext = re.sub(r"\D", "", contact.get("phone_ext") or "")
+    return "tel:" + re.sub(r"[^\d+]", "", contact.get("phone") or "") + (f";ext={ext}" if ext else "")
+
+
+def contact_html(contacts, most: int = 3) -> str:
+    """Each contact as name (role), phone link, email link; the study's central contact marked."""
+    items = []
+    for c in (contacts or [])[:most]:
+        name = html.escape(c.get("name") or ("Study contact" if c.get("central") else "Site contact"))
+        tags = [t for t in ((c.get("role") or "").replace("_", " ").lower(),
+                            "the study's central contact" if c.get("central") else "") if t]
+        bits = [name + (f" ({', '.join(tags)})" if tags else "")]
+        if c.get("phone"):
+            ext = f" ext {c['phone_ext']}" if c.get("phone_ext") else ""
+            bits.append(f"<a href='{html.escape(tel_href(c))}'>{html.escape(c['phone'] + ext)}</a>")
+        if c.get("email"):
+            bits.append(f"<a href='mailto:{html.escape(c['email'])}'>{html.escape(c['email'])}</a>")
+        items.append(", ".join(bits))
+    return "; ".join(items) if items else "none listed on ClinicalTrials.gov"
+
+
+def referral_email(address: str, scr, site: dict | None) -> str:
+    """A mailto: link asking the site about a referral. It names the trial, the site and the rules
+    still open, never the patient: no age, no sex, nothing from the note."""
+    where = (site or {}).get("facility") or "your site"
+    subject = f"Possible referral for {scr.nct_id} (pre-screened with TrialSieve)"
+    lines = [f"I have a patient who may be eligible for {scr.title or scr.nct_id} ({scr.nct_id}) at {where}. "
+             f"Could we talk about a referral?"]
+    if scr.to_check:
+        lines += ["", "Rules we still need to confirm:"]
+        lines += [f"- {t if len(t) <= 160 else t[:157] + '...'}" for t in scr.to_check[:5]]
+        if len(scr.to_check) > 5:
+            lines.append(f"- and {len(scr.to_check) - 5} more")
+    body = "\r\n".join(lines)
+    return (f"mailto:{urllib.parse.quote(address, safe='@')}?subject={urllib.parse.quote(subject)}"
+            f"&body={urllib.parse.quote(body)}")
+
+
+def contact_action(scr, site: dict | None) -> tuple[str, str]:
+    """The "Contact this site" link and what it does: an email to the first contact with one, else a
+    call to the first with a phone, else the trial's page on ClinicalTrials.gov."""
+    contacts = (site or {}).get("contacts") or []
+    mail = next((c for c in contacts if c.get("email")), None)
+    if mail:
+        who = mail.get("name") or mail["email"]
+        return (referral_email(mail["email"], scr, site),
+                f"Emails {who}{' (the study' + chr(39) + 's central contact)' if mail.get('central') else ''}; "
+                f"the email has no patient details.")
+    phone = next((c for c in contacts if c.get("phone")), None)
+    if phone:
+        return tel_href(phone), f"Calls {phone['phone']}: the site lists no email."
+    return (f"https://clinicaltrials.gov/study/{scr.nct_id}",
+            "The site lists no contact: this opens the trial's page on ClinicalTrials.gov.")
+
+
+def site_line(site: dict | None, where: str) -> str:
+    """'Facility, City, State · 4 miles · recruiting', or the old recording's "where" string."""
+    if not site:
+        return html.escape(where or "site unknown")
+    place = ", ".join(p for p in (site.get("facility"), site.get("city"), site.get("state")) if p)
+    return f"{html.escape(place)} &middot; {site.get('miles', 0):.0f} miles &middot; {html.escape(_status(site))}"
+
+
+def card(scr, where: str, css_class: str, site: dict | None = None) -> str:
     link = f"https://clinicaltrials.gov/study/{scr.nct_id}"
     why = ""
     if scr.why:
@@ -360,11 +555,84 @@ def card(scr, where: str, css_class: str) -> str:
         n = len(scr.to_check)
         checks = (f"<details><summary>{n} rule{'' if n == 1 else 's'} to check in the chart</summary>"
                   f"<ul>{items}{more}</ul></details>")
+    contact = (f"<p class='where who'>Contact: {contact_html(site.get('contacts'), most=2)}</p>"
+               if site and css_class != "excluded" else "")
     return (f"<div class='card {css_class}'>"
             f"<h3><a href='{link}' target=_blank rel=noopener>{html.escape(scr.title or scr.nct_id)}</a></h3>"
-            f"<p class=where>{html.escape(scr.nct_id)} &middot; {html.escape(where or 'site unknown')}</p>"
+            f"<p class=where>{html.escape(scr.nct_id)} &middot; {site_line(site, where)}</p>{contact}"
             f"{why}{checks}"
             f"<details><summary>Every rule and its evidence</summary>{rules_table(scr)}</details></div>")
+
+
+# ---- the next step: the worksheet's action part, at the top of the results ---------------------
+def _act(scr, site: dict | None, where: str) -> str:
+    """One likely-eligible trial: where, whom, the Contact this site button, and what to confirm."""
+    link = f"https://clinicaltrials.gov/study/{scr.nct_id}"
+    href, how = contact_action(scr, site)
+    nearest = "Nearest recruiting site" if (site or {}).get("status") == "RECRUITING" else "Nearest site"
+    who = f"<p class=who>Contact: {contact_html(site.get('contacts'))}</p>" if site else ""
+    confirm = ""
+    if scr.to_check:
+        more = f" and {len(scr.to_check) - CHECK_FIRST} more" if len(scr.to_check) > CHECK_FIRST else ""
+        confirm = ("<p class=src>Still to confirm: " + "; ".join(html.escape(t) for t in scr.to_check[:CHECK_FIRST])
+                   + more + ".</p>")
+    return (f"<div class=act><h3><a href='{link}' target=_blank rel=noopener>{html.escape(scr.title or scr.nct_id)}"
+            f"</a></h3><p class=where>{html.escape(scr.nct_id)} &middot; {nearest}: {site_line(site, where)}</p>{who}"
+            f"<a class=cta href='{html.escape(href)}' target=_blank rel=noopener>Contact this site</a>"
+            f"<span class=hint>{html.escape(how)}</span>{confirm}</div>")
+
+
+def _check_first(scr, site: dict | None, where: str) -> str:
+    """One needs-information trial: the first rules to check in the chart, then whom to contact."""
+    link = f"https://clinicaltrials.gov/study/{scr.nct_id}"
+    rules = "".join(f"<li>{html.escape(t)}</li>" for t in scr.to_check[:CHECK_FIRST])
+    more = (f"<p class=src>and {len(scr.to_check) - CHECK_FIRST} more, under Needs information below</p>"
+            if len(scr.to_check) > CHECK_FIRST else "")
+    who = f"<p class=who>Then contact: {contact_html(site.get('contacts'), most=2)}</p>" if site else ""
+    return (f"<div class=act><h3><a href='{link}' target=_blank rel=noopener>{html.escape(scr.title or scr.nct_id)}"
+            f"</a></h3><p class=where>{html.escape(scr.nct_id)} &middot; {site_line(site, where)}</p>"
+            f"<ol class=check>{rules}</ol>{more}{who}</div>")
+
+
+def next_step(result, most_info: int = 5) -> str:
+    """The Next step panel: what to do with each trial worth acting on, and the age and sex used."""
+    likely = [s for s in result.screens if s.group == Group.LIKELY_ELIGIBLE]
+    info = [s for s in result.screens if s.group == Group.NEEDS_INFO]
+    used = result.patient_line()
+    parts = [f"<section class=next><div class=gh><h2>Next step</h2>"
+             f"<em>{len(likely)} to contact, {len(info)} to check</em></div>"]
+    if used:
+        parts.append(f"<p class=used><b>Age and sex used by the code rules:</b> {html.escape(used)} "
+                     f"If that is wrong, change Age or Sex above and screen again.</p>")
+    site = lambda s: result.site_details.get(s.nct_id)  # noqa: E731
+    if likely:
+        parts.append("<p class=gb>Likely eligible: contact the nearest site that is still recruiting about a "
+                     "referral, after checking the chart.</p>")
+        parts += [_act(s, site(s), result.sites.get(s.nct_id, "")) for s in likely]
+    else:
+        parts.append("<p class=gb>No trial is likely eligible yet. Start with the trials that need information: "
+                     "check these rules in the chart, then contact the site.</p>")
+    if info:
+        parts.append("<h3 class=sub2>Needs information: check these in the chart first</h3>")
+        parts += [_check_first(s, site(s), result.sites.get(s.nct_id, "")) for s in info[:most_info]]
+        if len(info) > most_info:
+            parts.append(f"<p class=src>{len(info) - most_info} more under Needs information below.</p>")
+    if not likely and not info:
+        parts.append("<p class=src>Every trial screened rules the patient out: see Excluded below.</p>")
+    parts.append("</section>")
+    return "".join(parts)
+
+
+def worksheet_section(result) -> str:
+    """The worksheet, near the top: a download link and the text, folded."""
+    sheet = result.worksheet()
+    href = "data:text/markdown;base64," + base64.b64encode(sheet.encode()).decode()
+    name = re.sub(r"[^A-Za-z0-9]+", "-", result.place.zip_code or result.place.city).strip("-") or "patient"
+    return (f"<section class=sheet><div class=gh><h2>Screening worksheet</h2></div>"
+            f"<p class=gb>The next step and every trial's evidence on one page, to take to the chart. "
+            f"<a class=dl href='{href}' download='worksheet-{name}.md'>Download worksheet</a></p>"
+            f"<details><summary>Show the worksheet</summary><div class=ws>{html.escape(sheet)}</div></details>"
+            f"</section>")
 
 
 def results(result, replayed: bool = False) -> str:
@@ -388,6 +656,11 @@ def results(result, replayed: bool = False) -> str:
     if result.search_capped and result.search_total:
         notes.append(f"The search read the first <b>{result.searched}</b> of the {result.search_total} trials "
                      f"ClinicalTrials.gov matched.")
+    if result.no_open_site:
+        n = len(result.no_open_site)
+        ids = ", ".join(html.escape(x) for x in result.no_open_site[:20]) + (" ..." if n > 20 else "")
+        notes.append(f"<b>{n}</b> {'trial was' if n == 1 else 'trials were'} dropped: no site within "
+                     f"{result.radius_miles:.0f} miles is recruiting ({ids}).")
     if result.ruled_out_by_code:
         notes.append(f"<b>{result.ruled_out_by_code}</b> of the {result.searched} trials found were ruled out "
                      f"by the patient's age or sex, or the trial's status, before ranking.")
@@ -415,22 +688,14 @@ def results(result, replayed: bool = False) -> str:
         chosen = [s for s in result.screens if s.group == group]
         css_class = {"likely_eligible": "eligible", "needs_info": "info",
                      "excluded": "excluded"}[group.value]
-        inner = ("".join(card(s, result.sites.get(s.nct_id, ""), css_class) for s in chosen)
+        inner = ("".join(card(s, result.sites.get(s.nct_id, ""), css_class, site=result.site_details.get(s.nct_id))
+                          for s in chosen)
                  if chosen else "<p class=empty>Nothing in this group.</p>")
         sections.append(f"<section><div class=gh><h2>{GROUP_TITLE[group]}</h2>"
                         f"<em>{len(chosen)}</em></div>"
                         f"<p class=gb>{GROUP_BLURB[group]}</p>{inner}</section>")
 
-    sheet = result.worksheet()
-    href = "data:text/markdown;base64," + base64.b64encode(sheet.encode()).decode()
-    name = re.sub(r"[^A-Za-z0-9]+", "-", result.place.zip_code or result.place.city).strip("-") or "patient"
-    worksheet = (f"<section><div class=gh><h2>Screening worksheet</h2></div>"
-                 f"<p class=gb>One page to take to the chart.</p>"
-                 f"<div class=ws>{html.escape(sheet)}</div>"
-                 f"<a class=dl href='{href}' download='worksheet-{name}.md'>"
-                 f"Download worksheet</a></section>")
-
-    return bar + banner + "".join(sections) + worksheet
+    return bar + next_step(result) + worksheet_section(result) + banner + "".join(sections)
 
 
 def reading_hint(ex: reading.Extracted, replayed: bool = False) -> str:
@@ -525,7 +790,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.replays:
             return [(r.example_id or str(i), r.title or f"Recorded patient {i + 1}", r.note)
                     for i, r in enumerate(self.server.replays)]
-        return [(e.id, e.title, e.note) for e in EXAMPLES]
+        return [(e.id, e.title, e.note) for e in EXAMPLES + OUTSIDE]
 
     def _form(self, values: dict, hint: str = "") -> str:
         return form(values, hint, self._choices())
@@ -570,10 +835,11 @@ class Handler(BaseHTTPRequestHandler):
             self._replay_home(chosen)
             return
         values, hint = {"trace": calllog.new_id()}, ""
-        example = by_id(EXAMPLES, chosen) or (EXAMPLES[0] if chosen == "1" and EXAMPLES else None)
+        example = by_id(EXAMPLES + OUTSIDE, chosen) or (EXAMPLES[0] if chosen == "1" and EXAMPLES else None)
         if example is not None:  # the picker without JavaScript, or a link to one example
             ex, hint = self._read_note(example.note, values["trace"])
-            values.update(note=example.note, condition=ex.condition, location=ex.location(), example=example.id)
+            values.update(note=example.note, condition=ex.condition, location=ex.location() or example.place,
+                          example=example.id)
         self._page(self._form(values, hint))
 
     def do_POST(self) -> None:
@@ -582,7 +848,8 @@ class Handler(BaseHTTPRequestHandler):
         note = values.get("note", "")
         if path == "/api/extract":
             ex, hint = self._read_note(note, values["trace"]) if note.strip() else (reading.Extracted(), "")
-            body = {"condition": ex.condition, "location": ex.location(), "source": ex.source, "hint": hint}
+            body = {"condition": ex.condition, "location": ex.location(), "source": ex.source, "hint": hint,
+                    **patient_fields(note)}
             self._send(json.dumps(body).encode(), kind="application/json")
             return
         if path == "/extract":
@@ -627,7 +894,8 @@ class Handler(BaseHTTPRequestHandler):
             v = job.values
             result = screen(v.get("note", ""), v.get("condition", ""), v.get("location", ""),
                             radius_miles=radius, top_k=top_k, judge=judge, ranker=server.ranker,
-                            call_log=server.call_log, trace_id=job.trace, progress=job.update)
+                            call_log=server.call_log, trace_id=job.trace, progress=job.update,
+                            **entered_values(v))
             print(f"screen {result.trace_id}: {result.stats_line()}", flush=True)
             return result
 
@@ -757,6 +1025,8 @@ def main(argv: list[str] | None = None) -> None:
                         "results/<date>/demo-panel/ and record each screen for --replay")
     p.add_argument("--record-demo", action="store_true", help=argparse.SUPPRESS)  # the old name of --panel
     p.add_argument("--only", metavar="IDS", help="--panel: only these example patients (ids, comma-separated)")
+    p.add_argument("--outside", action="store_true",
+                   help="--panel: screen the five notes written outside the team too (app/outside_notes.json)")
     p.add_argument("--top-k", type=int, default=DEFAULT_TOP_K,
                    help=f"--panel: trials to judge per patient (default {DEFAULT_TOP_K}, as on the page)")
     p.add_argument("--max-usd", type=float, help="--panel: no real model call once the run has spent this")
@@ -773,17 +1043,20 @@ def main(argv: list[str] | None = None) -> None:
     if a.panel or a.record_demo:
         from . import panel
 
-        chosen = EXAMPLES
+        every = EXAMPLES + OUTSIDE if a.outside else EXAMPLES
+        chosen = every
         if a.only:
             wanted = [x.strip() for x in a.only.split(",") if x.strip()]
-            unknown = [x for x in wanted if by_id(EXAMPLES, x) is None]
+            unknown = [x for x in wanted if by_id(EXAMPLES + OUTSIDE, x) is None]
             if unknown:
-                sys.exit(f"No example patient {', '.join(unknown)}; the ids are: {', '.join(e.id for e in EXAMPLES)}")
-            chosen = [by_id(EXAMPLES, x) for x in wanted]
+                sys.exit(f"No example patient {', '.join(unknown)}; the ids are: "
+                         f"{', '.join(e.id for e in EXAMPLES + OUTSIDE)}")
+            chosen = [by_id(EXAMPLES + OUTSIDE, x) for x in wanted]
         if not 1 <= a.top_k <= MAX_TOP_K:
             sys.exit(f"--top-k must be between 1 and {MAX_TOP_K}")
+        command = "python -m app " + " ".join(argv if argv is not None else sys.argv[1:])
         panel.main(chosen, a.judge, a.top_k, Path(a.out) if a.out else panel.default_out(), a.max_usd,
-                   record=not a.no_record, no_cache=a.no_cache, merge=len(chosen) < len(EXAMPLES))
+                   record=not a.no_record, no_cache=a.no_cache, merge=len(chosen) < len(every), command=command)
         return
     if a.replay is not None:
         try:

@@ -108,7 +108,7 @@ def field(page: str, name: str) -> str:
 
 def tiles(page: str) -> dict[str, str]:
     """The numbers in the results bar, by their label."""
-    bar = re.search(r"<div class=bar>(.*?)</div><div class=warn>", page, re.S).group(1)
+    bar = re.search(r"<div class=bar>(.*?)</div></div>", page, re.S).group(1)  # the Next step panel follows it
     return {label.strip(): value for value, label in re.findall(r"<b>([^<]+)</b><span>([^<]+)", bar)}
 
 
