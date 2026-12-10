@@ -1,0 +1,123 @@
+patient_id,nct_id,rule_id,kind,context,rule,label,quote,comment,old_label
+trec-202155,NCT04422431,inc-2,inclusion,,"Continuous treatment for WD with penicillamine, trientine or zinc for at least 1 year prior to screening.",unknown,,,unknown
+trec-202155,NCT04422431,inc-3,inclusion,,Body mass index < 30 kilograms/meter squared.,unknown,,,unknown
+trec-202155,NCT04422431,inc-4,inclusion,,Able to cooperate with a percutaneous liver biopsy.,not_applicable,,,unknown
+trec-202155,NCT04422431,exc-1,exclusion,,Decompensated cirrhosis or Model for End Stage Liver Disease score > 13.,unknown,,,unknown
+trec-202155,NCT04422431,exc-2,exclusion,,Modified Nazer score > 7.,unknown,,,unknown
+trec-202155,NCT04422431,exc-3,exclusion,,Clinically significant gastrointestinal bleed within past 3 months.,unknown,,,unknown
+trec-202155,NCT04422431,exc-4,exclusion,,Alanine aminotransferase > 2 × upper limit of normal.,unknown,,,unknown
+trec-202155,NCT04422431,exc-5,exclusion,,"History of bleeding abnormality or known coagulopathy, including platelet count < 100,000, and international normalized ratio for prothrombin time ≥ 1.5.",unknown,,,unknown
+trec-202155,NCT04422431,exc-7,exclusion,,Marked neurological disease requiring either nasogastric feeding tube or intensive inpatient medical care.,unknown,,,unknown
+trec-202155,NCT04422431,exc-8,exclusion,,Hemoglobin less than lower limit of the reference range for age and sex.,unknown,,,unknown
+trec-202155,NCT04422431,exc-9,exclusion,,"Participants in renal failure, defined as in end-stage renal disease on dialysis (chronic kidney disease 5) or creatinine clearance < 30 milliliters/minute.",unknown,,,unknown
+trec-202155,NCT04422431,exc-10,exclusion,,"Lymphoma, leukemia, or any malignancy within the past 5 years.",unknown,,,unknown
+trec-202155,NCT04422431,exc-11,exclusion,,Current or chronic history of liver disease not associated with WD.,unknown,,,unknown
+trec-20216,NCT02589847,inc-2,inclusion,,Medical record documentation of recurrent CDI including a positive C. difficile test within 60 days prior to enrollment and either: a) at least two recurrences after a primary episode and has completed at least two rounds of standard-of-care oral antibiotic therapy or b) has had at least two episodes of severe CDI resulting in hospitalization.,met,"She has a history of 2 prior C diff infections, the most recent just 1 month ago. Recent antibx use in the last month on prior admission. Was also txd for Cdiff at that time for 14 d. course with po vanco. Pt was initially admitted to the ICU and was septic on pressors (levophed) until the morning of [**8-26**] with leukocytosis but no fever. C diff assay positive on admission, and pt had leukocytosis consistent with C diff. Patient was placed on Vanco po, Flagyl IV and Flagyl po initially, and when patient improved she was transitioned to Vanco oral and Flagyl oral on [**8-29**]. Patient was treated with Vanco for an extended course of 6 weeks given her recurrent C diff.",,unknown
+trec-20216,NCT02589847,inc-3,inclusion,,Documented history that the subject's recurrent CDI is controlled while on antibiotics even if the subject is not currently on antibiotics.,met,"Patient was placed on Vanco po, Flagyl IV and Flagyl po initially, and when patient improved she was transitioned to Vanco oral and Flagyl oral on [**8-29**].",,unknown
+trec-20216,NCT02589847,inc-4,inclusion,,A positive stool test for the presence of C. difficile within 60 days prior to enrollment,met,C diff assay positive on admission,,unknown
+trec-20216,NCT02589847,exc-1,exclusion,,A known history of continued CDI diarrhea despite being on a course of antibiotics prescribed for CDI treatment.,unknown,,,unknown
+trec-20216,NCT02589847,exc-2,exclusion,,Requires continuous antibiotic therapy for a condition other than CDI.,unknown,,,unknown
+trec-20216,NCT02589847,exc-3,exclusion,,Previous successful (resolution of CDI diarrhea) fecal transplant for recurrent CDI < 6 months prior to study enrollment.,unknown,,,unknown
+trec-20216,NCT02589847,exc-4,exclusion,,Previous unsuccessful (recurrent CDI diarrhea was unresolved) fecal transplant.,unknown,,,unknown
+trec-20216,NCT02589847,exc-5,exclusion,,Previous treatment with RBX2660.,unknown,,,unknown
+trec-20216,NCT02589847,exc-6,exclusion,,"Diagnosis of inflammatory bowel disease (IBD), e.g., ulcerative colitis, Crohn's disease, or microscopic colitis.",unknown,,,unknown
+trec-20216,NCT02589847,exc-7,exclusion,,Diagnosis of irritable bowel syndrome (IBS) as determined by Rome III criteria.,unknown,,,unknown
+trec-20216,NCT02589847,exc-8,exclusion,,History of chronic diarrhea.,unknown,,,unknown
+trec-20216,NCT02589847,exc-9,exclusion,,History of celiac disease.,unknown,,,unknown
+trec-20216,NCT02589847,exc-10,exclusion,,Disease symptoms caused by a confirmed intestinal pathogen other than C. difficile.,not_met,"C diff assay positive on admission, and pt had leukocytosis consistent with C diff.",,unknown
+trec-20216,NCT02589847,exc-11,exclusion,,Colostomy.,unknown,,,unknown
+trec-20216,NCT02589847,exc-12,exclusion,,Planned surgery requiring perioperative antibiotics within 3 months of study enrollment.,unknown,,,unknown
+trec-20216,NCT02589847,exc-13,exclusion,,Life expectancy of < 12 months.,unknown,,,unknown
+trec-20216,NCT02589847,exc-14,exclusion,,Compromised immune system,met,h/o ESRD,,unknown
+trec-202160,NCT02006303,inc-2,inclusion,,Subjects referred to urology for BPH leading to permanent indwelling bladder catheters and are considered poor surgical candidates,not_met,He is a candidate for urethral catheterization and TURP.,,unknown
+trec-202160,NCT02006303,inc-4,inclusion,,Ability to comply with the requirements of the study procedures,not_applicable,,,unknown
+trec-202160,NCT02006303,exc-1,exclusion,,Previous surgical treatment for BPH,unknown,,,unknown
+trec-202160,NCT02006303,exc-2,exclusion,,Presence of bladder stones,unknown,,,unknown
+trec-202160,NCT02006303,exc-3,exclusion,,History of prostate cancer,unknown,,,unknown
+trec-202160,NCT02006303,exc-5,exclusion,,History of urethral stenosis or its management,unknown,,,unknown
+trec-202160,NCT02006303,exc-6,exclusion,,Known of suspected neurogenic bladder,unknown,,,unknown
+trec-202160,NCT02006303,exc-7,exclusion,,History of recent hematochezia in the last 3 months,unknown,,,unknown
+trec-202160,NCT02006303,exc-8,exclusion,,Contraindication to intravascular iodinated contrast such as allergies or significant elevated creatinine/renal failure,unknown,,,unknown
+trec-202160,NCT02006303,exc-9,exclusion,,Uncorrected coagulopathy,not_met,PT: 12 second PTT: 34 second INR: 0.9,,unknown
+trec-202160,NCT02006303,exc-10,exclusion,,"Subjects who participated in an active stage of any drug, intervention or treatment trial within 30 days of enrollment.",unknown,,,unknown
+trec-202160,NCT02006303,exc-11,exclusion,,"Subjects with preexisting conditions, which, in the opinion of the investigator, interfere with the conduct of the study.",not_applicable,,,unknown
+trec-202160,NCT02006303,exc-12,exclusion,,Subjects who are uncooperative or cannot follow instructions.,not_applicable,,,unknown
+trec-202160,NCT02006303,exc-13,exclusion,,Mental state that may preclude completion of the study procedure or obtention of informed consent,not_applicable,,,unknown
+trec-202164,NCT02693847,inc-1,inclusion,,HIV Infection,not_met,His past medical history is non-significant.,,unknown
+trec-202164,NCT02693847,inc-2,inclusion,,HCV chronic active infection (positive serum RNA HCV at inclusion),unknown,,,unknown
+trec-202164,NCT02693847,inc-3,inclusion,,New diagnosis of cirrhosis on the basis of a liver stiffness equal or greater than 14 kiloPascals.,unknown,,,unknown
+trec-202164,NCT02693847,inc-4,inclusion,,No previous or concomitant decompensation of liver disease,met,"There is no evidence of alcoholic liver disease, bleeding from esophageal varices, hemochromatosis, autoimmune hepatitis, or metabolic liver disease. He is an alert male with no acute distress. His BP: 130/75, HR: 90/min and BMI: 27. His abdomen is soft with no ascites or tenderness. The lower extremities are normal with no edema.",,unknown
+trec-202165,NCT03741972,inc-3,inclusion,,Estimated GF> 45 ml / min,unknown,,,unknown
+trec-202165,NCT03741972,inc-4,inclusion,,BMI: ≥25 Kg / m2,unknown,,,unknown
+trec-202165,NCT03741972,inc-5,inclusion,,Stable pharmacological treatment of Heart Failure in the last 3 months,not_met,He is diagnosed with cardiomyopathy that will be treated with ACE inhibitors and Beta blockers. His takes 70/30 Insulin and vitamin D supplements.,,unknown
+trec-202165,NCT03741972,exc-3,exclusion,,GEF <45 ml / min,unknown,,,unknown
+trec-202165,NCT03741972,exc-4,exclusion,,Recurrent urinary tract infections,not_met,His past medical history is not significant for any other medical issues.,,unknown
+trec-202166,NCT04249271,inc-1,inclusion,,"previous infertility with known thyroidal function (TSH, anti-TPO)",unknown,,,unknown
+trec-202166,NCT04249271,exc-1,exclusion,,"other endocrine pathology, such as Addison, diabetes mellitus",unknown,,,unknown
+trec-202166,NCT04249271,exc-3,exclusion,,contraindication against pregnancy,unknown,,,unknown
+trec-202166,NCT04249271,exc-4,exclusion,,after repeated miscarriage (3 or more),unknown,,,unknown
+trec-202172,NCT03059888,inc-4,inclusion,,History of inadequate response to conventional MG treatment,met,She is on acetylcholinesterase inhibitor treatment combined with immunosuppressants. But she still has some symptoms.,,unknown
+trec-202172,NCT03059888,inc-5,inclusion,,"Clinical laboratory findings within the normal range or, if outside the normal range, deemed not clinically significant by the Investigator",met,Her physical exam and lab studies are not remarkable for any other abnormalities.,,unknown
+trec-202172,NCT03059888,inc-6,inclusion,,"Female patients of childbearing potential who are not be breastfeeding, have a negative pregnancy test, have no intention to become pregnant during the course of the study, and are using contraceptive drugs or devices to prevent pregnancy during their participation in the study",unknown,,,unknown
+trec-202172,NCT03059888,exc-1,exclusion,,Subject's MG is responding adequately to conventional immunosuppressive treatment,not_met,But she still has some symptoms,,unknown
+trec-202172,NCT03059888,exc-2,exclusion,,Subject has had no previous trial of other immunosuppressive agents,unknown,,,unknown
+trec-202172,NCT03059888,exc-3,exclusion,,Subject has a history of Chronic Obstructive Pulmonary Disease (COPD),unknown,,,unknown
+trec-202172,NCT03059888,exc-4,exclusion,,"Subject is impaired, incapacitated or incapable of completing study-related assessments",not_applicable,,,unknown
+trec-202172,NCT03059888,exc-5,exclusion,,"Subject has the presence at screening of any severe, progressive or uncontrolled renal, hepatic, hematologic, gastrointestinal, pulmonary, cardiac, neurologic or cerebral disease, whether or not related to MG that, in the opinion of the Investigator, might place the subject at unacceptable risk for participation in the study.",unknown,,,unknown
+trec-202172,NCT03059888,exc-6,exclusion,,"Female subject has a history of breast cancer screening that is suspicious for malignancy and in whom the possibility of malignancy cannot be reasonably excluded by additional clinical, laboratory or other diagnostic evaluations",unknown,,,unknown
+trec-202172,NCT03059888,exc-7,exclusion,,"Subject has a history of cancer in the last 5 years, other than non-melanoma skin cell cancers cured by local resection or carcinoma in situ",unknown,,,unknown
+trec-202172,NCT03059888,exc-8,exclusion,,Subject currently abuses drugs or alcohol,unknown,,,unknown
+trec-202172,NCT03059888,exc-9,exclusion,,"Subject has evidence of active or latent bacterial or viral infections, including positive infectious disease laboratory test result (Hepatitis B, Hepatitis C or HIV)",unknown,,,unknown
+trec-202172,NCT03059888,exc-10,exclusion,,Subject has history of herpes zoster or cytomegalovirus (CMV) infection that resolved less than 2 months prior to screening visit,unknown,,,unknown
+trec-202172,NCT03059888,exc-11,exclusion,,Subject has received any live vaccine within 3 months of screening,unknown,,,unknown
+trec-202172,NCT03059888,exc-12,exclusion,,"Subject has a history of serious bacterial infection within in the last 3 months, unless treated and resolved with antibiotics; or, any chronic bacterial infection",unknown,,,unknown
+trec-202172,NCT03059888,exc-13,exclusion,,Subject is at risk for tuberculosis,unknown,,,unknown
+trec-202172,NCT03059888,exc-14,exclusion,,"Subject has any of the following laboratory values: Hemoglobin < 8.5 g/dL; White Blood Cells (WBC) < 3000 mm3; Platelets < 100,000 mm3; Serum creatinine > 2x upper limit of normal (ULN); Serum Alanine Aminotransferase (ALT) or Aspartate Aminotransferase (AST) > 2x ULN",unknown,,,unknown
+trec-202172,NCT03059888,exc-16,exclusion,,Subject has undergone a change in immunosuppressive medications within the last three months prior to enrollment.,unknown,,,unknown
+trec-202172,NCT03059888,exc-17,exclusion,,"Subject has neurological impairment due to a condition other than MG, including history of transient ischemic attack within the past year",unknown,,,unknown
+trec-202172,NCT03059888,exc-18,exclusion,,"Subject has taken any investigational study drug within 28 days or five half-lives of the prior agent, whichever is greater, prior to dosing",unknown,,,unknown
+trec-202172,NCT03059888,exc-19,exclusion,,Subject has had previous exposure to Orencia (abatacept),unknown,,,unknown
+trec-202172,NCT03059888,exc-20,exclusion,,Subject is a prisoner or is involuntarily incarcerated,unknown,,,unknown
+trec-202172,NCT03059888,exc-21,exclusion,,Subject is compulsorily detained for treatment of either psychiatric or physical illness,unknown,,,unknown
+trec-202172,NCT03059888,exc-22,exclusion,,Subject is judged to be actively suicidal or a suicide risk by the Investigator,unknown,,,unknown
+trec-202173,NCT01169740,inc-1,inclusion,,Newborn infant admitted to normal newborn nursery,not_met,The patient is a 3-day-old female infant with jaundice that started one day ago. She was born at 34w of gestation and kept in an incubator due to her gestational age.,,unknown
+trec-202175,NCT03703570,inc-1,inclusion,,Subject fulfills the UK Parkinson's Disease Society brain bank clinical diagnostic criteria.,unknown,,,unknown
+trec-202175,NCT03703570,inc-3,inclusion,,MDS-UPDRS partIII score of >= 15. (Evaluation at ON state),unknown,,,unknown
+trec-202175,NCT03703570,inc-4,inclusion,,Subject who are responsive to levodopa/DCI (carbidopa or benserazide) combination therapy and who have been on the therapy for 6 months or longer without interruption at enrollment.,not_met,He is offered Levodopa and Trihexyphenidyl.,,unknown
+trec-202175,NCT03703570,inc-5,inclusion,,Subject who have not started any new antiparkinsonian drugs and have been on a stable regimen of antiparkinsonian drugs in the 3 months before enrollment.,not_met,He is offered Levodopa and Trihexyphenidyl.,,unknown
+trec-202175,NCT03703570,exc-1,exclusion,,Use of any CYP3A4/5-related drugs within 2 weeks prior to enrollment.,unknown,,,unknown
+trec-202175,NCT03703570,exc-2,exclusion,,"Use of any of the following drugs within 3 months (or 6 month in case of depot preparations) prior to enrollment; Antipsychotics, tiapride, metoclopramide, amoxapine, reserpine, tetrabenazine, methyldopa, papaverine, Levodopa/carbidopa intestinal gel and apomorphine hydrochloride injection",unknown,,,unknown
+trec-202175,NCT03703570,exc-3,exclusion,,Treatment by transcranial magnetic stimulation (TMS) within 6 months prior to enrollment.,unknown,,,unknown
+trec-202175,NCT03703570,exc-4,exclusion,,"Neurosurgical operation for Parkinson's disease. (stereotactic surgery, deep brain stimulation or gamma knife)",not_met,"His disease is ranked as mild, Hoehn-Yahr Stage I.",,unknown
+trec-202175,NCT03703570,exc-5,exclusion,,Subject who have received administration of adenosine A2A receptor antagonist.,unknown,,,unknown
+trec-202175,NCT03703570,exc-6,exclusion,,"Either of the following criteria consecutively at screening and enrollment; Resting Pulse > 100 bpm Resting systolic blood pressure > 140 mmHg, or diastolic blood pressure > 90 mmHg",unknown,,,unknown
+trec-202175,NCT03703570,exc-7,exclusion,,Significant dementia or a Mini-Mental State Examination (MMSE) score of =< 23.,unknown,,,unknown
+trec-202175,NCT03703570,exc-8,exclusion,,Subject has a history or evidence of suicidal ideation (severity of 4 or 5) or any suicidal behavior based on an assessment with the Columbia-Suicide Severity Rating Scale (C-SSRS) at baseline.,unknown,,,unknown
+trec-202175,NCT03703570,exc-9,exclusion,,Anyone otherwise considered unsuitable for the study by the investigator or subinvestigator including those who are unable to communicate or to cooperate with the investigator or subinvestigator.,not_applicable,,,unknown
+trec-20218,NCT03534323,inc-4,inclusion,,ECOG performance status ≤2 (Karnofsky ≥60%),met,though continued to have an excellent performance status,,unknown
+trec-20218,NCT03534323,inc-5,inclusion,,Absolute neutrophil count ≥500 cells/mm3 (0.5 x 109/L). Growth factor is allowed in order to achieve this,unknown,,,unknown
+trec-20218,NCT03534323,inc-6,inclusion,,"Platelet count ≥25,000 cells/mm3 (25 x 109/L) independent of transfusion within 7 days of screening",unknown,,,unknown
+trec-20218,NCT03534323,inc-7,inclusion,Adequate hepatic function defined as:,"Serum aspartate transaminase (AST) and alanine transaminase (ALT) ≤ 3.0 x upper limit of normal (ULN), bilirubin ≤1.5 x ULN (unless bilirubin rise is due to Gilbert's syndrome or of non-hepatic origin",unknown,,,unknown
+trec-20218,NCT03534323,inc-8,inclusion,Adequate renal function as defined as:,Serum creatinine ≤1.5 times the upper limit of normal or creatinine clearance ≥ 50 mL/min using a 24-hour urine collection,unknown,,,unknown
+trec-20218,NCT03534323,exc-1,exclusion,,Previous treatment with venetoclax or duvelisib,not_met,He then completed four cycles of FCR therapy,,unknown
+trec-20218,NCT03534323,exc-2,exclusion,"Patients receiving cancer therapy (i.e., chemotherapy, radiation therapy, immunotherapy, biologic therapy, surgery within 2 weeks of Cycle 1/Day 1 with the following exceptions:","For patients on targeted therapies, a washout of least five half lives is required",unknown,,,unknown
+trec-20218,NCT03534323,exc-3,exclusion,,Patients who experience clinical deterioration may start therapy after a shorter washout period with prior approval by the PI,not_applicable,,,unknown
+trec-20218,NCT03534323,exc-4,exclusion,,Corticosteroid therapy (prednisone or equivalent <20 mg daily) is allowed,not_applicable,,,unknown
+trec-20218,NCT03534323,exc-5,exclusion,,Confirmed central nervous system involvement,unknown,,,unknown
+trec-20218,NCT03534323,exc-6,exclusion,,Allogeneic hematologic stem cell transplant within 6 months of starting study treatment or active graft vs. host disease (GVHD) requiring treatment or prophylaxis,not_met,"He then received four cycles of PCR, but did not have much in the way of response and his treatment regimen was switched to R-CVP of which he received two cycles. He did again not have a significant response, though continued to have an excellent performance status, and he was ultimately switched to Campath therapy.",,unknown
+trec-20218,NCT03534323,exc-7,exclusion,,History of active malignancy requiring therapy with the exception of hormonal therapy,unknown,,,unknown
+trec-20218,NCT03534323,exc-8,exclusion,,"Any active systemic infection requiring IV antibiotics or uncontrolled, active infections",unknown,,,unknown
+trec-20218,NCT03534323,exc-9,exclusion,,"Known history of human immunodeficiency virus (HIV), hepatitis C virus (HCV), or hepatitis B virus (HBV)",unknown,,,unknown
+trec-20218,NCT03534323,exc-10,exclusion,,Major surgery within 4 weeks of first dose of study drug,unknown,,,unknown
+trec-20218,NCT03534323,exc-11,exclusion,,"Currently active gastrointestinal disease, including colitis, inflammatory bowel disease and diarrhea requiring therapy",unknown,,,unknown
+trec-20218,NCT03534323,exc-12,exclusion,,"Currently active, clinically significant cardiovascular disease, such as uncontrolled arrhythmia or Class 3 or 4 congestive heart failure as defined by the New York Heart Association Functional Classification; or a history of myocardial infarction, unstable angina, or acute coronary syndrome within 6 months prior to randomization",unknown,,,unknown
+trec-20218,NCT03534323,exc-13,exclusion,,"Any life-threatening illness, medical condition, or organ system dysfunction that, in the investigator's opinion, could compromise the subject's safety or put the study outcomes at undue risk",unknown,,,unknown
+trec-20218,NCT03534323,exc-14,exclusion,,Use of Coumadin for anticoagulation (other anticoagulants permitted),unknown,,,unknown
+trec-20218,NCT03534323,exc-16,exclusion,,Concurrent administration of medications or foods that are strong inhibitors or inducers of CYP3A (see Appendix D) . The concomitant use of drugs or foods that are strong or moderate inhibitors or inducers of CYP3A are not allowed beginning 1 week prior to the first dose of duvelisib.,unknown,,,unknown
+trec-20218,NCT03534323,exc-17,exclusion,,Patients with ongoing use of prophylactic antibiotics are eligible as long as there is no evidence of active infection and the antibiotic is not included on the list of prohibited medications,not_applicable,,,unknown
+trec-20218,NCT03534323,exc-18,exclusion,,"Unable to swallow capsules or malabsorption syndrome, disease significantly affecting gastrointestinal function, or resection of the stomach or small bowel, symptomatic inflammatory bowel disease or ulcerative colitis, or partial or complete bowel obstruction resulting in malabsorption or chronic diarrhea",unknown,,,unknown
+trec-20218,NCT03534323,exc-19,exclusion,,Active abuse of alcohol,unknown,,,unknown
+trec-20218,NCT03534323,exc-20,exclusion,,History of chronic liver disease or veno-occlusive disease/sinusoidal obstruction syndrome,unknown,,,unknown
+trec-20218,NCT03534323,exc-21,exclusion,,History or concurrent condition of interstitial lung disease of any severity and/or severely impaired lung function,unknown,,,unknown
+trec-20218,NCT03534323,exc-22,exclusion,,Known hypersensitivity to duvelisib and/or its excipients,unknown,,,unknown
+trec-20218,NCT03534323,exc-23,exclusion,,History of tuberculosis treatment within the 2 years prior to initiation of therapy,unknown,,,unknown
