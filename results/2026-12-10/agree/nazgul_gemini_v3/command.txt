@@ -1,0 +1,2 @@
+python -m trialsieve agree --labels labels/nazgul_10_pairs.csv --judge gemini --out results/2026-12-10/agree/nazgul_gemini_v3
+# commit 4a7903f, 2026-12-10 12:46 PM ET

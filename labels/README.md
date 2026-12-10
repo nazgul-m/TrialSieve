@@ -78,3 +78,4 @@ answers is in `results/2026-12-09/unknown_labels/README.md`. It is an estimate, 
 | `jules_10_pairs_ai.csv` | Labels made by an AI model (Claude) on Nov 29, marked in every row. Not hand labels. |
 | `*.notes.md` | The patient notes and trial titles for each sheet, with short instructions. |
 | `*_relabel.csv` | Relabel mode's output, once someone runs it. |
+| `nazgul_10_pairs_relabel.csv` | Nazgul's relabel of her 122 unknowns (Dec 10, PR #8): 31 now answered from the note. Scored in `results/2026-12-10/agree` (agreement 81.2% before, 77.2% after). |
