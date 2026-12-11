@@ -1,0 +1,2 @@
+python -m trialsieve agree --labels labels/apoorva_10_pairs.csv labels/apoorva_10_pairs_relabel.csv --judge gemini --out results/2026-12-11/agree/apoorva_relabel_gemini_v3
+# commit f2c15de, 2026-12-11 12:09 PM ET

@@ -26,5 +26,5 @@ what a person answers from the note. That is the safe direction for a screen (un
 trial), but it means more chart checks for the coordinator. Every disagreement is in
 `nazgul_relabel_gemini_v3/disagreements.csv`, with both quotes and the judge's reason.
 
-Apoorva's relabel (labels/apoorva_10_pairs_relabel.csv) has not landed yet; her first sheet's score is in
-results/2026-12-08/agree.
+Apoorva's relabel (labels/apoorva_10_pairs_relabel.csv) landed later on Dec 10 (PR #9); it is scored in
+results/2026-12-11/agree.
