@@ -11,6 +11,15 @@ AI Engineering and Applications (IEOR E4577, section 005), Columbia, fall 2026. 
 ProfitScalers: Jules Lemée, Apoorva Ambulgekar, Nazgul Maksutkhan. A draft tool for research
 staff: use only public or made-up notes, never real patient data.
 
+## Demo Day deliverables
+
+The three PDFs the course asks for are in `deliverables/`, and the demo video is on Google Drive:
+
+- [Product brief](deliverables/TrialSieve%20-%20Product%20brief.pdf) (4 pages)
+- [Demo Day deck](deliverables/TrialSieve%20-%20Demo%20Day%20deck.pdf)
+- [Technical appendix](deliverables/TrialSieve%20-%20Technical%20appendix.pdf)
+- [Demo video](https://drive.google.com/file/d/1xG83uF-LMq1ZV89CbstKzYKrFw_WNCfX/view?usp=drivesdk) (4 minutes, captioned, recorded from `python -m app --replay`; open it while signed in to a Columbia account)
+
 ## How it works
 
 ```
