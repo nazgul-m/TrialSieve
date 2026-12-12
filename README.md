@@ -181,6 +181,8 @@ Details and the commands that made each number are in the folder named.
 | Dec 8 | Held-out TREC 2022 test, 50 patients, run once on the frozen pipeline (Batch Mode) | Eligible trials we exclude 6.4% (3.1% to 10.0%), under the 10% target. Excluded shown as likely eligible 10.3% (5.9% to 14.9%), above the 5% target. Ranker 2.72 times keyword search. 49 of 50 patients see an eligible trial as likely eligible or needs information. 4.9 cents per patient at list price | `results/2026-12-08/evals` |
 | Dec 9 | Those 47 held-out errors read one by one, grouped by cause (one AI reader; reading only) | 18 look like expert-label slips, 16 are the judge misreading a rule (9 skipped a qualifier such as "without cholesteatoma"), 6 rest on a requirement found only in the trial's summary or design, 4 on a diagnosis the note gives as findings, 3 on rules split wrongly | `results/2026-12-08/evals/error_causes` |
 | Dec 9 | The app after the TA's feedback: 13 patients in a row (8 made up, 5 written outside the team), every call new | 5 to 15 seconds each, 312 model calls, none failed, $0.99. 117 of 1,245 trials found had no recruiting site near the patient and were dropped. 12 screens sent at once: all finished, 294 calls, none failed, the slowest in 88 s | `results/2026-12-09/demo-panel`, `results/2026-12-09/load-test` |
+| Dec 10 | Judge against Nazgul's labels before and after relabeling (10 pairs, 161 rules) | Agreement on model-judged rules: 81.2% to 77.2%. Unknown agreement: 80.3% to 87.9%. The judge often stays unknown where the revised labels give an answer | `results/2026-12-10/agree` |
+| Dec 11 | Judge against Apoorva's labels before and after relabeling (10 pairs, 150 rules) | Agreement: 66.0% to 73.0%. Unknown agreement: 64.8% to 77.8%. Combined agreement across both sheets: 73.8% to 75.2% (218 of 290 model-judged rules), below the 90% target. Judge answers unchanged | `results/2026-12-11/agree` |
 
 On Dec 2 the Nov 26 and Nov 28 numbers reproduced exactly from a fresh clone (the Nov 28 ones
 from the cached model answers, at no cost).
@@ -216,16 +218,49 @@ new patients we exclude 6.4% of eligible trials but show 10.3% of excluded ones 
   up its job instead of paying twice. A log of every model call with its cost and time, and
   a cost report. Pinned packages; 294 offline tests pass with the ranker installed (Dec 9),
   run by GitHub on every push.
-- Not yet: hand labels for Jules's 10 review pairs. Apoorva's sheet (150 rules) is labeled and
-  scored (`results/2026-12-08/agree`: the judge agrees on 66.0% of the 141 rules it judges;
-  target 90%), and Nazgul's (161 rules) is filled. On Dec 8 the TA noted that most of the rules
-  they marked unknown have an answer in the note: `labels/README.md` now defines unknown narrowly,
-  and `python -m trialsieve label --sheet labels/<name>_10_pairs.csv --relabel` shows only those
-  rules again. The relabeling itself is for the labelers. The fixes from the panel run landed on Dec 3,
-  the whole-pipeline eval on all 75 dev patients ran in Batch Mode on Dec 4, and the held-out
-  2022 test ran once on Dec 8.
+- On Dec 8 the TA noted that some rules marked unknown could be answered from
+  the note. `labels/README.md` defines unknown narrowly, and
+  `python -m trialsieve label --sheet labels/<name>_10_pairs.csv --relabel`
+  shows only those rules for review.
+- Hand labels: Nazgul and Apoorva reviewed all 230 rules they had first marked unknown
+  (122 and 108, respectively). Both relabels are merged and scored. Agreement on
+  model-judged rules went from 81.2% to 77.2% on Nazgul's sheet and from 66.0% to
+  73.0% on Apoorva's. Together: 218 of 290 rules (75.2%), against 214 (73.8%)
+  before the relabel, below the 90% target. The judge's answers stayed the same;
+  only the reference labels changed. The judge often stays unknown where a
+  reader finds an answer, leaving more chart checks for the coordinator.
+  Details and disagreements are in `results/2026-12-10/agree` and
+  `results/2026-12-11/agree`. Hand labels for Jules's 10 review pairs remain pending.
 - `labels/jules_10_pairs_ai.csv` holds labels made by an AI model (Claude) for Jules's 10
   pairs, marked in every row. They are kept apart and are not hand labels.
+
+## Stakeholder validation
+
+The team reached out to 11 potential stakeholders (5 by Nazgul, 6 by Apoorva),
+including clinical research coordinators, clinical data scientists and research
+operations staff.
+
+On Dec 7, Nazgul interviewed Aditya Dixit, a data scientist at Mount Sinai
+working on clinical AI in prostate cancer. Key findings:
+
+- Access to EHR data and patient privacy are major barriers to deployment.
+- Cancer-specific ranking may improve matching performance.
+- Additional public datasets, sensitivity, PPV, NPV and confusion matrices
+  could strengthen evaluation, with particular attention to missed eligible
+  patients.
+- Pharmaceutical companies may represent a second customer group.
+- Model performance should improve before clinical workflow integration.
+
+Aditya offered further technical support and potential connections to Mount
+Sinai's AI department and Tisch Cancer Institute.
+
+These are recommendations for future work, not implemented features.
+Aditya works on clinical AI but is not directly involved in trial screening
+or recruitment. Interviews with clinical research coordinators and trials
+office decision-makers remain a next step.
+
+See [stakeholder outreach](stakeholder_outreach.csv) and
+[interview notes](docs/stakeholder_interviews/aditya_dixit.md).
 
 ## Who owns what
 
